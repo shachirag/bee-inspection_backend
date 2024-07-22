@@ -1,0 +1,77 @@
+definitions:
+  incident.AddIncidentReqDto:
+    properties:
+      brand:
+        type: string
+      esn:
+        type: string
+      longDescription:
+        type: string
+      number:
+        type: string
+      shortDescription:
+        type: string
+      sim:
+        type: string
+      type:
+        type: string
+    type: object
+  incident.AddIncidentResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+host: p99327unip.eu-west-1.awsapprunner.com
+info:
+  contact:
+    name: Chirag Sharma
+  description: Security Provider Backend (in GoLang)
+  license:
+    name: MIT
+  title: Security Provider
+  version: 0.0.1
+paths:
+  /customer/incident/add-incident:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Add Incident
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add fitnessCenter
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/incident.AddIncidentReqDto'
+      - collectionFormat: csv
+        description: uploadMedias
+        in: formData
+        items:
+          type: file
+        name: uploadMedias
+        type: array
+      - collectionFormat: csv
+        description: pasteScreenShots
+        in: formData
+        items:
+          type: file
+        name: pasteScreenShots
+        type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/incident.AddIncidentResDto'
+      summary: Add Incident
+      tags:
+      - customer
+swagger: "2.0"
