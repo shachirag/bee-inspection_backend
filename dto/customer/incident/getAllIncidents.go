@@ -1,0 +1,39 @@
+package incident
+
+import (
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+type GetIncidentsPaginationRes struct {
+	Status  bool                        `json:"status"`
+	Message string                      `json:"message"`
+	Data    IncidentsPaginationResponse `json:"data"`
+}
+
+type IncidentsPaginationResponse struct {
+	Total        int               `json:"total"`
+	PerPage      int               `json:"perPage"`
+	CurrentPage  int               `json:"currentPage"`
+	TotalPages   int               `json:"totalPages"`
+	IncidentsRes []GetIncidentsRes `json:"incidents"`
+}
+
+type GetIncidentsRes struct {
+	Id               primitive.ObjectID `json:"id" bson:"id"`
+	Inc              string             `json:"inc" bson:"inc"`
+	Date             time.Time          `json:"date" bson:"date"`
+	Type             string             `json:"type" bson:"Type"`
+	ShortDesc        string             `json:"shortDesc" bson:"shortDesc"`
+	LongDesc         string             `json:"longDesc" bson:"longDesc"`
+	Sim              string             `json:"sim" bson:"sim"`
+	Esn              string             `json:"esn" bson:"esn"`
+	Store            *string            `json:"store,omitempty" bson:"store,omitempty"`
+	ZipCode          *string            `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
+	RepName          string             `json:"repName" bson:"repName"`
+	Brand            string             `json:"brand" bson:"brand"`
+	Phone            string             `json:"phone" bson:"phone"`
+	UploadMedia      []string           `json:"uploadMedia" bson:"uploadMedia"`
+	PasteScreenshots []string           `json:"pasteScreenshots" bson:"pasteScreenshots"`
+}

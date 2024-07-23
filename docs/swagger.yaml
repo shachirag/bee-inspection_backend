@@ -1,4 +1,169 @@
 definitions:
+  customerAuth.Calculator:
+    properties:
+      calculator:
+        type: string
+      sheetNumber:
+        type: string
+    type: object
+  customerAuth.ChangeCustomerPasswordReqDto:
+    properties:
+      confirmPassword:
+        type: string
+      currentPassword:
+        type: string
+      newPassword:
+        type: string
+    type: object
+  customerAuth.ChangeCustomerPasswordResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  customerAuth.CustomerForgotPasswordReqDto:
+    properties:
+      email:
+        type: string
+    type: object
+  customerAuth.CustomerReqDto:
+    properties:
+      email:
+        type: string
+      phoneNumber:
+        type: string
+    type: object
+  customerAuth.CustomerResDto:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+      number:
+        type: string
+      permissions:
+        $ref: '#/definitions/customerAuth.Permissions'
+      postion:
+        type: string
+      role:
+        type: string
+      storeName:
+        type: string
+      tspId:
+        type: string
+      zipCode:
+        type: string
+    type: object
+  customerAuth.CustomerResponseDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  customerAuth.LoginCustomerReqDto:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  customerAuth.LoginCustomerResDto:
+    properties:
+      data:
+        $ref: '#/definitions/customerAuth.CustomerResDto'
+      message:
+        type: string
+      status:
+        type: boolean
+      token:
+        type: string
+    type: object
+  customerAuth.Permissions:
+    properties:
+      calculator:
+        $ref: '#/definitions/customerAuth.Calculator'
+      incidentExport:
+        type: string
+    type: object
+  customerAuth.ResendOtpReqDto:
+    properties:
+      email:
+        type: string
+    type: object
+  customerAuth.ResetPasswordAfterOtpReqDto:
+    properties:
+      confirmPassword:
+        type: string
+      email:
+        type: string
+      newPassword:
+        type: string
+    type: object
+  customerAuth.SignupVerifyOtpReqDto:
+    properties:
+      dealer:
+        type: string
+      email:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      otp:
+        type: string
+      password:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: string
+      storeName:
+        type: string
+      storeZipCode:
+        type: string
+      tspId:
+        type: string
+    type: object
+  customerAuth.SignupVerifyOtpResDto:
+    properties:
+      data:
+        $ref: '#/definitions/customerAuth.CustomerResDto'
+      message:
+        type: string
+      status:
+        type: boolean
+      token:
+        type: string
+    type: object
+  customerAuth.UpdateCustomerResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  customerAuth.UserPasswordResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  customerAuth.VerifyOtpReqDto:
+    properties:
+      email:
+        type: string
+      otp:
+        type: string
+    type: object
   incident.AddIncidentReqDto:
     properties:
       brand:
@@ -23,6 +188,229 @@ definitions:
       status:
         type: boolean
     type: object
+  incident.UserDetails:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+      number:
+        type: string
+      postion:
+        type: string
+      role:
+        type: string
+      storeName:
+        type: string
+      tspId:
+        type: string
+      zipCode:
+        type: string
+    type: object
+  tbvAssistant_dto_admin_incidents.GetIncidentsPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/tbvAssistant_dto_admin_incidents.IncidentsPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  tbvAssistant_dto_admin_incidents.GetIncidentsRes:
+    properties:
+      brand:
+        type: string
+      date:
+        type: string
+      esn:
+        type: string
+      id:
+        type: string
+      inc:
+        type: string
+      longDesc:
+        type: string
+      pasteScreenshots:
+        items:
+          type: string
+        type: array
+      phone:
+        type: string
+      repName:
+        type: string
+      shortDesc:
+        type: string
+      sim:
+        type: string
+      store:
+        type: string
+      submittedBy:
+        type: string
+      type:
+        type: string
+      uploadMedia:
+        items:
+          type: string
+        type: array
+      user:
+        $ref: '#/definitions/incident.UserDetails'
+      zipCode:
+        type: string
+    type: object
+  tbvAssistant_dto_admin_incidents.IncidentsPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      incidents:
+        items:
+          $ref: '#/definitions/tbvAssistant_dto_admin_incidents.GetIncidentsRes'
+        type: array
+      perPage:
+        type: integer
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  tbvAssistant_dto_customer_incident.GetIncidentsPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/tbvAssistant_dto_customer_incident.IncidentsPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  tbvAssistant_dto_customer_incident.GetIncidentsRes:
+    properties:
+      brand:
+        type: string
+      date:
+        type: string
+      esn:
+        type: string
+      id:
+        type: string
+      inc:
+        type: string
+      longDesc:
+        type: string
+      pasteScreenshots:
+        items:
+          type: string
+        type: array
+      phone:
+        type: string
+      repName:
+        type: string
+      shortDesc:
+        type: string
+      sim:
+        type: string
+      store:
+        type: string
+      type:
+        type: string
+      uploadMedia:
+        items:
+          type: string
+        type: array
+      zipCode:
+        type: string
+    type: object
+  tbvAssistant_dto_customer_incident.IncidentsPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      incidents:
+        items:
+          $ref: '#/definitions/tbvAssistant_dto_customer_incident.GetIncidentsRes'
+        type: array
+      perPage:
+        type: integer
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  websiteUsers.AddPermissionReqDto:
+    properties:
+      calculator:
+        type: string
+      incidentExport:
+        type: string
+      sheetNumber:
+        type: string
+    type: object
+  websiteUsers.AddPermissionResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  websiteUsers.DeleteUserRes:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  websiteUsers.GetWebsiteUsersPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/websiteUsers.WebsiteUsersPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  websiteUsers.GetWebsiteUsersRes:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+      number:
+        type: string
+      postion:
+        type: string
+      role:
+        type: string
+      storeName:
+        type: string
+      tspId:
+        type: string
+      zipCode:
+        type: string
+    type: object
+  websiteUsers.WebsiteUsersPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      total:
+        type: integer
+      totalPages:
+        type: integer
+      websiteUsers:
+        items:
+          $ref: '#/definitions/websiteUsers.GetWebsiteUsersRes'
+        type: array
+    type: object
 host: p99327unip.eu-west-1.awsapprunner.com
 info:
   contact:
@@ -33,7 +421,145 @@ info:
   title: Security Provider
   version: 0.0.1
 paths:
-  /customer/incident/add-incident:
+  /admin/incidents/get-incidents:
+    get:
+      consumes:
+      - application/json
+      description: Fetch incidents
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: type
+        in: query
+        name: type
+        type: string
+      - description: search
+        in: query
+        name: search
+        type: string
+      - description: brand
+        in: query
+        name: brand
+        type: string
+      - description: zipCode
+        in: query
+        name: zipCode
+        type: string
+      - description: Filter vacation experts by fromDate (in DD-MM-YYYY format)
+        in: query
+        name: fromDate
+        type: string
+      - description: Filter vacation experts by toDate (in DD-MM-YYYY format)
+        in: query
+        name: toDate
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/tbvAssistant_dto_admin_incidents.GetIncidentsPaginationRes'
+      summary: Fetch incidents
+      tags:
+      - admin
+  /admin/websiteUsers/add-permissions:
+    post:
+      consumes:
+      - multipart/form-data
+      description: add permissions
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add permissions
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/websiteUsers.AddPermissionReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/websiteUsers.AddPermissionResDto'
+      summary: add permissions
+      tags:
+      - admin
+  /admin/websiteUsers/delete-user:
+    delete:
+      consumes:
+      - multipart/form-data
+      description: delete user
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: userId
+        in: query
+        name: userId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/websiteUsers.DeleteUserRes'
+      summary: delete user
+      tags:
+      - customer authorization
+  /admin/websiteUsers/get-website-users:
+    get:
+      consumes:
+      - application/json
+      description: Fetch website users
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: name
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/websiteUsers.GetWebsiteUsersPaginationRes'
+      summary: Fetch website users
+      tags:
+      - admin
+  /customer/incidents/add-incident:
     post:
       consumes:
       - multipart/form-data
@@ -74,4 +600,291 @@ paths:
       summary: Add Incident
       tags:
       - customer
+  /customer/incidents/get-incidents:
+    get:
+      consumes:
+      - application/json
+      description: Fetch incidents
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: get incidents
+        in: query
+        name: incidentType
+        type: string
+      - description: userId
+        in: query
+        name: userId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/tbvAssistant_dto_customer_incident.GetIncidentsPaginationRes'
+      summary: Fetch incidents
+      tags:
+      - customer
+  /customer/signup:
+    post:
+      description: SignupCustomer
+      parameters:
+      - description: send 6 digit otp to email for signup
+        in: body
+        name: signup
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.CustomerReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.CustomerResponseDto'
+      summary: Signup customer
+      tags:
+      - customer authorization
+  /customer/verify-otp-for-signup:
+    post:
+      consumes:
+      - application/json
+      description: Verify the entered 6 digit OTP
+      parameters:
+      - description: Verify 6 digit OTP and insert data into database
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.SignupVerifyOtpReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.SignupVerifyOtpResDto'
+      summary: Verify OTP for signup
+      tags:
+      - customer authorization
+  /customerAdmin/forgot-password:
+    post:
+      consumes:
+      - application/json
+      description: Forgot Password
+      parameters:
+      - description: forgot password for Customer
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.CustomerForgotPasswordReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.CustomerResponseDto'
+      summary: Forgot Password
+      tags:
+      - customer authorization
+  /customerAdmin/login:
+    post:
+      consumes:
+      - application/json
+      description: Login customer
+      parameters:
+      - description: login customer
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.LoginCustomerReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.LoginCustomerResDto'
+      summary: Login customer
+      tags:
+      - customer authorization
+  /customerAdmin/profile/change-password:
+    put:
+      consumes:
+      - application/json
+      description: change customer Password
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Change password of customer
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.ChangeCustomerPasswordReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.ChangeCustomerPasswordResDto'
+      summary: Change customer Password
+      tags:
+      - customer authorization
+  /customerAdmin/profile/get-customer-data:
+    get:
+      consumes:
+      - application/json
+      description: Fetch customer By ID
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.LoginCustomerResDto'
+      summary: Fetch customer By ID
+      tags:
+      - customer authorization
+  /customerAdmin/profile/update-customer:
+    put:
+      consumes:
+      - multipart/form-data
+      description: Update customer
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - in: formData
+        name: firstName
+        type: string
+      - in: formData
+        name: lastName
+        type: string
+      - in: formData
+        name: number
+        type: string
+      - in: formData
+        name: oldImageUrl
+        type: string
+      - in: formData
+        name: position
+        type: string
+      - in: formData
+        name: storeName
+        type: string
+      - in: formData
+        name: tspId
+        type: string
+      - in: formData
+        name: zipCode
+        type: string
+      - description: customer profile image
+        in: formData
+        name: newCustomerImage
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.UpdateCustomerResDto'
+      summary: Update customer
+      tags:
+      - customer authorization
+  /customerAdmin/resend-otp:
+    post:
+      consumes:
+      - application/json
+      description: Resend 6 digit OTP to email
+      parameters:
+      - description: Resend 6 digit OTP to email
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.ResendOtpReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.UserPasswordResDto'
+      summary: Resend OTP
+      tags:
+      - customer authorization
+  /customerAdmin/reset-password:
+    put:
+      consumes:
+      - application/json
+      description: Reset customer password after OTP verification using the new password
+        and confirm password
+      parameters:
+      - description: Reset customer password after OTP verification
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.ResetPasswordAfterOtpReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.CustomerResponseDto'
+      summary: Reset customer Password after OTP Verification
+      tags:
+      - customer authorization
+  /customerAdmin/verify-otp:
+    post:
+      consumes:
+      - application/json
+      description: Verify the entered 6 digit OTP
+      parameters:
+      - description: Verify 6 digit OTP
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.VerifyOtpReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.CustomerResponseDto'
+      summary: Verify customer OTP
+      tags:
+      - customer authorization
 swagger: "2.0"

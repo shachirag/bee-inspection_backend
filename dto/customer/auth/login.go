@@ -1,0 +1,38 @@
+package customerAuth
+
+type LoginCustomerReqDto struct {
+	Email    string `json:"email" bson:"email"`
+	Password string `json:"password" bson:"password"`
+}
+
+type LoginCustomerResDto struct {
+	Status   bool            `json:"status"`
+	Message  string          `json:"message"`
+	Customer *CustomerResDto `json:"data"`
+	Token    string          `json:"token"`
+}
+
+type CustomerResDto struct {
+	Id          string      `json:"id" bson:"_id"`
+	FirstName   string      `json:"firstName" bson:"firstName"`
+	LastName    string      `json:"lastName" bson:"lastName"`
+	Email       string      `json:"email" bson:"email"`
+	Image       string      `json:"image" bson:"image"`
+	Number      string      `json:"number" bson:"number"`
+	Role        string      `json:"role" bson:"role"`
+	Postion     *string     `json:"postion,omitempty" bson:"postion,omitempty"`
+	StoreName   *string     `json:"storeName,omitempty" bson:"storeName,omitempty"`
+	ZipCode     *string     `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
+	TspId       *string     `json:"tspId,omitempty" bson:"tspId,omitempty"`
+	Permissions Permissions `json:"permissions" bson:"permissions"`
+}
+
+type Permissions struct {
+	IncidentExport string     `json:"incidentExport" bson:"incidentExport"`
+	Calculator     Calculator `json:"calculator" bson:"calculator"`
+}
+
+type Calculator struct {
+	Calculator  string `json:"calculator" bson:"calculator"`
+	SheetNumber string `json:"sheetNumber,omitempty" bson:"sheetNumber,omitempty"`
+}

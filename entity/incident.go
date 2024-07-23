@@ -8,6 +8,7 @@ import (
 
 type IncidentEntity struct {
 	Id               primitive.ObjectID `json:"id" bson:"_id"`
+	UserId           string             `json:"userId" bson:"userId"`
 	IncidentId       string             `json:"incidentId" bson:"incidentId"`
 	Brand            string             `json:"brand" bson:"brand"`
 	Number           string             `json:"number" bson:"number"`

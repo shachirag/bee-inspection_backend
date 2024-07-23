@@ -7,7 +7,7 @@ import (
 )
 
 type MiddlwareDto struct {
-	Id    primitive.ObjectID
+	Id    string
 	Email string
 	Role  string
 }
@@ -26,7 +26,7 @@ func SetMiddlewareData(c *fiber.Ctx) (*MiddlwareDto, error) {
 	email := claims["email"].(string)
 
 	middlwareDto := MiddlwareDto{
-		Id:    id,
+		Id:    id.Hex(),
 		Email: email,
 		Role:  role,
 	}

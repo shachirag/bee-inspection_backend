@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"tbvAssistant/database"
+	"tbvAssistant/dto/middleware"
 	incident "tbvAssistant/dto/customer/incident"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils"
@@ -30,7 +31,7 @@ var ctx = context.Background()
 // @Param pasteScreenShots formData []file false "pasteScreenShots"
 // @Produce json
 // @Success 200 {object} incident.AddIncidentResDto
-// @Router /customer/incident/add-incident [post]
+// @Router /customer/incidents/add-incident [post]
 func AddIncident(c *fiber.Ctx) error {
 
 	var (
@@ -38,6 +39,8 @@ func AddIncident(c *fiber.Ctx) error {
 		data         incident.AddIncidentReqDto
 		incidentData entity.IncidentEntity
 	)
+
+	middlewareData := middleware.GetMiddlewareData(c)
 
 	dataStr := c.FormValue("data")
 	dataBytes := []byte(dataStr)
@@ -88,6 +91,7 @@ func AddIncident(c *fiber.Ctx) error {
 		Id:               primitive.NewObjectID(),
 		Brand:            data.Brand,
 		Number:           data.Number,
+		UserId:           middlewareData.Id,
 		Type:             data.Type,
 		Esn:              data.Esn,
 		Sim:              data.Sim,

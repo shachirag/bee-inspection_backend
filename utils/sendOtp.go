@@ -17,7 +17,7 @@ var (
 	subject     = aws.String("otp for user signup")
 )
 
-func SendEmailForGuardLogin(to string, name string, otp string) (*ses.SendEmailOutput, error) {
+func SendEmail(to string, name string, otp string) (*ses.SendEmailOutput, error) {
 	sesClient := database.GetSesClient()
 
 	input := &ses.SendEmailInput{
