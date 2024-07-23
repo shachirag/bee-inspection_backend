@@ -1,6 +1,5 @@
 trigger:
-  - get-stream-work
-
+  - master
 pool:
   vmImage: ubuntu-latest
 
@@ -37,7 +36,7 @@ steps:
 
 - task: ECRPushImage@1
   inputs:
-    awsCredentials: 'Security_Provider_Ecr_Access'
+    awsCredentials: 'TBV_ECR_ACCESS'
     regionName: us-east-1
     imageSource: 'imagename'
     sourceImageName: $(AWS_ECR_IMAGE_URI)
