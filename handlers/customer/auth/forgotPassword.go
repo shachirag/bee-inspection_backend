@@ -74,6 +74,14 @@ func ForgotPassword(c *fiber.Ctx) error {
 		})
 	}
 
+	err = utils.SendEmailTWilio(smallEmail)
+	if err != nil {
+		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+			Status:  false,
+			Message: "Internal server error, while sending SMS: " + err.Error(),
+		})
+	}
+
 	_, err = utils.SendEmail(smallEmail, customer.FirstName, otp)
 	if err != nil {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{

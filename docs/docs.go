@@ -290,6 +290,29 @@ const docTemplate = `{
                 }
             }
         },
+        "/customer/incidents/get-brands-types": {
+            "get": {
+                "description": "Fetch brands and types",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "Fetch brands and types",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/incident.GetBrandsAndTypesResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customer/incidents/get-incidents": {
             "get": {
                 "description": "Fetch incidents",
@@ -327,12 +350,6 @@ const docTemplate = `{
                         "type": "string",
                         "description": "get incidents",
                         "name": "incidentType",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "userId",
-                        "name": "userId",
                         "in": "query"
                     }
                 ],
@@ -926,6 +943,9 @@ const docTemplate = `{
                 "phoneNumber": {
                     "type": "string"
                 },
+                "positionShortName": {
+                    "type": "string"
+                },
                 "role": {
                     "type": "string"
                 },
@@ -960,6 +980,9 @@ const docTemplate = `{
         "customerAuth.UpdateCustomerResDto": {
             "type": "object",
             "properties": {
+                "data": {
+                    "$ref": "#/definitions/customerAuth.CustomerResDto"
+                },
                 "message": {
                     "type": "string"
                 },
@@ -1019,6 +1042,37 @@ const docTemplate = `{
         "incident.AddIncidentResDto": {
             "type": "object",
             "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "incident.BrandsAndTypesResponse": {
+            "type": "object",
+            "properties": {
+                "brands": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "incidentTypes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "incident.GetBrandsAndTypesResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/incident.BrandsAndTypesResponse"
+                },
                 "message": {
                     "type": "string"
                 },

@@ -26,6 +26,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customer := app.Group("/customer")
 	customer.Post("/signup", auth.SignupCustomer)
 	customer.Post("/verify-otp-for-signup", auth.VerifyOtpForSignup)
+	customer.Get("/get-brands-types", incidentHandlers.FetchbrandsAndTypes)
 
 	customerAdmin := app.Group("/customerAdmin")
 
@@ -52,7 +53,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	adminIncident.Get("/get-incidents", incidentsHandlers.FetchAdminIncidentsWithPagination)
 
 	websiteUsers := admin.Group("/websiteUsers")
-	websiteUsers.Use(jwt, middlewares.Data)
+	// websiteUsers.Use(jwt, middlewares.Data)
 	websiteUsers.Get("/get-website-users", websiteUsersHandlers.FetchWebsiteUsersWithPagination)
 	websiteUsers.Delete("/delete-user", websiteUsersHandlers.DeleteUser)
 	websiteUsers.Post("/add-permissions", websiteUsersHandlers.AddPermission)

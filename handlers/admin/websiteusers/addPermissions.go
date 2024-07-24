@@ -3,11 +3,9 @@ package websiteUsersHandlers
 import (
 	"tbvAssistant/database"
 	websiteUsers "tbvAssistant/dto/admin/websiteUsers"
-	"tbvAssistant/entity"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 // @Summary add permissions
@@ -36,15 +34,7 @@ func AddPermission(c *fiber.Ctx) error {
 		})
 	}
 
-	userObjId, err := primitive.ObjectIDFromHex(userId)
-	if err != nil {
-		return c.Status(fiber.StatusNotFound).JSON(websiteUsers.AddPermissionResDto{
-			Status:  false,
-			Message: "failed to covert object Id",
-		})
-	}
-
-	err = c.BodyParser(&data)
+	err := c.BodyParser(&data)
 	if err != nil {
 		return c.Status(500).JSON(websiteUsers.AddPermissionResDto{
 			Status:  false,
@@ -52,18 +42,14 @@ func AddPermission(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{"_id": userObjId}
-
-	permissionData := entity.Permissions{
-		IncidentExport: data.IncidentExport,
-		Calculator: entity.Calculator{
-			Calculator:  data.Calculator,
-			SheetNumber: data.SheetNumber,
-		},
-	}
+	filter := bson.M{"_id": userId}
 
 	update := bson.M{
-		"$set": permissionData,
+		"$set": bson.M{
+			"permissions.incidentExport":         data.IncidentExport,
+			"permissions.calculator.calculator":  data.Calculator,
+			"permissions.calculator.sheetNumber": data.SheetNumber,
+		},
 	}
 
 	updateRes, err := customerColl.UpdateOne(ctx, filter, update)

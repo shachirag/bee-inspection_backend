@@ -126,8 +126,29 @@ func UpdateCustomer(c *fiber.Ctx) error {
 		})
 	}
 
+	customerRes := &customerAuth.CustomerResDto{
+		Id:        customer.Id,
+		FirstName: data.FirstName,
+		LastName:  data.LastName,
+		Email:     customer.Email,
+		Image:    imageURL,
+		Number:    data.Number,
+		Role:      customer.Role,
+	}
+
+	if customer.Role != "admin" {
+		customerRes.Postion = data.Position
+		customerRes.StoreName = data.StoreName
+		customerRes.ZipCode = data.ZipCode
+		customerRes.TspId = data.TspId
+		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator
+		customerRes.Permissions.Calculator.SheetNumber = customer.Permissions.Calculator.SheetNumber
+		customerRes.Permissions.IncidentExport = customer.Permissions.IncidentExport
+	}
+
 	return c.Status(fiber.StatusOK).JSON(customerAuth.UpdateCustomerResDto{
-		Status:  true,
-		Message: "Customer data updated successfully",
+		Status:   true,
+		Message:  "Customer data updated successfully",
+		Customer: customerRes,
 	})
 }
