@@ -70,9 +70,10 @@ func LoginCustomer(c *fiber.Ctx) error {
 	_secret := os.Getenv("JWT_SECRET_KEY")
 	month := (time.Hour * 24) * 30
 	claims := jtoken.MapClaims{
-		"Id":    customer.Id,
 		"email": smallEmail,
 		"role":  customer.Role,
+		"sub":   customer.Id,
+		"aud":   "application-0-llfhjoe",
 		"exp":   time.Now().Add(month * 6).Unix(),
 	}
 

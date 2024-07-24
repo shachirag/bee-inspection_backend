@@ -16,7 +16,7 @@ func SetMiddlewareData(c *fiber.Ctx) (*MiddlwareDto, error) {
 	customer := c.Locals("user").(*jwt.Token)
 	claims := customer.Claims.(jwt.MapClaims)
 
-	cId := claims["Id"].(string)
+	cId := claims["sub"].(string)
 	id, err := primitive.ObjectIDFromHex(cId)
 	if err != nil {
 		return nil, err

@@ -5,7 +5,6 @@ import (
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
-	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -52,7 +51,8 @@ func ResendOTP(c *fiber.Ctx) error {
 		})
 	}
 
-	newOTP := utils.Generate6DigitOtp()
+	// newOTP := utils.Generate6DigitOtp()
+	newOTP := "111111"
 
 	otpData.Otp = newOTP
 	otpData.CreatedAt = time.Now().UTC()
@@ -67,22 +67,22 @@ func ResendOTP(c *fiber.Ctx) error {
 		})
 	}
 
-	var userData entity.CustomerEntity
-	err = database.GetCollection("user").FindOne(ctx, bson.M{"email": smallEmail}).Decode(&userData)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UserPasswordResDto{
-			Status:  false,
-			Message: "Internal server error while fetching admin data: " + err.Error(),
-		})
-	}
+	// var userData entity.CustomerEntity
+	// err = database.GetCollection("user").FindOne(ctx, bson.M{"email": smallEmail}).Decode(&userData)
+	// if err != nil {
+	// 	return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UserPasswordResDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error while fetching admin data: " + err.Error(),
+	// 	})
+	// }
 
-	_, err = utils.SendEmail(data.Email, userData.FirstName+" "+userData.LastName, newOTP)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UserPasswordResDto{
-			Status:  false,
-			Message: "Internal server error while resending email: " + err.Error(),
-		})
-	}
+	// _, err = utils.SendEmail(data.Email, userData.FirstName+" "+userData.LastName, newOTP)
+	// if err != nil {
+	// 	return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UserPasswordResDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error while resending email: " + err.Error(),
+	// 	})
+	// }
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.UserPasswordResDto{
 		Status:  true,

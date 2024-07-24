@@ -5,7 +5,6 @@ import (
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
-	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -69,17 +68,17 @@ func SignupCustomer(c *fiber.Ctx) error {
 	if exists > 0 {
 		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
-			Message: "phone number with dial code is already in use",
+			Message: "phone number is already in use",
 		})
 	}
 
 	smallEmail := strings.ToLower(data.Email)
 
-	otp := utils.Generate4DigitOtp()
+	// otp := utils.Generate4DigitOtp()
 
 	otpData := entity.OtpEntity{
 		Id:        primitive.NewObjectID(),
-		Otp:       otp,
+		Otp:       "111111",
 		Email:     smallEmail,
 		CreatedAt: time.Now().UTC(),
 	}
@@ -92,13 +91,13 @@ func SignupCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	_, err = utils.SendEmail(smallEmail, "User", otp)
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Internal server error, while sending email: " + err.Error(),
-		})
-	}
+	// _, err = utils.SendEmail(smallEmail, "User", otp)
+	// if err != nil {
+	// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + err.Error(),
+	// 	})
+	// }
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.CustomerResponseDto{
 		Status:  true,

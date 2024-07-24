@@ -6,12 +6,12 @@ import (
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
-	mongodbrealm "tbvAssistant/utils/mongodbRealm"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 	jtoken "github.com/golang-jwt/jwt/v4"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"golang.org/x/crypto/bcrypt"
@@ -103,24 +103,25 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		})
 	}
 
-	accessTokenResponse, err := mongodbrealm.GetOrRefreshMongoDbRealmAccessToken()
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
-			Status:  false,
-			Message: "Failed to get MongoDB Realm access token: " + err.Error(),
-		})
-	}
+	// accessTokenResponse, err := mongodbrealm.GetOrRefreshMongoDbRealmAccessToken()
+	// if err != nil {
+	// 	return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+	// 		Status:  false,
+	// 		Message: "Failed to get MongoDB Realm access token: " + err.Error(),
+	// 	})
+	// }
 
-	realmUserId, err := mongodbrealm.CreateMongoDbRealmUser(smallEmail, data.Password, accessTokenResponse.AccessToken)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
-			Status:  false,
-			Message: "Failed to create user in MongoDB Realm: " + err.Error(),
-		})
-	}
+	// realmUserId, err := mongodbrealm.CreateMongoDbRealmUser(smallEmail, data.Password, accessTokenResponse.AccessToken)
+	// if err != nil {
+	// 	return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+	// 		Status:  false,
+	// 		Message: "Failed to create user in MongoDB Realm: " + err.Error(),
+	// 	})
+	// }
 
+	id := primitive.NewObjectID().Hex()
 	customer = entity.CustomerEntity{
-		Id:               realmUserId,
+		Id:               id,
 		FirstName:        data.FirstName,
 		LastName:         data.LastName,
 		Email:            smallEmail,
@@ -148,9 +149,10 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 
 	month := (time.Hour * 24) * 30
 	claims := jtoken.MapClaims{
-		"Id":    customer.Id,
 		"email": smallEmail,
 		"role":  data.Role,
+		"sub":   id,
+		"aud":   "application-0-llfhjoe",
 		"exp":   time.Now().Add(month * 6).Unix(),
 	}
 
