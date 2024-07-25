@@ -1335,6 +1335,17 @@
                 }
             }
         },
+        "websiteUsers.Calculator": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "type": "string"
+                },
+                "sheetNumber": {
+                    "type": "string"
+                }
+            }
+        },
         "websiteUsers.DeleteUserRes": {
             "type": "object",
             "properties": {
@@ -1381,6 +1392,9 @@
                 "number": {
                     "type": "string"
                 },
+                "permissions": {
+                    "$ref": "#/definitions/websiteUsers.Permissions"
+                },
                 "position": {
                     "type": "string"
                 },
@@ -1397,6 +1411,17 @@
                     "type": "string"
                 },
                 "zipCode": {
+                    "type": "string"
+                }
+            }
+        },
+        "websiteUsers.Permissions": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "$ref": "#/definitions/websiteUsers.Calculator"
+                },
+                "incidentExport": {
                     "type": "string"
                 }
             }

@@ -379,6 +379,13 @@ definitions:
       status:
         type: boolean
     type: object
+  websiteUsers.Calculator:
+    properties:
+      calculator:
+        type: string
+      sheetNumber:
+        type: string
+    type: object
   websiteUsers.DeleteUserRes:
     properties:
       message:
@@ -409,6 +416,8 @@ definitions:
         type: string
       number:
         type: string
+      permissions:
+        $ref: '#/definitions/websiteUsers.Permissions'
       position:
         type: string
       positionShortName:
@@ -420,6 +429,13 @@ definitions:
       tspId:
         type: string
       zipCode:
+        type: string
+    type: object
+  websiteUsers.Permissions:
+    properties:
+      calculator:
+        $ref: '#/definitions/websiteUsers.Calculator'
+      incidentExport:
         type: string
     type: object
   websiteUsers.WebsiteUsersPaginationResponse:

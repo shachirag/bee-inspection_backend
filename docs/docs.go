@@ -1342,6 +1342,17 @@ const docTemplate = `{
                 }
             }
         },
+        "websiteUsers.Calculator": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "type": "string"
+                },
+                "sheetNumber": {
+                    "type": "string"
+                }
+            }
+        },
         "websiteUsers.DeleteUserRes": {
             "type": "object",
             "properties": {
@@ -1388,6 +1399,9 @@ const docTemplate = `{
                 "number": {
                     "type": "string"
                 },
+                "permissions": {
+                    "$ref": "#/definitions/websiteUsers.Permissions"
+                },
                 "position": {
                     "type": "string"
                 },
@@ -1404,6 +1418,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "zipCode": {
+                    "type": "string"
+                }
+            }
+        },
+        "websiteUsers.Permissions": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "$ref": "#/definitions/websiteUsers.Calculator"
+                },
+                "incidentExport": {
                     "type": "string"
                 }
             }
