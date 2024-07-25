@@ -39,7 +39,7 @@ var ctx = context.Background()
 // @Router /admin/incidents/get-incidents [get]
 func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
-	limit, _ := strconv.Atoi(c.Query("limit", "15"))
+	limit, _ := strconv.Atoi(c.Query("limit", "10"))
 	search := c.Query("search", "")
 	brand := c.Query("brand", "")
 	incidentType := c.Query("type", "")

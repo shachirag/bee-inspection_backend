@@ -409,7 +409,9 @@ definitions:
         type: string
       number:
         type: string
-      postion:
+      position:
+        type: string
+      positionShortName:
         type: string
       role:
         type: string
@@ -435,14 +437,14 @@ definitions:
           $ref: '#/definitions/websiteUsers.GetWebsiteUsersRes'
         type: array
     type: object
-host: p99327unip.eu-west-1.awsapprunner.com
+host: tc5hjpqmtm.us-east-1.awsapprunner.com
 info:
   contact:
     name: Chirag Sharma
-  description: Security Provider Backend (in GoLang)
+  description: TBV Assistant Backend (in GoLang)
   license:
     name: MIT
-  title: Security Provider
+  title: TBV Assistant
   version: 0.0.1
 paths:
   /admin/incidents/get-incidents:
@@ -508,6 +510,10 @@ paths:
         in: header
         name: Authorization
         required: true
+        type: string
+      - description: user id
+        in: query
+        name: userId
         type: string
       - description: add permissions
         in: body

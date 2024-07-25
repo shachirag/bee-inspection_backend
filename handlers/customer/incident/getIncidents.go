@@ -30,7 +30,7 @@ import (
 // @Router /customer/incidents/get-incidents [get]
 func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
-	limit, _ := strconv.Atoi(c.Query("limit", "15"))
+	limit, _ := strconv.Atoi(c.Query("limit", "10"))
 	incidentType := c.Query("incidentType", "")
 
 	incidentColl := database.GetCollection("incident")

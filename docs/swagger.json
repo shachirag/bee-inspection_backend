@@ -1,8 +1,8 @@
 {
     "swagger": "2.0",
     "info": {
-        "description": "Security Provider Backend (in GoLang)",
-        "title": "Security Provider",
+        "description": "TBV Assistant Backend (in GoLang)",
+        "title": "TBV Assistant",
         "contact": {
             "name": "Chirag Sharma"
         },
@@ -11,7 +11,7 @@
         },
         "version": "0.0.1"
     },
-    "host": "p99327unip.eu-west-1.awsapprunner.com",
+    "host": "tc5hjpqmtm.us-east-1.awsapprunner.com",
     "paths": {
         "/admin/incidents/get-incidents": {
             "get": {
@@ -113,6 +113,12 @@
                         "name": "Authorization",
                         "in": "header",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "user id",
+                        "name": "userId",
+                        "in": "query"
                     },
                     {
                         "description": "add permissions",
@@ -1375,7 +1381,10 @@
                 "number": {
                     "type": "string"
                 },
-                "postion": {
+                "position": {
+                    "type": "string"
+                },
+                "positionShortName": {
                     "type": "string"
                 },
                 "role": {

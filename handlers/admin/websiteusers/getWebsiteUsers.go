@@ -83,17 +83,18 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 		}
 
 		websiteUsersRes := websiteUsers.GetWebsiteUsersRes{
-			Id:        userData.Id,
-			FirstName: userData.FirstName,
-			LastName:  userData.LastName,
-			Email:     userData.Email,
-			Image:     userData.Image,
-			Number:    userData.Number,
-			Role:      userData.Role,
-			Postion:   userData.Position,
-			StoreName: userData.StoreName,
-			ZipCode:   userData.ZipCode,
-			TspId:     userData.TspId,
+			Id:                userData.Id,
+			FirstName:         userData.FirstName,
+			LastName:          userData.LastName,
+			Email:             userData.Email,
+			Image:             userData.Image,
+			Number:            userData.Number,
+			Role:              userData.Role,
+			Position:          userData.Position,
+			PositionShortName: userData.PostionShortName,
+			StoreName:         userData.StoreName,
+			ZipCode:           userData.ZipCode,
+			TspId:             userData.TspId,
 		}
 
 		response.WebsiteUsersRes = append(response.WebsiteUsersRes, websiteUsersRes)

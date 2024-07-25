@@ -14,7 +14,7 @@ import (
 // @Accept multipart/form-data
 //
 //	@Param Authorization header	string true	"Authentication header"
-//
+// @Param userId query string false "user id"
 // @Param customer body websiteUsers.AddPermissionReqDto true "add permissions"
 // @Produce json
 // @Success 200 {object} websiteUsers.AddPermissionResDto

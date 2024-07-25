@@ -122,6 +122,12 @@ const docTemplate = `{
                         "required": true
                     },
                     {
+                        "type": "string",
+                        "description": "user id",
+                        "name": "userId",
+                        "in": "query"
+                    },
+                    {
                         "description": "add permissions",
                         "name": "customer",
                         "in": "body",
@@ -1382,7 +1388,10 @@ const docTemplate = `{
                 "number": {
                     "type": "string"
                 },
-                "postion": {
+                "position": {
+                    "type": "string"
+                },
+                "positionShortName": {
                     "type": "string"
                 },
                 "role": {
@@ -1428,11 +1437,11 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "0.0.1",
-	Host:             "p99327unip.eu-west-1.awsapprunner.com",
+	Host:             "tc5hjpqmtm.us-east-1.awsapprunner.com",
 	BasePath:         "",
 	Schemes:          []string{},
-	Title:            "Security Provider",
-	Description:      "Security Provider Backend (in GoLang)",
+	Title:            "TBV Assistant",
+	Description:      "TBV Assistant Backend (in GoLang)",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

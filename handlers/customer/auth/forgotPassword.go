@@ -5,6 +5,7 @@ import (
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
+	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -57,10 +58,10 @@ func ForgotPassword(c *fiber.Ctx) error {
 		})
 	}
 
-	// otp := utils.Generate4DigitOtp()
+	otp := utils.Generate4DigitOtp()
 	otpData := entity.OtpEntity{
 		Id:        primitive.NewObjectID(),
-		Otp:       "111111",
+		Otp:       otp,
 		Email:     smallEmail,
 		CreatedAt: time.Now().UTC(),
 	}
@@ -73,15 +74,15 @@ func ForgotPassword(c *fiber.Ctx) error {
 		})
 	}
 
-	// err = utils.SendEmailTWilio(smallEmail)
-	// if err != nil {
-	// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-	// 		Status:  false,
-	// 		Message: "Internal server error, while sending SMS: " + err.Error(),
-	// 	})
-	// }
+	_, err = utils.SendEmail(smallEmail, customer.FirstName+" "+customer.LastName, otp)
+	if err != nil {
+		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+			Status:  false,
+			Message: "Internal server error, while sending email: " + err.Error(),
+		})
+	}
 
-	// _, err = utils.SendEmail(smallEmail, customer.FirstName, otp)
+	// err = utils.SendTransactionalEmail(smallEmail, customer.FirstName+" "+customer.LastName, "111111")
 	// if err != nil {
 	// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 	// 		Status:  false,
