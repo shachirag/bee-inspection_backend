@@ -212,7 +212,87 @@ definitions:
       status:
         type: boolean
     type: object
+  incident.GetIncidentsDetails:
+    properties:
+      data:
+        $ref: '#/definitions/incident.IncidentsDetailResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  incident.IncidentInfo:
+    properties:
+      brand:
+        type: string
+      date:
+        type: string
+      esn:
+        type: string
+      id:
+        type: string
+      inc:
+        type: string
+      longDesc:
+        type: string
+      pasteScreenshots:
+        items:
+          type: string
+        type: array
+      phone:
+        type: string
+      repName:
+        type: string
+      shortDesc:
+        type: string
+      sim:
+        type: string
+      store:
+        type: string
+      submittedBy:
+        type: string
+      type:
+        type: string
+      uploadMedia:
+        items:
+          type: string
+        type: array
+      zipCode:
+        type: string
+    type: object
+  incident.IncidentsDetailResponse:
+    properties:
+      incidentInfo:
+        $ref: '#/definitions/incident.IncidentInfo'
+      userInfo:
+        $ref: '#/definitions/incident.UserInfo'
+    type: object
   incident.UserDetails:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+      number:
+        type: string
+      postion:
+        type: string
+      role:
+        type: string
+      storeName:
+        type: string
+      tspId:
+        type: string
+      zipCode:
+        type: string
+    type: object
+  incident.UserInfo:
     properties:
       email:
         type: string
@@ -463,6 +543,32 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
+  /admin/incidents/get-incident-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch incident detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: incidentId
+        in: query
+        name: incidentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/incident.GetIncidentsDetails'
+      summary: Fetch incident detail
+      tags:
+      - admin
   /admin/incidents/get-incidents:
     get:
       consumes:

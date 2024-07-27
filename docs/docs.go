@@ -20,6 +20,45 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/admin/incidents/get-incident-detail": {
+            "get": {
+                "description": "Fetch incident detail",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch incident detail",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "incidentId",
+                        "name": "incidentId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/incident.GetIncidentsDetails"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/incidents/get-incidents": {
             "get": {
                 "description": "Fetch incidents",
@@ -1087,7 +1126,129 @@ const docTemplate = `{
                 }
             }
         },
+        "incident.GetIncidentsDetails": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/incident.IncidentsDetailResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "incident.IncidentInfo": {
+            "type": "object",
+            "properties": {
+                "brand": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "esn": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "inc": {
+                    "type": "string"
+                },
+                "longDesc": {
+                    "type": "string"
+                },
+                "pasteScreenshots": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "repName": {
+                    "type": "string"
+                },
+                "shortDesc": {
+                    "type": "string"
+                },
+                "sim": {
+                    "type": "string"
+                },
+                "store": {
+                    "type": "string"
+                },
+                "submittedBy": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "uploadMedia": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "zipCode": {
+                    "type": "string"
+                }
+            }
+        },
+        "incident.IncidentsDetailResponse": {
+            "type": "object",
+            "properties": {
+                "incidentInfo": {
+                    "$ref": "#/definitions/incident.IncidentInfo"
+                },
+                "userInfo": {
+                    "$ref": "#/definitions/incident.UserInfo"
+                }
+            }
+        },
         "incident.UserDetails": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                },
+                "postion": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "storeName": {
+                    "type": "string"
+                },
+                "tspId": {
+                    "type": "string"
+                },
+                "zipCode": {
+                    "type": "string"
+                }
+            }
+        },
+        "incident.UserInfo": {
             "type": "object",
             "properties": {
                 "email": {
