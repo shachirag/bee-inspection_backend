@@ -596,6 +596,10 @@ paths:
         in: query
         name: search
         type: string
+      - description: role
+        in: query
+        name: role
+        type: string
       - description: brand
         in: query
         name: brand

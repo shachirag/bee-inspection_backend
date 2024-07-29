@@ -30,6 +30,7 @@ var ctx = context.Background()
 // @Param perPage query int false "Limit of products to fetch is 15"
 // @Param type query string false "type"
 // @Param search query string false "search"
+// @Param role query string false "role"
 // @Param brand query string false "brand"
 // @Param zipCode query string false "zipCode"
 // @Param fromDate query string false "Filter vacation experts by fromDate (in DD-MM-YYYY format)"
@@ -41,6 +42,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("limit", "10"))
 	search := c.Query("search", "")
+	role := c.Query("role", "")
 	brand := c.Query("brand", "")
 	incidentType := c.Query("type", "")
 	zipCode := c.Query("zipCode", "")
@@ -70,6 +72,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 	}
 
 	incidentColl := database.GetCollection("incident")
+	userColl := database.GetCollection("user")
 
 	filter := bson.M{}
 	if search != "" {
@@ -107,6 +110,38 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 				"$lte": toDate,
 			}
 		}
+	}
+
+	userFilter := bson.M{}
+	if role != "" {
+		userFilter["position"] = role
+	}
+
+	var customerIds []string
+	if len(userFilter) > 0 {
+		cursor, err := userColl.Find(ctx, userFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "Failed to fetch users from MongoDB: " + err.Error(),
+			})
+		}
+		defer cursor.Close(ctx)
+
+		for cursor.Next(ctx) {
+			var user entity.CustomerEntity
+			if err := cursor.Decode(&user); err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+					Status:  false,
+					Message: "Failed to decode user data: " + err.Error(),
+				})
+			}
+			customerIds = append(customerIds, user.Id)
+		}
+	}
+
+	if len(customerIds) > 0 {
+		filter["userId"] = bson.M{"$in": customerIds}
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})

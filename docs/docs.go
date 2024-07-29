@@ -106,6 +106,12 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "role",
+                        "name": "role",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "brand",
                         "name": "brand",
                         "in": "query"
