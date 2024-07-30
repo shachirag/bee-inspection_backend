@@ -177,7 +177,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			Image:     customer.Image,
 			Number:    data.Number,
 			Role:      data.Role,
-			Postion:   data.Postion,
+			Position:  data.Postion,
 			StoreName: data.StoreName,
 			ZipCode:   data.ZipCode,
 			TspId:     data.TspId,

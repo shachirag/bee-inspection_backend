@@ -30,7 +30,7 @@ import (
 // @Router /customer/incidents/get-incidents [get]
 func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
-	limit, _ := strconv.Atoi(c.Query("limit", "10"))
+	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
 	incidentType := c.Query("incidentType", "")
 
 	incidentColl := database.GetCollection("incident")
@@ -118,7 +118,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 			user, exists := userDetails[userIds[i]]
 			if exists {
 				response.IncidentsRes[i].Store = user.StoreName
-				// response.IncidentsRes[i].RepName = user.RepName
+				// response.IncidentsRes[i].RepName = user.StoreName
 				response.IncidentsRes[i].ZipCode = user.ZipCode
 			}
 		}

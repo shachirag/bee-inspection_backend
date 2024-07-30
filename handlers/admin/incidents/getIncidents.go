@@ -40,7 +40,7 @@ var ctx = context.Background()
 // @Router /admin/incidents/get-incidents [get]
 func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
-	limit, _ := strconv.Atoi(c.Query("limit", "10"))
+	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
 	search := c.Query("search", "")
 	role := c.Query("role", "")
 	brand := c.Query("brand", "")
@@ -220,7 +220,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 			user, exists := userDetails[userIds[i]]
 			if exists {
 				response.IncidentsRes[i].Store = user.StoreName
-				// response.IncidentsRes[i].RepName = user.RepName
+				// response.IncidentsRes[i].RepName = ""
 				response.IncidentsRes[i].ZipCode = user.ZipCode
 				response.IncidentsRes[i].SubmittedBy = user.FirstName + " " + user.LastName
 				response.IncidentsRes[i].User.Id = user.Id

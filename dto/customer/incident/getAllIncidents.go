@@ -31,7 +31,7 @@ type GetIncidentsRes struct {
 	Esn              string             `json:"esn" bson:"esn"`
 	Store            *string            `json:"store,omitempty" bson:"store,omitempty"`
 	ZipCode          *string            `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
-	RepName          string             `json:"repName" bson:"repName"`
+	RepName          *string            `json:"repName,omitempty" bson:"repName,omitempty"`
 	Brand            string             `json:"brand" bson:"brand"`
 	Phone            string             `json:"phone" bson:"phone"`
 	UploadMedia      []string           `json:"uploadMedia" bson:"uploadMedia"`

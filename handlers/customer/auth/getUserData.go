@@ -55,7 +55,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 	}
 
 	if customer.Role != "admin" {
-		customerRes.Postion = customer.Position
+		customerRes.Position = customer.Position
 		customerRes.PositionShortName = customer.PostionShortName
 		customerRes.StoreName = customer.StoreName
 		customerRes.ZipCode = customer.ZipCode

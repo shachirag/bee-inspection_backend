@@ -50,9 +50,9 @@ definitions:
         type: string
       permissions:
         $ref: '#/definitions/customerAuth.Permissions'
-      positionShortName:
+      position:
         type: string
-      postion:
+      positionShortName:
         type: string
       role:
         type: string
@@ -967,6 +967,9 @@ paths:
         type: string
       - in: formData
         name: position
+        type: string
+      - in: formData
+        name: positionShortName
         type: string
       - in: formData
         name: storeName
