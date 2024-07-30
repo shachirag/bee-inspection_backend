@@ -98,6 +98,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 
 	if customer.Role != "admin" {
 		customerRes.Postion = customer.Position
+		customerRes.PositionShortName = customer.PostionShortName
 		customerRes.StoreName = customer.StoreName
 		customerRes.ZipCode = customer.ZipCode
 		customerRes.TspId = customer.TspId

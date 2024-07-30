@@ -881,6 +881,9 @@ const docTemplate = `{
                 "permissions": {
                     "$ref": "#/definitions/customerAuth.Permissions"
                 },
+                "positionShortName": {
+                    "type": "string"
+                },
                 "postion": {
                     "type": "string"
                 },
@@ -1275,7 +1278,10 @@ const docTemplate = `{
                 "number": {
                     "type": "string"
                 },
-                "postion": {
+                "position": {
+                    "type": "string"
+                },
+                "positionShortName": {
                     "type": "string"
                 },
                 "role": {

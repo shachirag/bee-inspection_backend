@@ -14,7 +14,7 @@ type CustomerEntity struct {
 	Role             string      `json:"role" bson:"role"`
 	Password         string      `json:"password" bson:"password"`
 	Position         *string     `json:"position,omitempty" bson:"position,omitempty"`
-	PostionShortName *string     `json:"postionShortName,omitempty" bson:"postionShortName,omitempty"`
+	PostionShortName *string     `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	StoreName        *string     `json:"storeName,omitempty" bson:"storeName,omitempty"`
 	ZipCode          *string     `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	TspId            *string     `json:"tspId,omitempty" bson:"tspId,omitempty"`
