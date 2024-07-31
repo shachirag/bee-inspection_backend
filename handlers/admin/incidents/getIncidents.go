@@ -220,6 +220,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 			user, exists := userDetails[userIds[i]]
 			if exists {
 				response.IncidentsRes[i].Store = user.StoreName
+				response.IncidentsRes[i].Position = user.Position
 				// response.IncidentsRes[i].RepName = ""
 				response.IncidentsRes[i].ZipCode = user.ZipCode
 				response.IncidentsRes[i].SubmittedBy = user.FirstName + " " + user.LastName
@@ -230,7 +231,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 				response.IncidentsRes[i].User.Image = user.Image
 				response.IncidentsRes[i].User.Number = user.Number
 				response.IncidentsRes[i].User.Role = user.Role
-				response.IncidentsRes[i].User.Postion = user.Position
+				response.IncidentsRes[i].User.Position = user.Position
 				response.IncidentsRes[i].User.StoreName = user.StoreName
 				response.IncidentsRes[i].User.ZipCode = user.ZipCode
 				response.IncidentsRes[i].User.TspId = user.TspId

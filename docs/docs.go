@@ -1245,7 +1245,7 @@ const docTemplate = `{
                 "number": {
                     "type": "string"
                 },
-                "postion": {
+                "position": {
                     "type": "string"
                 },
                 "role": {
@@ -1345,6 +1345,9 @@ const docTemplate = `{
                     }
                 },
                 "phone": {
+                    "type": "string"
+                },
+                "position": {
                     "type": "string"
                 },
                 "repName": {

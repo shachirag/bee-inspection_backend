@@ -33,6 +33,7 @@ type GetIncidentsRes struct {
 	ZipCode          *string            `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	RepName          *string            `json:"repName,omitempty" bson:"repName,omitempty"`
 	Brand            string             `json:"brand" bson:"brand"`
+	Position         *string            `json:"position,omitempty" bson:"position,omitempty"`
 	Phone            string             `json:"phone" bson:"phone"`
 	UploadMedia      []string           `json:"uploadMedia" bson:"uploadMedia"`
 	PasteScreenshots []string           `json:"pasteScreenshots" bson:"pasteScreenshots"`
@@ -48,7 +49,7 @@ type UserDetails struct {
 	Image     string  `json:"image" bson:"image"`
 	Number    string  `json:"number" bson:"number"`
 	Role      string  `json:"role" bson:"role"`
-	Postion   *string `json:"postion,omitempty" bson:"postion,omitempty"`
+	Position  *string `json:"position,omitempty" bson:"position,omitempty"`
 	StoreName *string `json:"storeName,omitempty" bson:"storeName,omitempty"`
 	ZipCode   *string `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	TspId     *string `json:"tspId,omitempty" bson:"tspId,omitempty"`

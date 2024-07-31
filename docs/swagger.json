@@ -1238,7 +1238,7 @@
                 "number": {
                     "type": "string"
                 },
-                "postion": {
+                "position": {
                     "type": "string"
                 },
                 "role": {
@@ -1338,6 +1338,9 @@
                     }
                 },
                 "phone": {
+                    "type": "string"
+                },
+                "position": {
                     "type": "string"
                 },
                 "repName": {
