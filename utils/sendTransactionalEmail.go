@@ -11,7 +11,7 @@ package utils
 
 // func SendTransactionalEmail(to string, name string, otp string) error {
 // 	fromName := "TBV Assistant"
-// 	fromEmail := "mail@recoveryhomefinder.com"
+// 	fromEmail := "mail@tbv.com"
 // 	subject := subject4
 // 	toName := "Recipient"
 // 	plainTextContent := fmt.Sprintf("Use this OTP to reset your password: %s", otp)
