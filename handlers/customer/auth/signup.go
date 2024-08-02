@@ -74,7 +74,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	otp := utils.Generate4DigitOtp()
+	otp := utils.Generate6DigitOtp()
 
 	otpData := entity.OtpEntity{
 		Id:        primitive.NewObjectID(),
