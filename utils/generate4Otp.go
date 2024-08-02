@@ -1,10 +1,10 @@
 package utils
 
-import (
-	"math/rand"
-	"strconv"
-	"time"
-)
+// import (
+// 	"math/rand"
+// 	"strconv"
+// 	"time"
+// )
 
 func Generate4DigitOtp() string {
 	// // Create a new random number generator with a specific seed
