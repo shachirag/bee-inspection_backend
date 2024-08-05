@@ -359,15 +359,21 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/websiteUsers.AddPermissionReqDto"
+                            "$ref": "#/definitions/websiteUsers.AddUserReqDto"
                         }
+                    },
+                    {
+                        "type": "file",
+                        "description": "customer profile image",
+                        "name": "profileImage",
+                        "in": "formData"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/websiteUsers.AddPermissionResDto"
+                            "$ref": "#/definitions/websiteUsers.AddUserResDto"
                         }
                     }
                 }
@@ -1722,10 +1728,21 @@ const docTemplate = `{
                 }
             }
         },
-        "websiteUsers.AddPermissionReqDto": {
+        "websiteUsers.AddPermissionResDto": {
             "type": "object",
             "properties": {
-                "calculator": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "websiteUsers.AddUserReqDto": {
+            "type": "object",
+            "properties": {
+                "dealer": {
                     "type": "string"
                 },
                 "email": {
@@ -1734,19 +1751,10 @@ const docTemplate = `{
                 "firstName": {
                     "type": "string"
                 },
-                "incidentExport": {
-                    "type": "string"
-                },
                 "lastName": {
                     "type": "string"
                 },
-                "number": {
-                    "type": "string"
-                },
-                "oldImageUrl": {
-                    "type": "string"
-                },
-                "position": {
+                "phoneNumber": {
                     "type": "string"
                 },
                 "positionShortName": {
@@ -1755,27 +1763,18 @@ const docTemplate = `{
                 "role": {
                     "type": "string"
                 },
-                "sheetIds": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "sheetNumber": {
+                "storeName": {
                     "type": "string"
                 },
-                "storeName": {
+                "storeZipCode": {
                     "type": "string"
                 },
                 "tspId": {
                     "type": "string"
-                },
-                "zipCode": {
-                    "type": "string"
                 }
             }
         },
-        "websiteUsers.AddPermissionResDto": {
+        "websiteUsers.AddUserResDto": {
             "type": "object",
             "properties": {
                 "message": {

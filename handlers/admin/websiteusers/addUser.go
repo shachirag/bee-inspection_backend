@@ -1,6 +1,7 @@
 package websiteUsersHandlers
 
 import (
+	"fmt"
 	"math/rand"
 	"strings"
 	"tbvAssistant/database"
@@ -21,21 +22,23 @@ const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 // @Description add new user
 // @Tags admin
 // @Accept application/json
-// @Param admin body websiteUsers.AddPermissionReqDto true "insert data into database"
+// @Param admin body websiteUsers.AddUserReqDto true "insert data into database"
+// @Param profileImage formData file false "customer profile image"
 // @Produce json
-// @Success 200 {object} websiteUsers.AddPermissionResDto
+// @Success 200 {object} websiteUsers.AddUserResDto
 // @Router /admin/websiteUsers/add-user  [post]
 func AddUser(c *fiber.Ctx) error {
 
 	var (
 		customerColl = database.GetCollection("user")
-		data         websiteUsers.AddPermissionReqDto
+		data         websiteUsers.AddUserReqDto
 		customer     entity.CustomerEntity
+		userImage    string
 	)
 
 	err := c.BodyParser(&data)
 	if err != nil {
-		return c.Status(500).JSON(websiteUsers.AddPermissionResDto{
+		return c.Status(500).JSON(websiteUsers.AddUserResDto{
 			Status:  false,
 			Message: err.Error(),
 		})
@@ -51,7 +54,7 @@ func AddUser(c *fiber.Ctx) error {
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddPermissionResDto{
+		return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddUserResDto{
 			Status:  false,
 			Message: "Failed to hash the password: " + err.Error(),
 		})
@@ -63,17 +66,56 @@ func AddUser(c *fiber.Ctx) error {
 
 	exists, err := customerColl.CountDocuments(ctx, filter)
 	if err != nil {
-		return c.Status(500).JSON(websiteUsers.AddPermissionResDto{
+		return c.Status(500).JSON(websiteUsers.AddUserResDto{
 			Status:  false,
 			Message: err.Error(),
 		})
 	}
 
 	if exists > 0 {
-		return c.Status(400).JSON(websiteUsers.AddPermissionResDto{
+		return c.Status(400).JSON(websiteUsers.AddUserResDto{
 			Status:  false,
 			Message: "Email is already in use",
 		})
+	}
+
+	form, err := c.MultipartForm()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddUserResDto{
+			Status:  false,
+			Message: "Failed to get multipart form: " + err.Error(),
+		})
+	}
+
+	imageFiles := form.File["profileImage"]
+	if len(imageFiles) == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(websiteUsers.AddUserResDto{
+			Status:  false,
+			Message: "Image is required",
+		})
+	}
+
+	for _, formFile := range imageFiles {
+		file, err := formFile.Open()
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(websiteUsers.AddUserResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("customer/%v-profilepic%s", id.Hex(), formFile.Filename)
+
+		userProfileImage, err := utils.UploadToS3(fileName, file)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddUserResDto{
+				Status:  false,
+				Message: "Failed to upload securityGuardImage to S3: " + err.Error(),
+			})
+		}
+
+		userImage = userProfileImage
 	}
 
 	id := primitive.NewObjectID().Hex()
@@ -84,11 +126,12 @@ func AddUser(c *fiber.Ctx) error {
 		Email:            smallEmail,
 		Number:           data.Number,
 		Role:             data.Role,
-		Position:         data.Position,
+		Position:         data.Postion,
 		PostionShortName: data.PositionShortName,
 		StoreName:        data.StoreName,
 		ZipCode:          data.ZipCode,
 		TspId:            data.TspId,
+		Image:            userImage,
 		Password:         string(hashedPassword),
 		CreatedAt:        time.Now().UTC(),
 		UpdatedAt:        time.Now().UTC(),
@@ -96,7 +139,7 @@ func AddUser(c *fiber.Ctx) error {
 
 	_, err = customerColl.InsertOne(ctx, customer)
 	if err != nil {
-		return c.Status(500).JSON(websiteUsers.AddPermissionResDto{
+		return c.Status(500).JSON(websiteUsers.AddUserResDto{
 			Status:  false,
 			Message: "Failed to insert user data: " + err.Error(),
 		})
@@ -104,13 +147,13 @@ func AddUser(c *fiber.Ctx) error {
 
 	err = utils.SendResendEmail(smallEmail, data.FirstName+" "+data.LastName, string(hashedPassword))
 	if err != nil {
-		return c.Status(500).JSON(websiteUsers.AddPermissionResDto{
+		return c.Status(500).JSON(websiteUsers.AddUserResDto{
 			Status:  false,
 			Message: "Internal server error, while sending email: " + err.Error(),
 		})
 	}
 
-	return c.Status(200).JSON(websiteUsers.AddPermissionResDto{
+	return c.Status(200).JSON(websiteUsers.AddUserResDto{
 		Status:  true,
 		Message: "User Inserted",
 	})

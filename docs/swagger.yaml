@@ -477,42 +477,37 @@ definitions:
       totalPages:
         type: integer
     type: object
-  websiteUsers.AddPermissionReqDto:
+  websiteUsers.AddPermissionResDto:
     properties:
-      calculator:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  websiteUsers.AddUserReqDto:
+    properties:
+      dealer:
         type: string
       email:
         type: string
       firstName:
         type: string
-      incidentExport:
-        type: string
       lastName:
         type: string
-      number:
-        type: string
-      oldImageUrl:
-        type: string
-      position:
+      phoneNumber:
         type: string
       positionShortName:
         type: string
       role:
         type: string
-      sheetIds:
-        items:
-          type: string
-        type: array
-      sheetNumber:
-        type: string
       storeName:
+        type: string
+      storeZipCode:
         type: string
       tspId:
         type: string
-      zipCode:
-        type: string
     type: object
-  websiteUsers.AddPermissionResDto:
+  websiteUsers.AddUserResDto:
     properties:
       message:
         type: string
@@ -847,14 +842,18 @@ paths:
         name: admin
         required: true
         schema:
-          $ref: '#/definitions/websiteUsers.AddPermissionReqDto'
+          $ref: '#/definitions/websiteUsers.AddUserReqDto'
+      - description: customer profile image
+        in: formData
+        name: profileImage
+        type: file
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/websiteUsers.AddPermissionResDto'
+            $ref: '#/definitions/websiteUsers.AddUserResDto'
       summary: add new user
       tags:
       - admin
