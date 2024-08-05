@@ -2,7 +2,6 @@ package websiteUsersHandlers
 
 import (
 	"fmt"
-	"math/rand"
 	"strings"
 	"tbvAssistant/database"
 	websiteUsers "tbvAssistant/dto/admin/websiteUsers"
@@ -46,11 +45,12 @@ func AddUser(c *fiber.Ctx) error {
 
 	smallEmail := strings.ToLower(data.Email)
 
-	password := make([]byte, 8)
+	// password := make([]byte, 8)
+	password := "111111"
 
-	for i := range password {
-		password[i] = charset[rand.Intn(len(charset))]
-	}
+	// for i := range password {
+	// 	password[i] = charset[rand.Intn(len(charset))]
+	// }
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -145,13 +145,13 @@ func AddUser(c *fiber.Ctx) error {
 		})
 	}
 
-	err = utils.SendResendEmail(smallEmail, data.FirstName+" "+data.LastName, string(hashedPassword))
-	if err != nil {
-		return c.Status(500).JSON(websiteUsers.AddUserResDto{
-			Status:  false,
-			Message: "Internal server error, while sending email: " + err.Error(),
-		})
-	}
+	// err = utils.SendResendEmail(smallEmail, data.FirstName+" "+data.LastName, string(hashedPassword))
+	// if err != nil {
+	// 	return c.Status(500).JSON(websiteUsers.AddUserResDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + err.Error(),
+	// 	})
+	// }
 
 	return c.Status(200).JSON(websiteUsers.AddUserResDto{
 		Status:  true,
