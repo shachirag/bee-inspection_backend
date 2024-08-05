@@ -54,10 +54,12 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	adminIncident.Use(jwt, middlewares.Data)
 	adminIncident.Get("/get-incidents", incidentsHandlers.FetchAdminIncidentsWithPagination)
 	adminIncident.Get("/get-incident-detail", incidentsHandlers.FetchIncidentById)
+	adminIncident.Put("/update-incident", incidentsHandlers.UpdateIncident)
 
 	websiteUsers := admin.Group("/websiteUsers")
 	websiteUsers.Use(jwt, middlewares.Data)
 	websiteUsers.Get("/get-website-users", websiteUsersHandlers.FetchWebsiteUsersWithPagination)
 	websiteUsers.Delete("/delete-user", websiteUsersHandlers.DeleteUser)
 	websiteUsers.Post("/add-permissions", websiteUsersHandlers.AddPermission)
+	websiteUsers.Post("/add-user", websiteUsersHandlers.AddUser)
 }

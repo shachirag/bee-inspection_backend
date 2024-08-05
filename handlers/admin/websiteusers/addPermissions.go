@@ -1,11 +1,16 @@
 package websiteUsersHandlers
 
 import (
+	"fmt"
 	"tbvAssistant/database"
 	websiteUsers "tbvAssistant/dto/admin/websiteUsers"
+	"tbvAssistant/entity"
+	"tbvAssistant/utils"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary add permissions
@@ -14,8 +19,10 @@ import (
 // @Accept multipart/form-data
 //
 //	@Param Authorization header	string true	"Authentication header"
+//
 // @Param userId query string false "user id"
-// @Param customer body websiteUsers.AddPermissionReqDto true "add permissions"
+// @Param newCustomerImage formData file false "customer profile image"
+// @Param customer formData websiteUsers.AddPermissionReqDto true "add permissions"
 // @Produce json
 // @Success 200 {object} websiteUsers.AddPermissionResDto
 // @Router /admin/websiteUsers/add-permissions [post]
@@ -34,12 +41,53 @@ func AddPermission(c *fiber.Ctx) error {
 		})
 	}
 
-	err := c.BodyParser(&data)
+	var user entity.CustomerEntity
+	err := database.GetCollection("user").FindOne(ctx, bson.M{"_id": userId}).Decode(&user)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(websiteUsers.AddPermissionResDto{
+				Status:  false,
+				Message: "user not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddPermissionResDto{
+			Status:  false,
+			Message: "Failed to fetch user from MongoDB: " + err.Error(),
+		})
+	}
+
+	err = c.BodyParser(&data)
 	if err != nil {
 		return c.Status(500).JSON(websiteUsers.AddPermissionResDto{
 			Status:  false,
 			Message: err.Error(),
 		})
+	}
+
+	formFile, err := c.FormFile("newCustomerImage")
+	var imageURL string
+	if err != nil {
+		imageURL = data.OldImageUrl
+	} else {
+		file, err := formFile.Open()
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddPermissionResDto{
+				Status:  false,
+				Message: "Failed to open image file: " + err.Error(),
+			})
+		}
+		defer file.Close()
+
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("customer/%v-profilepic%s", id.Hex(), formFile.Filename)
+
+		imageURL, err = utils.UploadToS3(fileName, file)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddPermissionResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
 	}
 
 	filter := bson.M{"_id": userId}
@@ -49,13 +97,25 @@ func AddPermission(c *fiber.Ctx) error {
 			"permissions.incidentExport":         data.IncidentExport,
 			"permissions.calculator.calculator":  data.Calculator,
 			"permissions.calculator.sheetNumber": data.SheetNumber,
+			"firstName":                          data.FirstName,
+			"lastName":                           data.LastName,
+			"number":                             data.Number,
+			"image":                              imageURL,
 		},
 	}
-	
+
 	if data.SheetNumber != "" {
 		update["$set"].(bson.M)["permissions.calculator.sheetIds"] = data.SheetIds
 	} else {
 		update["$unset"] = bson.M{"permissions.calculator.sheetIds": ""}
+	}
+
+	if user.Role != "admin" {
+		update["$set"].(bson.M)["position"] = data.Position
+		update["$set"].(bson.M)["positionShortName"] = data.PositionShortName
+		update["$set"].(bson.M)["storeName"] = data.StoreName
+		update["$set"].(bson.M)["zipCode"] = data.ZipCode
+		update["$set"].(bson.M)["tspId"] = data.TspId
 	}
 
 	updateRes, err := customerColl.UpdateOne(ctx, filter, update)

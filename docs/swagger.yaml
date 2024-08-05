@@ -273,6 +273,30 @@ definitions:
       userInfo:
         $ref: '#/definitions/incident.UserInfo'
     type: object
+  incident.UpdateIncidentReqDto:
+    properties:
+      brand:
+        type: string
+      esn:
+        type: string
+      longDescription:
+        type: string
+      number:
+        type: string
+      shortDescription:
+        type: string
+      sim:
+        type: string
+      type:
+        type: string
+    type: object
+  incident.UpdateIncidentResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   incident.UserDetails:
     properties:
       email:
@@ -457,13 +481,35 @@ definitions:
     properties:
       calculator:
         type: string
+      email:
+        type: string
+      firstName:
+        type: string
       incidentExport:
+        type: string
+      lastName:
+        type: string
+      number:
+        type: string
+      oldImageUrl:
+        type: string
+      position:
+        type: string
+      positionShortName:
+        type: string
+      role:
         type: string
       sheetIds:
         items:
           type: string
         type: array
       sheetNumber:
+        type: string
+      storeName:
+        type: string
+      tspId:
+        type: string
+      zipCode:
         type: string
     type: object
   websiteUsers.AddPermissionResDto:
@@ -681,6 +727,38 @@ paths:
       summary: Fetch incidents
       tags:
       - admin
+  /admin/incidents/update-incident:
+    put:
+      consumes:
+      - multipart/form-data
+      description: Update incident
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/incident.UpdateIncidentReqDto'
+      - description: incidentId
+        in: query
+        name: incidentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/incident.UpdateIncidentResDto'
+      summary: Update incident
+      tags:
+      - admin
   /admin/websiteUsers/add-permissions:
     post:
       consumes:
@@ -696,9 +774,77 @@ paths:
         in: query
         name: userId
         type: string
-      - description: add permissions
+      - description: customer profile image
+        in: formData
+        name: newCustomerImage
+        type: file
+      - in: formData
+        name: calculator
+        type: string
+      - in: formData
+        name: email
+        type: string
+      - in: formData
+        name: firstName
+        type: string
+      - in: formData
+        name: incidentExport
+        type: string
+      - in: formData
+        name: lastName
+        type: string
+      - in: formData
+        name: number
+        type: string
+      - in: formData
+        name: oldImageUrl
+        type: string
+      - in: formData
+        name: position
+        type: string
+      - in: formData
+        name: positionShortName
+        type: string
+      - in: formData
+        name: role
+        type: string
+      - collectionFormat: csv
+        in: formData
+        items:
+          type: string
+        name: sheetIds
+        type: array
+      - in: formData
+        name: sheetNumber
+        type: string
+      - in: formData
+        name: storeName
+        type: string
+      - in: formData
+        name: tspId
+        type: string
+      - in: formData
+        name: zipCode
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/websiteUsers.AddPermissionResDto'
+      summary: add permissions
+      tags:
+      - admin
+  /admin/websiteUsers/add-user:
+    post:
+      consumes:
+      - application/json
+      description: add new user
+      parameters:
+      - description: insert data into database
         in: body
-        name: customer
+        name: admin
         required: true
         schema:
           $ref: '#/definitions/websiteUsers.AddPermissionReqDto'
@@ -709,7 +855,7 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/websiteUsers.AddPermissionResDto'
-      summary: add permissions
+      summary: add new user
       tags:
       - admin
   /admin/websiteUsers/delete-user:

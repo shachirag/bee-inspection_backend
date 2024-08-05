@@ -168,6 +168,54 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/incidents/update-incident": {
+            "put": {
+                "description": "Update incident",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Update incident",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Update data of Incident",
+                        "name": "admin",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/incident.UpdateIncidentReqDto"
+                        }
+                    },
+                    {
+                        "type": "string",
+                        "description": "incidentId",
+                        "name": "incidentId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/incident.UpdateIncidentResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/websiteUsers/add-permissions": {
             "post": {
                 "description": "add permissions",
@@ -196,8 +244,118 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
-                        "description": "add permissions",
-                        "name": "customer",
+                        "type": "file",
+                        "description": "customer profile image",
+                        "name": "newCustomerImage",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "calculator",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "email",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "firstName",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "incidentExport",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "lastName",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "number",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "oldImageUrl",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "position",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "positionShortName",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "role",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "name": "sheetIds",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "sheetNumber",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "storeName",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "tspId",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "zipCode",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/websiteUsers.AddPermissionResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/websiteUsers/add-user": {
+            "post": {
+                "description": "add new user",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "add new user",
+                "parameters": [
+                    {
+                        "description": "insert data into database",
+                        "name": "admin",
                         "in": "body",
                         "required": true,
                         "schema": {
@@ -1253,6 +1411,43 @@ const docTemplate = `{
                 }
             }
         },
+        "incident.UpdateIncidentReqDto": {
+            "type": "object",
+            "properties": {
+                "brand": {
+                    "type": "string"
+                },
+                "esn": {
+                    "type": "string"
+                },
+                "longDescription": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                },
+                "shortDescription": {
+                    "type": "string"
+                },
+                "sim": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "incident.UpdateIncidentResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "incident.UserDetails": {
             "type": "object",
             "properties": {
@@ -1533,7 +1728,31 @@ const docTemplate = `{
                 "calculator": {
                     "type": "string"
                 },
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
                 "incidentExport": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                },
+                "oldImageUrl": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "string"
+                },
+                "positionShortName": {
+                    "type": "string"
+                },
+                "role": {
                     "type": "string"
                 },
                 "sheetIds": {
@@ -1543,6 +1762,15 @@ const docTemplate = `{
                     }
                 },
                 "sheetNumber": {
+                    "type": "string"
+                },
+                "storeName": {
+                    "type": "string"
+                },
+                "tspId": {
+                    "type": "string"
+                },
+                "zipCode": {
                     "type": "string"
                 }
             }
