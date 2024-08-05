@@ -455,6 +455,10 @@ definitions:
         type: string
       incidentExport:
         type: string
+      sheetIds:
+        items:
+          type: string
+        type: array
       sheetNumber:
         type: string
     type: object
@@ -469,11 +473,26 @@ definitions:
     properties:
       calculator:
         type: string
+      sheetIds:
+        items:
+          type: string
+        type: array
       sheetNumber:
         type: string
     type: object
   websiteUsers.DeleteUserRes:
     properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  websiteUsers.GetSheetsResDto:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/websiteUsers.SheetsResponse'
+        type: array
       message:
         type: string
       status:
@@ -524,6 +543,17 @@ definitions:
       incidentExport:
         type: string
     type: object
+  websiteUsers.SheetsResponse:
+    properties:
+      modifiedDateTime:
+        type: string
+      name:
+        type: string
+      sheetId:
+        type: string
+      sheetName:
+        type: string
+    type: object
   websiteUsers.WebsiteUsersPaginationResponse:
     properties:
       currentPage:
@@ -549,6 +579,21 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
+  /admin/get-sheets-data:
+    get:
+      consumes:
+      - application/json
+      description: Fetch sheets data
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/websiteUsers.GetSheetsResDto'
+      summary: Fetch sheets data
+      tags:
+      - admin
   /admin/incidents/get-incident-detail:
     get:
       consumes:
@@ -687,7 +732,7 @@ paths:
             $ref: '#/definitions/websiteUsers.DeleteUserRes'
       summary: delete user
       tags:
-      - customer authorization
+      - admin
   /admin/websiteUsers/get-website-users:
     get:
       consumes:

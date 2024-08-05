@@ -20,6 +20,29 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/admin/get-sheets-data": {
+            "get": {
+                "description": "Fetch sheets data",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch sheets data",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/websiteUsers.GetSheetsResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/incidents/get-incident-detail": {
             "get": {
                 "description": "Fetch incident detail",
@@ -202,7 +225,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "customer authorization"
+                    "admin"
                 ],
                 "summary": "delete user",
                 "parameters": [
@@ -1507,6 +1530,12 @@ const docTemplate = `{
                 "incidentExport": {
                     "type": "string"
                 },
+                "sheetIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "sheetNumber": {
                     "type": "string"
                 }
@@ -1529,6 +1558,12 @@ const docTemplate = `{
                 "calculator": {
                     "type": "string"
                 },
+                "sheetIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "sheetNumber": {
                     "type": "string"
                 }
@@ -1537,6 +1572,23 @@ const docTemplate = `{
         "websiteUsers.DeleteUserRes": {
             "type": "object",
             "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "websiteUsers.GetSheetsResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/websiteUsers.SheetsResponse"
+                    }
+                },
                 "message": {
                     "type": "string"
                 },
@@ -1610,6 +1662,23 @@ const docTemplate = `{
                     "$ref": "#/definitions/websiteUsers.Calculator"
                 },
                 "incidentExport": {
+                    "type": "string"
+                }
+            }
+        },
+        "websiteUsers.SheetsResponse": {
+            "type": "object",
+            "properties": {
+                "modifiedDateTime": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "sheetId": {
+                    "type": "string"
+                },
+                "sheetName": {
                     "type": "string"
                 }
             }

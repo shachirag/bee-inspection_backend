@@ -51,6 +51,12 @@ func AddPermission(c *fiber.Ctx) error {
 			"permissions.calculator.sheetNumber": data.SheetNumber,
 		},
 	}
+	
+	if data.SheetNumber != "" {
+		update["$set"].(bson.M)["permissions.calculator.sheetIds"] = data.SheetIds
+	} else {
+		update["$unset"] = bson.M{"permissions.calculator.sheetIds": ""}
+	}
 
 	updateRes, err := customerColl.UpdateOne(ctx, filter, update)
 	if err != nil {

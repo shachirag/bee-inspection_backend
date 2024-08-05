@@ -41,7 +41,10 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 	}
 
 	if search != "" {
-		filter["firstName"] = bson.M{"$regex": search, "$options": "i"}
+		filter["$or"] = []bson.M{
+			{"firstName": bson.M{"$regex": search, "$options": "i"}},
+			{"email": bson.M{"$regex": search, "$options": "i"}},
+		}
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})

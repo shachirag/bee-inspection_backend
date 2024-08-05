@@ -14,7 +14,7 @@ import (
 
 // @Summary delete user
 // @Description delete user
-// @Tags customer authorization
+// @Tags admin
 // @Accept multipart/form-data
 //
 //	@Param Authorization header	string true	"Authentication header"

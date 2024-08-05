@@ -21,6 +21,18 @@ type IncidentTypesEntity struct {
 	IncidentTypes []string `json:"incidentTypes" bson:"incidentTypes"`
 }
 
-func (z *MongoDbRealmEntity) IsExpired() bool {
-	return time.Now().Unix() > z.AccessTokenExpiryTime
+type SheetsEntity struct {
+	ID     string   `json:"id" bson:"_id"`
+	Sheets []Sheets `json:"sheets" bson:"sheets"`
 }
+
+type Sheets struct {
+	ModifiedDateTime time.Time `json:"modifiedDateTime" bson:"modifiedDateTime"`
+	Name             string    `json:"name" bson:"name"`
+	SheetId          string    `json:"sheetId" bson:"sheetId"`
+	SheetName        string    `json:"sheetName" bson:"sheetName"`
+}
+
+// func (z *MongoDbRealmEntity) IsExpired() bool {
+// 	return time.Now().Unix() > z.AccessTokenExpiryTime
+// }

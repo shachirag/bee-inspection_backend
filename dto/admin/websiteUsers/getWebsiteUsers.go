@@ -27,7 +27,7 @@ type GetWebsiteUsersRes struct {
 	StoreName         *string     `json:"storeName,omitempty" bson:"storeName,omitempty"`
 	ZipCode           *string     `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	TspId             *string     `json:"tspId,omitempty" bson:"tspId,omitempty"`
-	Permissions       Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	Permissions       Permissions `json:"permissions" bson:"permissions"`
 }
 
 type Permissions struct {
@@ -36,6 +36,7 @@ type Permissions struct {
 }
 
 type Calculator struct {
-	Calculator  string `json:"calculator" bson:"calculator"`
-	SheetNumber string `json:"sheetNumber,omitempty" bson:"sheetNumber,omitempty"`
+	Calculator  string    `json:"calculator" bson:"calculator"`
+	SheetNumber string    `json:"sheetNumber" bson:"sheetNumber"`
+	SheetIds    *[]string `json:"sheetIds,omitempty" bson:"sheetIds,omitempty"`
 }

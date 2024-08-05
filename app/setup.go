@@ -34,11 +34,6 @@ func SetupAndRunApp() error {
 		return err
 	}
 
-	// err = emailService.InitSendGridClient()
-	// if err != nil {
-	// 	return err
-	// }
-
 	// new fiber instance
 	app := fiber.New(fiber.Config{
 		BodyLimit: 16 * 1024 * 1204,
