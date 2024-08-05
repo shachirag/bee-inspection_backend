@@ -3,6 +3,10 @@ definitions:
     properties:
       calculator:
         type: string
+      sheetIds:
+        items:
+          type: string
+        type: array
       sheetNumber:
         type: string
     type: object

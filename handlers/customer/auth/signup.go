@@ -91,21 +91,13 @@ func SignupCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	_, err = utils.SendEmail(smallEmail, "User", otp)
+	err = utils.SendSignupEmail(smallEmail, "User", otp)
 	if err != nil {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
 			Message: "Internal server error, while sending email: " + err.Error(),
 		})
 	}
-
-	// err = utils.SendTransactionalEmail(smallEmail, "User", "111111")
-	// if err != nil {
-	// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-	// 		Status:  false,
-	// 		Message: "Internal server error, while sending email: " + err.Error(),
-	// 	})
-	// }
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.CustomerResponseDto{
 		Status:  true,

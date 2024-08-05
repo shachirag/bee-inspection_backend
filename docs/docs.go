@@ -836,6 +836,12 @@ const docTemplate = `{
                 "calculator": {
                     "type": "string"
                 },
+                "sheetIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "sheetNumber": {
                     "type": "string"
                 }

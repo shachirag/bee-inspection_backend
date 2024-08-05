@@ -74,21 +74,13 @@ func ForgotPassword(c *fiber.Ctx) error {
 		})
 	}
 
-	_, err = utils.SendEmail(smallEmail, customer.FirstName+" "+customer.LastName, otp)
+	err = utils.SendForgotPasswordEmail(smallEmail, customer.FirstName+" "+customer.LastName, otp)
 	if err != nil {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
 			Message: "Internal server error, while sending email: " + err.Error(),
 		})
 	}
-
-	// err = utils.SendTransactionalEmail(smallEmail, customer.FirstName+" "+customer.LastName, "111111")
-	// if err != nil {
-	// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-	// 		Status:  false,
-	// 		Message: "Internal server error, while sending email: " + err.Error(),
-	// 	})
-	// }
 
 	return c.Status(200).JSON(customerAuth.CustomerResponseDto{
 		Status:  true,

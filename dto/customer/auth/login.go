@@ -20,7 +20,7 @@ type CustomerResDto struct {
 	Image             string      `json:"image" bson:"image"`
 	Number            string      `json:"number" bson:"number"`
 	Role              string      `json:"role" bson:"role"`
-	Position           *string     `json:"position,omitempty" bson:"position,omitempty"`
+	Position          *string     `json:"position,omitempty" bson:"position,omitempty"`
 	PositionShortName *string     `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	StoreName         *string     `json:"storeName,omitempty" bson:"storeName,omitempty"`
 	ZipCode           *string     `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
@@ -34,6 +34,7 @@ type Permissions struct {
 }
 
 type Calculator struct {
-	Calculator  string `json:"calculator" bson:"calculator"`
-	SheetNumber string `json:"sheetNumber,omitempty" bson:"sheetNumber,omitempty"`
+	Calculator  string    `json:"calculator" bson:"calculator"`
+	SheetNumber string    `json:"sheetNumber" bson:"sheetNumber"`
+	SheetIds    *[]string `json:"sheetIds" bson:"sheetIds"`
 }
