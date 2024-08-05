@@ -8,7 +8,7 @@ import (
 
 func SendForgotPasswordEmail(userEmail string, userName string, otp string) error {
 	emailBody := getForgotPasswordEmailData()
-	emailBody = strings.ReplaceAll(emailBody, "[Recipient's Name]", userName)
+	emailBody = strings.ReplaceAll(emailBody, "[Recipient Name]", userName)
 	emailBody = strings.ReplaceAll(emailBody, "[OTP Code]", otp)
 	senderEmail := os.Getenv("SENDER_EMAIL")
 	emailData := Email{
@@ -72,27 +72,29 @@ func getForgotPasswordEmailData() string {
     <table>
       <tr>
         <td style="border: none">
-          <h2 style="margin-bottom: 0">
-            Verify Your Email for Laughify Sign-Up
-          </h2>
+          <h2 style="margin-bottom: 0">Hi [Recipient Name],</h2>
         </td>
       </tr>
       <tr>
         <td colspan="2" style="padding: 10px">
-          <p>Dear [Recipient's Name],</p>
-          <p>Thank you for choosing to sign up with Laughify!</p>
+          <p></p>
+          <p>
+            We received a request to reset the password for your TBV Rep Assist
+            account. To proceed, please use the following OTP:
+          </p>
+          <p>OTP: [OTP Code]</p>
+          <p>
+            This OTP is valid for [Validity Period] and is required to verify
+            your identity. After entering the OTP, you will be prompted to
+            create a new password.
+          </p>
+          <p>
+            If you didn't request this, please ignore this email. This OTP will expire in 20 minutes.
+          </p>
 
           <p>
-            To complete your registration, please verify your email address by entering the One-Time Password (OTP) provided below:
-          </p>
-          <p>Your OTP Code: [OTP Code]</p>
-          <p>This code is valid for the next 10 minutes.</p>
-          <p>
-            If you did not initiate this sign-up, please ignore this email or contact our support team immediately.
-          </p>
-          <p>
             Best Regards,<br />
-            <b>The Laughify Team</b>
+            <b>The TBV Rep Assist Team</b>
           </p>
         </td>
       </tr>
@@ -102,8 +104,8 @@ func getForgotPasswordEmailData() string {
           style="text-align: center; padding: 15px; background-color: #f4f4f4"
         >
           <p>
-            This is a notification email from <b>The Laughify Team</b>. Please do not
-            reply to this email.
+            This is a notification email from <b>The TBV Rep Assist Team</b>.
+            Please do not reply to this email.
           </p>
         </td>
       </tr>
