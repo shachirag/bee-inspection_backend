@@ -626,7 +626,7 @@ paths:
       tags:
       - admin
   /admin/incidents/export-incidents:
-    post:
+    get:
       consumes:
       - multipart/form-data
       description: export incidents

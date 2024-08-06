@@ -24,7 +24,7 @@ import (
 // @Param Authorization header string true "Authentication header"
 // @Produce json
 // @Success 200 {object} incident.ExportIncidentResDto
-// @Router /admin/incidents/export-incidents [post]
+// @Router /admin/incidents/export-incidents [get]
 func ExportIncidents(c *fiber.Ctx) error {
 
 	incidentColl := database.GetCollection("incident")
@@ -90,10 +90,8 @@ func ExportIncidents(c *fiber.Ctx) error {
 		})
 	}
 
-	fmt.Println("uploaded successfully", csvPath)
-
 	return c.Status(fiber.StatusOK).JSON(incident.ExportIncidentResDto{
-		Status:       false,
+		Status:       true,
 		Message:      "Incidents Exported Successfully",
 		ExportedFile: csvPath,
 	})

@@ -44,7 +44,7 @@ const docTemplate = `{
             }
         },
         "/admin/incidents/export-incidents": {
-            "post": {
+            "get": {
                 "description": "export incidents",
                 "consumes": [
                     "multipart/form-data"
