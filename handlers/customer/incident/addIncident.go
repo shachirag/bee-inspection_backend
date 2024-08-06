@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"tbvAssistant/database"
-	"tbvAssistant/dto/middleware"
 	incident "tbvAssistant/dto/customer/incident"
+	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils"
 
@@ -62,20 +62,8 @@ func AddIncident(c *fiber.Ctx) error {
 	}
 
 	uploadMediaFormFiles := form.File["uploadMedia"]
-	if len(uploadMediaFormFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(incident.AddIncidentResDto{
-			Status:  false,
-			Message: "No uploadMedia uploaded",
-		})
-	}
 
 	pasteScreenshotsFormFiles := form.File["pasteScreenshots"]
-	if len(pasteScreenshotsFormFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(incident.AddIncidentResDto{
-			Status:  false,
-			Message: "No pasteScreenshot uploaded",
-		})
-	}
 
 	currentCount, err := incidentColl.CountDocuments(ctx, bson.M{})
 	if err != nil {

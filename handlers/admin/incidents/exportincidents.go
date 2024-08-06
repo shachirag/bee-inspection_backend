@@ -30,7 +30,6 @@ func ExportIncidents(c *fiber.Ctx) error {
 	incidentColl := database.GetCollection("incident")
 
 	var incidents []entity.IncidentEntity
-	var userIds []string
 	cursor, err := incidentColl.Find(ctx, bson.M{})
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.ExportIncidentResDto{
@@ -50,7 +49,6 @@ func ExportIncidents(c *fiber.Ctx) error {
 			})
 		}
 		incidents = append(incidents, incidentData)
-		userIds = append(userIds, incidentData.UserId)
 	}
 
 	fileBuffer, err := createExcelFile(incidents)
