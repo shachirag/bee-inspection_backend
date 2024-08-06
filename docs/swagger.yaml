@@ -209,6 +209,15 @@ definitions:
           type: string
         type: array
     type: object
+  incident.ExportIncidentResDto:
+    properties:
+      exportedFile:
+        type: string
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   incident.GetBrandsAndTypesResDto:
     properties:
       data:
@@ -484,29 +493,6 @@ definitions:
       status:
         type: boolean
     type: object
-  websiteUsers.AddUserReqDto:
-    properties:
-      dealer:
-        type: string
-      email:
-        type: string
-      firstName:
-        type: string
-      lastName:
-        type: string
-      phoneNumber:
-        type: string
-      positionShortName:
-        type: string
-      role:
-        type: string
-      storeName:
-        type: string
-      storeZipCode:
-        type: string
-      tspId:
-        type: string
-    type: object
   websiteUsers.AddUserResDto:
     properties:
       message:
@@ -637,6 +623,27 @@ paths:
           schema:
             $ref: '#/definitions/websiteUsers.GetSheetsResDto'
       summary: Fetch sheets data
+      tags:
+      - admin
+  /admin/incidents/export-incidents:
+    post:
+      consumes:
+      - multipart/form-data
+      description: export incidents
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/incident.ExportIncidentResDto'
+      summary: export incidents
       tags:
       - admin
   /admin/incidents/get-incident-detail:
@@ -837,12 +844,51 @@ paths:
       - application/json
       description: add new user
       parameters:
-      - description: insert data into database
-        in: body
-        name: admin
-        required: true
-        schema:
-          $ref: '#/definitions/websiteUsers.AddUserReqDto'
+      - in: formData
+        name: calculator
+        type: string
+      - in: formData
+        name: dealer
+        type: string
+      - in: formData
+        name: email
+        type: string
+      - in: formData
+        name: firstName
+        type: string
+      - in: formData
+        name: incidentExport
+        type: string
+      - in: formData
+        name: lastName
+        type: string
+      - in: formData
+        name: phoneNumber
+        type: string
+      - in: formData
+        name: positionShortName
+        type: string
+      - in: formData
+        name: role
+        type: string
+      - collectionFormat: csv
+        in: formData
+        items:
+          type: string
+        name: sheetIds
+        type: array
+      - in: formData
+        name: sheetNumber
+        type: string
+      - in: formData
+        name: storeName
+        type: string
+      - in: formData
+        name: storeZipCode
+        type: string
+      - in: formData
+        name: tspId
+        type: string
       - description: customer profile image
         in: formData
         name: profileImage

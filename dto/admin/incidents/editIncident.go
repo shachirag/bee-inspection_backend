@@ -14,3 +14,9 @@ type UpdateIncidentResDto struct {
 	Status  bool   `json:"status" bson:"status"`
 	Message string `json:"message" bson:"message"`
 }
+
+type ExportIncidentResDto struct {
+	Status       bool   `json:"status" bson:"status"`
+	Message      string `json:"message" bson:"message"`
+	ExportedFile string `json:"exportedFile" bson:"exportedFile"`
+}

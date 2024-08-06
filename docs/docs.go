@@ -43,6 +43,38 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/incidents/export-incidents": {
+            "post": {
+                "description": "export incidents",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "export incidents",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/incident.ExportIncidentResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/incidents/get-incident-detail": {
             "get": {
                 "description": "Fetch incident detail",
@@ -354,13 +386,78 @@ const docTemplate = `{
                 "summary": "add new user",
                 "parameters": [
                     {
-                        "description": "insert data into database",
-                        "name": "admin",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/websiteUsers.AddUserReqDto"
-                        }
+                        "type": "string",
+                        "name": "calculator",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "dealer",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "email",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "firstName",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "incidentExport",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "lastName",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "phoneNumber",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "positionShortName",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "role",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "name": "sheetIds",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "sheetNumber",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "storeName",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "storeZipCode",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "tspId",
+                        "in": "formData"
                     },
                     {
                         "type": "file",
@@ -1319,6 +1416,20 @@ const docTemplate = `{
                 }
             }
         },
+        "incident.ExportIncidentResDto": {
+            "type": "object",
+            "properties": {
+                "exportedFile": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "incident.GetBrandsAndTypesResDto": {
             "type": "object",
             "properties": {
@@ -1736,41 +1847,6 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
-                }
-            }
-        },
-        "websiteUsers.AddUserReqDto": {
-            "type": "object",
-            "properties": {
-                "dealer": {
-                    "type": "string"
-                },
-                "email": {
-                    "type": "string"
-                },
-                "firstName": {
-                    "type": "string"
-                },
-                "lastName": {
-                    "type": "string"
-                },
-                "phoneNumber": {
-                    "type": "string"
-                },
-                "positionShortName": {
-                    "type": "string"
-                },
-                "role": {
-                    "type": "string"
-                },
-                "storeName": {
-                    "type": "string"
-                },
-                "storeZipCode": {
-                    "type": "string"
-                },
-                "tspId": {
-                    "type": "string"
                 }
             }
         },

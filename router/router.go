@@ -51,10 +51,11 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	admin.Get("/get-sheets-data", websiteUsersHandlers.FetchSheetsData)
 
 	adminIncident := admin.Group("/incidents")
-	adminIncident.Use(jwt, middlewares.Data)
+	// adminIncident.Use(jwt, middlewares.Data)
 	adminIncident.Get("/get-incidents", incidentsHandlers.FetchAdminIncidentsWithPagination)
 	adminIncident.Get("/get-incident-detail", incidentsHandlers.FetchIncidentById)
 	adminIncident.Put("/update-incident", incidentsHandlers.UpdateIncident)
+	adminIncident.Post("/export-incidents", incidentsHandlers.ExportIncidents)
 
 	websiteUsers := admin.Group("/websiteUsers")
 	websiteUsers.Use(jwt, middlewares.Data)

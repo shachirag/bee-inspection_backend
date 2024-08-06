@@ -2,6 +2,7 @@ package websiteUsersHandlers
 
 import (
 	"fmt"
+	"math/rand"
 	"strings"
 	"tbvAssistant/database"
 	websiteUsers "tbvAssistant/dto/admin/websiteUsers"
@@ -21,11 +22,11 @@ const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 // @Description add new user
 // @Tags admin
 // @Accept application/json
-// @Param admin body websiteUsers.AddUserReqDto true "insert data into database"
+// @Param admin formData websiteUsers.AddUserReqDto true "insert data into database"
 // @Param profileImage formData file false "customer profile image"
 // @Produce json
 // @Success 200 {object} websiteUsers.AddUserResDto
-// @Router /admin/websiteUsers/add-user  [post]
+// @Router /admin/websiteUsers/add-user [post]
 func AddUser(c *fiber.Ctx) error {
 
 	var (
@@ -45,12 +46,11 @@ func AddUser(c *fiber.Ctx) error {
 
 	smallEmail := strings.ToLower(data.Email)
 
-	// password := make([]byte, 8)
-	password := "111111"
+	password := make([]byte, 8)
 
-	// for i := range password {
-	// 	password[i] = charset[rand.Intn(len(charset))]
-	// }
+	for i := range password {
+		password[i] = charset[rand.Intn(len(charset))]
+	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -120,7 +120,15 @@ func AddUser(c *fiber.Ctx) error {
 
 	id := primitive.NewObjectID().Hex()
 	customer = entity.CustomerEntity{
-		Id:               id,
+		Id: id,
+		Permissions: entity.Permissions{
+			IncidentExport: data.IncidentExport,
+			Calculator: entity.Calculator{
+				Calculator:  data.Calculator,
+				SheetNumber: data.SheetNumber,
+				SheetIds:    data.SheetIds,
+			},
+		},
 		FirstName:        data.FirstName,
 		LastName:         data.LastName,
 		Email:            smallEmail,
@@ -145,13 +153,13 @@ func AddUser(c *fiber.Ctx) error {
 		})
 	}
 
-	// err = utils.SendResendEmail(smallEmail, data.FirstName+" "+data.LastName, string(hashedPassword))
-	// if err != nil {
-	// 	return c.Status(500).JSON(websiteUsers.AddUserResDto{
-	// 		Status:  false,
-	// 		Message: "Internal server error, while sending email: " + err.Error(),
-	// 	})
-	// }
+	err = utils.SendUserPasswordEmail(smallEmail, data.FirstName+" "+data.LastName, string(password))
+	if err != nil {
+		return c.Status(500).JSON(websiteUsers.AddUserResDto{
+			Status:  false,
+			Message: "Internal server error, while sending email: " + err.Error(),
+		})
+	}
 
 	return c.Status(200).JSON(websiteUsers.AddUserResDto{
 		Status:  true,
