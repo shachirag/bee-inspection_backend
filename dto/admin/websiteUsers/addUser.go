@@ -1,20 +1,19 @@
 package websiteUsers
 
 type AddUserReqDto struct {
-	IncidentExport    string    `json:"incidentExport"`
-	Calculator        string    `json:"calculator"`
-	SheetNumber       string    `json:"sheetNumber"`
-	SheetIds          *[]string `json:"sheetIds"`
-	FirstName         string    `json:"firstName" bson:"firstName"`
-	LastName          string    `json:"lastName" bson:"lastName"`
-	Email             string    `json:"email" bson:"email"`
-	Number            string    `json:"phoneNumber" bson:"phoneNumber"`
-	Role              string    `json:"role" bson:"role"`
-	Postion           *string   `json:"dealer,omitempty" bson:"dealer,omitempty"`
-	PositionShortName *string   `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	StoreName         *string   `json:"storeName,omitempty" bson:"storeName,omitempty"`
-	ZipCode           *string   `json:"storeZipCode,omitempty" bson:"storeZipCode,omitempty"`
-	TspId             *string   `json:"tspId,omitempty" bson:"tspId,omitempty"`
+	IncidentExport    string    `json:"incidentExport" form:"incidentExport"`
+	Calculator        string    `json:"calculator" form:"calculator"`
+	SheetNumber       string    `json:"sheetNumber" form:"sheetNumber"`
+	SheetIds          *[]string `json:"sheetIds" form:"sheetIds"`
+	FirstName         string    `json:"firstName" form:"firstName"`
+	LastName          string    `json:"lastName" form:"lastName"`
+	Email             string    `json:"email" form:"email"`
+	Number            string    `json:"phoneNumber" form:"phoneNumber"`
+	Position          *string   `json:"position" form:"position"`
+	PositionShortName *string   `json:"positionShortName" form:"positionShortName"`
+	StoreName         *string   `json:"storeName" form:"storeName"`
+	ZipCode           *string   `json:"storeZipCode" form:"storeZipCode"`
+	TspId             *string   `json:"tspId" form:"tspId"`
 }
 
 type AddUserResDto struct {

@@ -493,6 +493,37 @@ definitions:
       status:
         type: boolean
     type: object
+  websiteUsers.AddUserReqDto:
+    properties:
+      calculator:
+        type: string
+      email:
+        type: string
+      firstName:
+        type: string
+      incidentExport:
+        type: string
+      lastName:
+        type: string
+      phoneNumber:
+        type: string
+      position:
+        type: string
+      positionShortName:
+        type: string
+      sheetIds:
+        items:
+          type: string
+        type: array
+      sheetNumber:
+        type: string
+      storeName:
+        type: string
+      storeZipCode:
+        type: string
+      tspId:
+        type: string
+    type: object
   websiteUsers.AddUserResDto:
     properties:
       message:
@@ -796,80 +827,16 @@ paths:
         name: lastName
         type: string
       - in: formData
-        name: number
+        name: oldImageUrl
         type: string
       - in: formData
-        name: oldImageUrl
+        name: phoneNumber
         type: string
       - in: formData
         name: position
         type: string
       - in: formData
         name: positionShortName
-        type: string
-      - in: formData
-        name: role
-        type: string
-      - collectionFormat: csv
-        in: formData
-        items:
-          type: string
-        name: sheetIds
-        type: array
-      - in: formData
-        name: sheetNumber
-        type: string
-      - in: formData
-        name: storeName
-        type: string
-      - in: formData
-        name: tspId
-        type: string
-      - in: formData
-        name: zipCode
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/websiteUsers.AddPermissionResDto'
-      summary: add permissions
-      tags:
-      - admin
-  /admin/websiteUsers/add-user:
-    post:
-      consumes:
-      - application/json
-      description: add new user
-      parameters:
-      - in: formData
-        name: calculator
-        type: string
-      - in: formData
-        name: dealer
-        type: string
-      - in: formData
-        name: email
-        type: string
-      - in: formData
-        name: firstName
-        type: string
-      - in: formData
-        name: incidentExport
-        type: string
-      - in: formData
-        name: lastName
-        type: string
-      - in: formData
-        name: phoneNumber
-        type: string
-      - in: formData
-        name: positionShortName
-        type: string
-      - in: formData
-        name: role
         type: string
       - collectionFormat: csv
         in: formData
@@ -889,6 +856,28 @@ paths:
       - in: formData
         name: tspId
         type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/websiteUsers.AddPermissionResDto'
+      summary: add permissions
+      tags:
+      - admin
+  /admin/websiteUsers/add-user:
+    post:
+      consumes:
+      - application/json
+      description: add new user
+      parameters:
+      - description: insert data into database
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/websiteUsers.AddUserReqDto'
       - description: customer profile image
         in: formData
         name: profileImage

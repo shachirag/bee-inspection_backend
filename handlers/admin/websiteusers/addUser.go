@@ -22,7 +22,7 @@ const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 // @Description add new user
 // @Tags admin
 // @Accept application/json
-// @Param admin formData websiteUsers.AddUserReqDto true "insert data into database"
+// @Param admin body websiteUsers.AddUserReqDto true "insert data into database"
 // @Param profileImage formData file false "customer profile image"
 // @Produce json
 // @Success 200 {object} websiteUsers.AddUserResDto
@@ -88,12 +88,6 @@ func AddUser(c *fiber.Ctx) error {
 	}
 
 	imageFiles := form.File["profileImage"]
-	if len(imageFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(websiteUsers.AddUserResDto{
-			Status:  false,
-			Message: "Image is required",
-		})
-	}
 
 	for _, formFile := range imageFiles {
 		file, err := formFile.Open()
@@ -134,7 +128,7 @@ func AddUser(c *fiber.Ctx) error {
 		Email:            smallEmail,
 		Number:           data.Number,
 		Role:             "sales_member",
-		Position:         data.Postion,
+		Position:         data.Position,
 		PostionShortName: data.PositionShortName,
 		StoreName:        data.StoreName,
 		ZipCode:          data.ZipCode,
