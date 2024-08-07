@@ -2,6 +2,8 @@ package incidentsHandlers
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"math"
 	"strconv"
 	"tbvAssistant/database"
@@ -87,10 +89,6 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		filter["type"] = incidentType
 	}
 
-	if zipCode != "" {
-		filter["zipCode"] = zipCode
-	}
-
 	if !fromDate.IsZero() && !toDate.IsZero() {
 		toDate = toDate.Add(24*time.Hour - time.Nanosecond)
 		filter["createdAt"] = bson.M{
@@ -115,6 +113,10 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 	userFilter := bson.M{}
 	if role != "" {
 		userFilter["position"] = role
+	}
+
+	if zipCode != "" {
+		userFilter["zipCode"] = zipCode
 	}
 
 	var customerIds []string
@@ -143,6 +145,9 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 	if len(customerIds) > 0 {
 		filter["userId"] = bson.M{"$in": customerIds}
 	}
+
+	abc, _ := json.Marshal(filter)
+	fmt.Println(string(abc))
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 

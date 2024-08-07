@@ -1720,6 +1720,9 @@ const docTemplate = `{
                 "phone": {
                     "type": "string"
                 },
+                "positionShortName": {
+                    "type": "string"
+                },
                 "repName": {
                     "type": "string"
                 },
@@ -1730,6 +1733,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "store": {
+                    "type": "string"
+                },
+                "submittedBy": {
                     "type": "string"
                 },
                 "type": {

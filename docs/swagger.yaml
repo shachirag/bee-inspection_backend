@@ -454,6 +454,8 @@ definitions:
         type: array
       phone:
         type: string
+      positionShortName:
+        type: string
       repName:
         type: string
       shortDesc:
@@ -461,6 +463,8 @@ definitions:
       sim:
         type: string
       store:
+        type: string
+      submittedBy:
         type: string
       type:
         type: string

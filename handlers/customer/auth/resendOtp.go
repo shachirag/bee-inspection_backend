@@ -70,18 +70,21 @@ func ResendOTP(c *fiber.Ctx) error {
 	var user entity.CustomerEntity
 	err = database.GetCollection("user").FindOne(ctx, bson.M{"email": smallEmail}).Decode(&user)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Failed to fetch user from MongoDB: " + err.Error(),
-		})
-	}
-
-	err = utils.SendResendEmail(smallEmail, user.FirstName+" "+user.LastName, newOTP)
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Internal server error, while sending email: " + err.Error(),
-		})
+		err = utils.SendResendEmail(smallEmail, "User", newOTP)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.CustomerResponseDto{
+				Status:  false,
+				Message: "Internal server error, while sending email: " + err.Error(),
+			})
+		}
+	} else {
+		err = utils.SendResendEmail(smallEmail, user.FirstName+" "+user.LastName, newOTP)
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+				Status:  false,
+				Message: "Internal server error, while sending email: " + err.Error(),
+			})
+		}
 	}
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.UserPasswordResDto{

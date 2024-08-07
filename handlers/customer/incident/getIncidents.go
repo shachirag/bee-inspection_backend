@@ -113,13 +113,15 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	for i, _ := range response.IncidentsRes {
+	for i := range response.IncidentsRes {
 		if i < len(userIds) {
 			user, exists := userDetails[userIds[i]]
 			if exists {
 				response.IncidentsRes[i].Store = user.StoreName
 				// response.IncidentsRes[i].RepName = user.StoreName
 				response.IncidentsRes[i].ZipCode = user.ZipCode
+				response.IncidentsRes[i].PositionShortName = user.PostionShortName
+				response.IncidentsRes[i].SubmittedBy = user.FirstName + " " + user.LastName
 			}
 		}
 	}
