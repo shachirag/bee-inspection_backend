@@ -16,7 +16,7 @@ func SendUserPasswordEmail(userEmail string, userName string, password string) e
 	emailData := Email{
 		From: EmailFrom{
 			Address: senderEmail,
-			Name:    "TBV Assistant",
+			Name:    "Total Wireless",
 		},
 		To: []EmailTo{{
 			EmailAddress: EmailAddress{
@@ -74,14 +74,14 @@ func getUserPasswordEmailData() string {
     <table>
       <tr>
         <td style="border: none">
-          <h2 style="margin-bottom: 0">Welcome to TBV Rep Assist!</h2>
+          <h2 style="margin-bottom: 0">Welcome to Total Wireless!</h2>
         </td>
       </tr>
       <tr>
         <td colspan="2" style="padding: 10px">
           <p>Hi [User Name],</p>
           <p>
-            An admin has created an account for you on TBV Rep Assist. Here are
+            An admin has created an account for you on Total Wireless. Here are
             your login details:
           </p>
           <p>
@@ -99,7 +99,7 @@ func getUserPasswordEmailData() string {
 
           <p>
             Best Regards,<br />
-            <b>The TBV Rep Assist Team</b>
+            <b>The Total Wireless Team</b>
           </p>
         </td>
       </tr>
@@ -109,7 +109,7 @@ func getUserPasswordEmailData() string {
           style="text-align: center; padding: 15px; background-color: #f4f4f4"
         >
           <p>
-            This is a notification email from <b>The TBV Rep Assist Team</b>.
+            This is a notification email from <b>The Total Wireless Team</b>.
             Please do not reply to this email.
           </p>
         </td>

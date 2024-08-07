@@ -14,7 +14,7 @@ func SendResendEmail(userEmail string, userName string, otp string) error {
 	emailData := Email{
 		From: EmailFrom{
 			Address: senderEmail,
-			Name:    "TBV Assistant",
+			Name:    "Total Wireless",
 		},
 		To: []EmailTo{{
 			EmailAddress: EmailAddress{
@@ -79,7 +79,7 @@ func getResendEmailData() string {
         <td colspan="2" style="padding: 10px">
           <p></p>
           <p>
-            You requested a new OTP to verify your identity on TBV Rep Assist. Please use the following OTP to proceed:
+            You requested a new OTP to verify your identity on Total Wireless. Please use the following OTP to proceed:
           </p>
           <p>OTP: [OTP Code]</p>
           <p>
@@ -88,7 +88,7 @@ func getResendEmailData() string {
          
           <p>
             Best Regards,<br />
-            <b>The TBV Rep Assist Team</b>
+            <b>The Total Wireless Team</b>
           </p>
         </td>
       </tr>
@@ -98,7 +98,7 @@ func getResendEmailData() string {
           style="text-align: center; padding: 15px; background-color: #f4f4f4"
         >
           <p>
-            This is a notification email from <b>The TBV Rep Assist Team</b>.
+            This is a notification email from <b>The Total Wireless Team</b>.
             Please do not reply to this email.
           </p>
         </td>

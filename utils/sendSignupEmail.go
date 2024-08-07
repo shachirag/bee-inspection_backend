@@ -14,7 +14,7 @@ func SendSignupEmail(userEmail string, userName string, otp string) error {
 	emailData := Email{
 		From: EmailFrom{
 			Address: senderEmail,
-			Name:    "TBV Assistant",
+			Name:    "Total Wireless",
 		},
 		To: []EmailTo{{
 			EmailAddress: EmailAddress{
@@ -72,26 +72,26 @@ func getSignupEmailData() string {
     <table>
       <tr>
         <td style="border: none">
-          <h2 style="margin-bottom: 0">Your OTP for TBV Rep Assist Signup</h2>
+          <h2 style="margin-bottom: 0">Your OTP for Total Wireless Signup</h2>
         </td>
       </tr>
       <tr>
         <td colspan="2" style="padding: 10px">
           <p>Hi [Customer Name],</p>
           <p>
-            Thank you for signing up for TBV Rep Assist! To complete your
+            Thank you for signing up for Total Wireless! To complete your
             registration, please enter the following OTP:
           </p>
           <p>OTP: [OTP Code]</p>
 
           <p>
             This OTP is valid for 20 minutes and is required to verify
-            your email address. If you didn't sign up for TBV Rep Assist, please
+            your email address. If you didn't sign up for Total Wireless, please
             ignore this email.
           </p>
           <p>
             Best Regards,<br />
-            <b>The TBV Rep Assist Team</b>
+            <b>The Total Wireless Team</b>
           </p>
         </td>
       </tr>
@@ -101,7 +101,7 @@ func getSignupEmailData() string {
           style="text-align: center; padding: 15px; background-color: #f4f4f4"
         >
           <p>
-            This is a notification email from <b>The TBV Rep Assist Team</b>.
+            This is a notification email from <b>The Total Wireless Team</b>.
             Please do not reply to this email.
           </p>
         </td>
