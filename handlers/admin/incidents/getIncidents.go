@@ -140,6 +140,27 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 			}
 			customerIds = append(customerIds, user.Id)
 		}
+
+		if err := cursor.Err(); err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "Error occurred during user cursor iteration: " + err.Error(),
+			})
+		}
+	}
+
+	if len(userFilter) > 0 && len(customerIds) == 0 {
+		return c.Status(fiber.StatusOK).JSON(incident.GetIncidentsPaginationRes{
+			Status:  true,
+			Message: "No incidents found",
+			Data: incident.IncidentsPaginationResponse{
+				Total:        0,
+				PerPage:      limit,
+				CurrentPage:  page,
+				TotalPages:   0,
+				IncidentsRes: []incident.GetIncidentsRes{},
+			},
+		})
 	}
 
 	if len(customerIds) > 0 {
