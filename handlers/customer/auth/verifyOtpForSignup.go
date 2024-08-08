@@ -152,7 +152,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		"email": smallEmail,
 		"role":  data.Role,
 		"sub":   id,
-		"aud":   "application-0-llfhjoe",
+		"aud":   os.Getenv("MONGODB_APP_SERVICE_ID"),
 		"exp":   time.Now().Add(month * 6).Unix(),
 	}
 

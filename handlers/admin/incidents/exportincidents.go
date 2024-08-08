@@ -26,7 +26,6 @@ import (
 // @Success 200 {object} incident.ExportIncidentResDto
 // @Router /admin/incidents/export-incidents [get]
 func ExportIncidents(c *fiber.Ctx) error {
-
 	incidentColl := database.GetCollection("incident")
 
 	var incidents []entity.IncidentEntity
@@ -100,23 +99,49 @@ func createExcelFile(incidents []entity.IncidentEntity) (*bytes.Buffer, error) {
 	sheetName := "Sheet1"
 	f.NewSheet(sheetName)
 
+	if len(incidents) == 0 {
+		return nil, fmt.Errorf("no incidents to export")
+	}
+
 	headers := []string{"Type", "Brand", "Phone", "Esn", "Sim", "Short Desc", "Long Desc", "Date", "Paste Screenshots", "Upload Media"}
 	for i, header := range headers {
-		cell := fmt.Sprintf("%s1", string('A'+i))
+		cell := fmt.Sprintf("%s1", columnNumberToName(i+1))
 		f.SetCellValue(sheetName, cell, header)
 	}
 
+	maxWidths := make([]int, len(headers))
+	for i, header := range headers {
+		maxWidths[i] = len(header) + 2 
+	}
+
 	for row, incident := range incidents {
-		f.SetCellValue(sheetName, fmt.Sprintf("A%d", row+2), incident.Type)
-		f.SetCellValue(sheetName, fmt.Sprintf("B%d", row+2), incident.Brand)
-		f.SetCellValue(sheetName, fmt.Sprintf("C%d", row+2), incident.Number)
-		f.SetCellValue(sheetName, fmt.Sprintf("D%d", row+2), incident.Esn)
-		f.SetCellValue(sheetName, fmt.Sprintf("E%d", row+2), incident.Sim)
-		f.SetCellValue(sheetName, fmt.Sprintf("F%d", row+2), incident.ShortDescription)
-		f.SetCellValue(sheetName, fmt.Sprintf("G%d", row+2), incident.LongDescription)
-		f.SetCellValue(sheetName, fmt.Sprintf("H%d", row+2), incident.CreatedAt.Format(time.DateOnly))
-		f.SetCellValue(sheetName, fmt.Sprintf("I%d", row+2), strings.Join(incident.PasteScreenshots, ","))
-		f.SetCellValue(sheetName, fmt.Sprintf("J%d", row+2), strings.Join(incident.UploadMedia, ","))
+		values := []string{
+			incident.Type,
+			incident.Brand,
+			incident.Number,
+			incident.Esn,
+			incident.Sim,
+			incident.ShortDescription,
+			incident.LongDescription,
+			incident.CreatedAt.Format(time.DateOnly),
+			strings.Join(incident.PasteScreenshots, ","),
+			strings.Join(incident.UploadMedia, ","),
+		}
+
+		for col, value := range values {
+			cell := fmt.Sprintf("%s%d", columnNumberToName(col+1), row+2)
+			f.SetCellValue(sheetName, cell, value)
+			if len(value)+2 > maxWidths[col] {
+				maxWidths[col] = len(value) + 2
+			}
+		}
+	}
+
+	for i, width := range maxWidths {
+		err := f.SetColWidth(sheetName, columnNumberToName(i+1), columnNumberToName(i+1), float64(width))
+		if err != nil {
+			fmt.Println(err)
+		}
 	}
 
 	var buf bytes.Buffer
@@ -125,4 +150,14 @@ func createExcelFile(incidents []entity.IncidentEntity) (*bytes.Buffer, error) {
 	}
 
 	return &buf, nil
+}
+
+func columnNumberToName(n int) string {
+	result := ""
+	for n > 0 {
+		n--
+		result = string(rune('A'+n%26)) + result
+		n /= 26
+	}
+	return result
 }

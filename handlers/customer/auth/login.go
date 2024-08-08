@@ -73,7 +73,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 		"email": smallEmail,
 		"role":  customer.Role,
 		"sub":   customer.Id,
-		"aud":   "application-0-llfhjoe",
+		"aud":   os.Getenv("MONGODB_APP_SERVICE_ID"),
 		"exp":   time.Now().Add(month * 6).Unix(),
 	}
 
