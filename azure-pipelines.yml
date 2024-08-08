@@ -37,7 +37,7 @@ steps:
 - task: ECRPushImage@1
   inputs:
     awsCredentials: 'TBV_ECR_ACCESS'
-    regionName: us-east-1
+    regionName: us-east-2
     imageSource: 'imagename'
     sourceImageName: $(AWS_ECR_IMAGE_URI)
     sourceImageTag: $(Build.BuildId)
