@@ -116,7 +116,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 	}
 
 	if zipCode != "" {
-		userFilter["zipCode"] = zipCode
+		userFilter["zipCode"] = bson.M{"$regex": zipCode, "$options": "i"}
 	}
 
 	var customerIds []string
