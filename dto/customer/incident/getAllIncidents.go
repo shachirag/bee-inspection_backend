@@ -1,8 +1,6 @@
 package incident
 
 import (
-	"time"
-
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -23,7 +21,7 @@ type IncidentsPaginationResponse struct {
 type GetIncidentsRes struct {
 	Id                primitive.ObjectID `json:"id" bson:"id"`
 	Inc               string             `json:"inc" bson:"inc"`
-	Date              time.Time          `json:"date" bson:"date"`
+	Date              string             `json:"date" bson:"date"`
 	Type              string             `json:"type" bson:"Type"`
 	ShortDesc         string             `json:"shortDesc" bson:"shortDesc"`
 	LongDesc          string             `json:"longDesc" bson:"longDesc"`
