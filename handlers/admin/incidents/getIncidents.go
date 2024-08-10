@@ -214,7 +214,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		incidentRes := incident.GetIncidentsRes{
 			Id:               incidentData.Id,
 			Inc:              incidentData.IncidentId,
-			Date:             incidentData.CreatedAt.Format("02-01-2006T15:04:05Z07:00"),
+			Date:             incidentData.CreatedAt.Format("02-01-2006T15:04:05.347+00:00"),
 			Type:             incidentData.Type,
 			ShortDesc:        incidentData.ShortDescription,
 			LongDesc:         incidentData.LongDescription,

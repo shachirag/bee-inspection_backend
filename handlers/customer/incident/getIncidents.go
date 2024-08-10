@@ -86,7 +86,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		incidentRes := incident.GetIncidentsRes{
 			Id:               incidentData.Id,
 			Inc:              incidentData.IncidentId,
-			Date:             incidentData.CreatedAt.Format("02-01-2006T15:04:05Z07:00"),
+			Date:             incidentData.CreatedAt.Format("02-01-2006T15:04:05.347+00:00"),
 			Type:             incidentData.Type,
 			ShortDesc:        incidentData.ShortDescription,
 			LongDesc:         incidentData.LongDescription,
@@ -118,6 +118,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 			user, exists := userDetails[userIds[i]]
 			if exists {
 				response.IncidentsRes[i].Store = user.StoreName
+				response.IncidentsRes[i].UserId = user.Id
 				// response.IncidentsRes[i].RepName = user.StoreName
 				response.IncidentsRes[i].ZipCode = user.ZipCode
 				response.IncidentsRes[i].PositionShortName = user.PostionShortName

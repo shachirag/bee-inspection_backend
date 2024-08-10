@@ -472,6 +472,8 @@ definitions:
         items:
           type: string
         type: array
+      userId:
+        type: string
       zipCode:
         type: string
     type: object

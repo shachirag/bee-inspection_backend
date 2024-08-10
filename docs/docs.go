@@ -1747,6 +1747,9 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "userId": {
+                    "type": "string"
+                },
                 "zipCode": {
                     "type": "string"
                 }
