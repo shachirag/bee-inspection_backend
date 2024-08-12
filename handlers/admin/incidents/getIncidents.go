@@ -2,8 +2,6 @@ package incidentsHandlers
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"math"
 	"strconv"
 	"tbvAssistant/database"
@@ -167,10 +165,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		filter["userId"] = bson.M{"$in": customerIds}
 	}
 
-	abc, _ := json.Marshal(filter)
-	fmt.Println(string(abc))
-
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	sortOptions := options.Find().SetSort(bson.M{"createdAt": -1})
 
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))

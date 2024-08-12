@@ -3,7 +3,6 @@ package incidentsHandlers
 import (
 	"tbvAssistant/database"
 	incident "tbvAssistant/dto/admin/incidents"
-	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -64,7 +63,6 @@ func UpdateIncident(c *fiber.Ctx) error {
 			"sim":              data.Sim,
 			"longDescription":  data.LongDescription,
 			"shortDescription": data.ShortDescription,
-			"updatedAt":        time.Now().UTC(),
 		},
 	}
 

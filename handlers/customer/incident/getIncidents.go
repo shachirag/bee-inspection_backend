@@ -42,7 +42,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		filter["userId"] = customerData.Id
 	}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	sortOptions := options.Find().SetSort(bson.M{"createdAt": -1})
 
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))

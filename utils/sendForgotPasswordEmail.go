@@ -14,7 +14,7 @@ func SendForgotPasswordEmail(userEmail string, userName string, otp string) erro
 	emailData := Email{
 		From: EmailFrom{
 			Address: senderEmail,
-			Name:    "Total Wireless",
+			Name:    "Total Wireless Tracker",
 		},
 		To: []EmailTo{{
 			EmailAddress: EmailAddress{
@@ -79,7 +79,7 @@ func getForgotPasswordEmailData() string {
         <td colspan="2" style="padding: 10px">
           <p></p>
           <p>
-            We received a request to reset the password for your Total Wireless
+            We received a request to reset the password for your Total Wireless Tracker
             account. To proceed, please use the following OTP:
           </p>
           <p>OTP: [OTP Code]</p>
@@ -94,7 +94,7 @@ func getForgotPasswordEmailData() string {
 
           <p>
             Best Regards,<br />
-            <b>The Total Wireless Team</b>
+            <b>The Total Wireless Tracker Team</b>
           </p>
         </td>
       </tr>
@@ -104,7 +104,7 @@ func getForgotPasswordEmailData() string {
           style="text-align: center; padding: 15px; background-color: #f4f4f4"
         >
           <p>
-            This is a notification email from <b>The Total Wireless Team</b>.
+            This is a notification email from <b>The Total Wireless Tracker Team</b>.
             Please do not reply to this email.
           </p>
         </td>
