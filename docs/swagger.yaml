@@ -492,6 +492,18 @@ definitions:
       totalPages:
         type: integer
     type: object
+  textHandler.Request:
+    properties:
+      prompt:
+        type: string
+    type: object
+  textHandler.Response:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   websiteUsers.AddPermissionResDto:
     properties:
       message:
@@ -1298,4 +1310,26 @@ paths:
       summary: Verify customer OTP
       tags:
       - customer authorization
+  /fix-grammer:
+    post:
+      consumes:
+      - application/json
+      description: text handler
+      parameters:
+      - description: text handler
+        in: body
+        name: textHandelr
+        required: true
+        schema:
+          $ref: '#/definitions/textHandler.Request'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/textHandler.Response'
+      summary: text handler
+      tags:
+      - text handler
 swagger: "2.0"

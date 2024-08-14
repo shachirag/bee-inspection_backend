@@ -1018,6 +1018,40 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/fix-grammer": {
+            "post": {
+                "description": "text handler",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "text handler"
+                ],
+                "summary": "text handler",
+                "parameters": [
+                    {
+                        "description": "text handler",
+                        "name": "textHandelr",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/textHandler.Request"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/textHandler.Response"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -1775,6 +1809,25 @@ const docTemplate = `{
                 },
                 "totalPages": {
                     "type": "integer"
+                }
+            }
+        },
+        "textHandler.Request": {
+            "type": "object",
+            "properties": {
+                "prompt": {
+                    "type": "string"
+                }
+            }
+        },
+        "textHandler.Response": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
                 }
             }
         },
