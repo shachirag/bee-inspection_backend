@@ -4,8 +4,8 @@ import (
 	"os"
 	"tbvAssistant/handlers"
 	incidentsHandlers "tbvAssistant/handlers/admin/incidents"
-	websiteUsersHandlers "tbvAssistant/handlers/admin/websiteusers"
 	textHandler "tbvAssistant/handlers/admin/textHandler"
+	websiteUsersHandlers "tbvAssistant/handlers/admin/websiteusers"
 	auth "tbvAssistant/handlers/customer/auth"
 	incidentHandlers "tbvAssistant/handlers/customer/incident"
 	"tbvAssistant/middlewares"
@@ -18,9 +18,9 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	app.Static("/", ".puplic")
 
 	/* ---------- HEALTH ---------- */
+	// app.Get("/get-data", incidentsHandlers.UpdatePermissionsForSalesMembers)
 	app.Get("/health", handlers.HealthCheck)
 	app.Post("/fix-grammer", textHandler.GenerateTextHandler)
-
 
 	/* ---------- Protected Routes ----- */
 	secret := os.Getenv("JWT_SECRET_KEY")

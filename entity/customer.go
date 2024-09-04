@@ -29,11 +29,30 @@ type Permissions struct {
 }
 
 type Calculator struct {
-	Calculator string       `json:"calculator" bson:"calculator"`
-	Sheets     []SheetsData `json:"sheets" bson:"sheets"`
+	Calculator string        `json:"calculator" bson:"calculator"`
+	Sheets     *[]SheetsData `json:"sheets,omitempty" bson:"sheets,omitempty"`
 }
 
 type SheetsData struct {
 	SheetNumber string `json:"sheetNumber" bson:"sheetNumber"`
-	SheetId    string `json:"sheetId" bson:"sheetId"`
+	SheetId     string `json:"sheetId" bson:"sheetId"`
 }
+
+func TransformCalculatorData(oldCalculator Calculators) Calculator {
+	var sheetsData []SheetsData
+
+	if oldCalculator.SheetIds != nil {
+		for _, sheetId := range *oldCalculator.SheetIds {
+			sheetsData = append(sheetsData, SheetsData{
+				SheetNumber: oldCalculator.SheetNumber,
+				SheetId:     sheetId,
+			})
+		}
+	}
+
+	return Calculator{
+		Calculator: oldCalculator.Calculator,
+		Sheets:     &sheetsData,
+	}
+}
+

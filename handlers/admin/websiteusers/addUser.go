@@ -1,6 +1,7 @@
 package websiteUsersHandlers
 
 import (
+	"encoding/json"
 	"fmt"
 	"math/rand"
 	"strings"
@@ -112,16 +113,16 @@ func AddUser(c *fiber.Ctx) error {
 		userImage = userProfileImage
 	}
 
-	var sheetsData []entity.SheetsData
-	if data.Sheets != nil {
-		for _, sheet := range *data.Sheets {
-			sheetData := entity.SheetsData{
-				SheetNumber: sheet.SheetNumber,
-				SheetId:     sheet.SheetIds,
-			}
-			sheetsData = append(sheetsData, sheetData)
-		}
+	var sheets = []websiteUsers.SheetsReqDto{}
+	err = json.Unmarshal([]byte(data.Sheets), &sheets)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddUserResDto{
+			Status:  false,
+			Message: "Error reading sheets: " + err.Error(),
+		})
 	}
+
+	sheetEntities := ConvertSheetsForPermissions(&sheets)
 
 	id := primitive.NewObjectID().Hex()
 	customer = entity.CustomerEntity{
@@ -130,7 +131,7 @@ func AddUser(c *fiber.Ctx) error {
 			IncidentExport: data.IncidentExport,
 			Calculator: entity.Calculator{
 				Calculator: data.Calculator,
-				Sheets:     sheetsData,
+				Sheets:     sheetEntities,
 			},
 		},
 		FirstName:        data.FirstName,
@@ -169,4 +170,18 @@ func AddUser(c *fiber.Ctx) error {
 		Status:  true,
 		Message: "User Inserted",
 	})
+}
+
+func ConvertSheetsForPermissions(sheets *[]websiteUsers.SheetsReqDto) *[]entity.SheetsData {
+	entities := []entity.SheetsData{}
+
+	for _, sheet := range *sheets {
+		entity := entity.SheetsData{
+			SheetNumber: sheet.SheetNumber,
+			SheetId:     sheet.SheetId,
+		}
+
+		entities = append(entities, entity)
+	}
+	return &entities
 }

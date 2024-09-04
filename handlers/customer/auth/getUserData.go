@@ -61,9 +61,8 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		customerRes.ZipCode = customer.ZipCode
 		customerRes.TspId = customer.TspId
 		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator
-		// customerRes.Permissions.Calculator.SheetNumber = customer.Permissions.Calculator.SheetNumber
 		customerRes.Permissions.IncidentExport = customer.Permissions.IncidentExport
-		// customerRes.Permissions.Calculator.SheetIds = customer.Permissions.Calculator.SheetIds
+		customerRes.Permissions.Calculator.Sheets = mapSheetsData(customer.Permissions.Calculator.Sheets)
 	}
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.LoginCustomerResDto{
@@ -71,4 +70,18 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		Message:  "customer data retrieved successfully",
 		Customer: customerRes,
 	})
+}
+
+func mapSheetsData(entitySheets *[]entity.SheetsData) *[]customerAuth.SheetsData {
+	if entitySheets == nil {
+		return nil
+	}
+	var websiteSheets []customerAuth.SheetsData
+	for _, sheet := range *entitySheets {
+		websiteSheets = append(websiteSheets, customerAuth.SheetsData{
+			SheetNumber: sheet.SheetNumber,
+			SheetId:     sheet.SheetId,
+		})
+	}
+	return &websiteSheets
 }

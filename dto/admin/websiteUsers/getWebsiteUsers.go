@@ -36,7 +36,11 @@ type Permissions struct {
 }
 
 type Calculator struct {
-	Calculator  string    `json:"calculator" bson:"calculator"`
-	SheetNumber string    `json:"sheetNumber" bson:"sheetNumber"`
-	SheetIds    *[]string `json:"sheetIds,omitempty" bson:"sheetIds,omitempty"`
+	Calculator string        `json:"calculator" bson:"calculator"`
+	Sheets     *[]SheetsData `json:"sheets,omitempty" bson:"sheets,omitempty"`
+}
+
+type SheetsData struct {
+	SheetNumber string `json:"sheetNumber" bson:"sheetNumber"`
+	SheetId     string `json:"sheetId" bson:"sheetId"`
 }

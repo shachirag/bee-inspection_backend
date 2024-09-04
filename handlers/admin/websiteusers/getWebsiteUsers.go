@@ -100,7 +100,10 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 			TspId:             userData.TspId,
 			Permissions: websiteUsers.Permissions{
 				IncidentExport: userData.Permissions.IncidentExport,
-				// Calculator:     websiteUsers.Calculator(userData.Permissions.Calculator),
+				Calculator: websiteUsers.Calculator{
+					Calculator: userData.Permissions.Calculator.Calculator,
+					Sheets:     mapSheetsData(userData.Permissions.Calculator.Sheets),
+				},
 			},
 		}
 
@@ -125,4 +128,18 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 		Data:    response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)
+}
+
+func mapSheetsData(entitySheets *[]entity.SheetsData) *[]websiteUsers.SheetsData {
+	if entitySheets == nil {
+		return nil
+	}
+	var websiteSheets []websiteUsers.SheetsData
+	for _, sheet := range *entitySheets {
+		websiteSheets = append(websiteSheets, websiteUsers.SheetsData{
+			SheetNumber: sheet.SheetNumber,
+			SheetId:     sheet.SheetId,
+		})
+	}
+	return &websiteSheets
 }

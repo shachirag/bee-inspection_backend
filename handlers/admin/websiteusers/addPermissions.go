@@ -1,6 +1,7 @@
 package websiteUsersHandlers
 
 import (
+	"encoding/json"
 	"fmt"
 	"tbvAssistant/database"
 	websiteUsers "tbvAssistant/dto/admin/websiteUsers"
@@ -90,24 +91,34 @@ func AddPermission(c *fiber.Ctx) error {
 		}
 	}
 
+	var sheets = []websiteUsers.SheetsReqDto{}
+	err = json.Unmarshal([]byte(data.Sheets), &sheets)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddPermissionResDto{
+			Status:  false,
+			Message: "Error reading sheets: " + err.Error(),
+		})
+	}
+
+	sheetEntities := ConvertSheetsForPermissions(&sheets)
+
 	filter := bson.M{"_id": userId}
 
 	update := bson.M{
 		"$set": bson.M{
-			"permissions.incidentExport":         data.IncidentExport,
-			"permissions.calculator.calculator":  data.Calculator,
-			"permissions.calculator.sheetNumber": data.SheetNumber,
-			"firstName":                          data.FirstName,
-			"lastName":                           data.LastName,
-			"number":                             data.Number,
-			"image":                              imageURL,
+			"permissions.incidentExport":        data.IncidentExport,
+			"permissions.calculator.calculator": data.Calculator,
+			"firstName":                         data.FirstName,
+			"lastName":                          data.LastName,
+			"number":                            data.Number,
+			"image":                             imageURL,
 		},
 	}
 
-	if data.SheetNumber != "" {
-		update["$set"].(bson.M)["permissions.calculator.sheetIds"] = data.SheetIds
+	if len(sheets) > 0 {
+		update["$set"].(bson.M)["permissions.calculator.sheets"] = sheetEntities
 	} else {
-		update["$unset"] = bson.M{"permissions.calculator.sheetIds": ""}
+		update["$unset"] = bson.M{"permissions.calculator.sheets": ""}
 	}
 
 	if user.Role != "admin" {
