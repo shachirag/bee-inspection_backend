@@ -144,7 +144,7 @@ func UpdateCustomer(c *fiber.Ctx) error {
 		customerRes.ZipCode = data.ZipCode
 		customerRes.TspId = data.TspId
 		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator
-		customerRes.Permissions.Calculator.SheetNumber = customer.Permissions.Calculator.SheetNumber
+		// customerRes.Permissions.Calculator.SheetNumber = customer.Permissions.Calculator.SheetNumber
 		customerRes.Permissions.IncidentExport = customer.Permissions.IncidentExport
 	}
 

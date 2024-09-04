@@ -112,15 +112,25 @@ func AddUser(c *fiber.Ctx) error {
 		userImage = userProfileImage
 	}
 
+	var sheetsData []entity.SheetsData
+	if data.Sheets != nil {
+		for _, sheet := range *data.Sheets {
+			sheetData := entity.SheetsData{
+				SheetNumber: sheet.SheetNumber,
+				SheetId:     sheet.SheetIds,
+			}
+			sheetsData = append(sheetsData, sheetData)
+		}
+	}
+
 	id := primitive.NewObjectID().Hex()
 	customer = entity.CustomerEntity{
 		Id: id,
 		Permissions: entity.Permissions{
 			IncidentExport: data.IncidentExport,
 			Calculator: entity.Calculator{
-				Calculator:  data.Calculator,
-				SheetNumber: data.SheetNumber,
-				SheetIds:    data.SheetIds,
+				Calculator: data.Calculator,
+				Sheets:     sheetsData,
 			},
 		},
 		FirstName:        data.FirstName,

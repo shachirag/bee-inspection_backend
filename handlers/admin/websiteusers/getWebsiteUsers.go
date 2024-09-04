@@ -100,7 +100,7 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 			TspId:             userData.TspId,
 			Permissions: websiteUsers.Permissions{
 				IncidentExport: userData.Permissions.IncidentExport,
-				Calculator:     websiteUsers.Calculator(userData.Permissions.Calculator),
+				// Calculator:     websiteUsers.Calculator(userData.Permissions.Calculator),
 			},
 		}
 
