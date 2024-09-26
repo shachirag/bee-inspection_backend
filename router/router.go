@@ -21,6 +21,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	// app.Get("/get-data", incidentsHandlers.UpdatePermissionsForSalesMembers)
 	app.Get("/health", handlers.HealthCheck)
 	app.Post("/fix-grammer", textHandler.GenerateTextHandler)
+	// app.Get("/update-sheetName", incidentsHandlers.UpdateSheetsName)
 
 	/* ---------- Protected Routes ----- */
 	secret := os.Getenv("JWT_SECRET_KEY")
