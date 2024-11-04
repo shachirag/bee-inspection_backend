@@ -241,6 +241,368 @@
                 }
             }
         },
+        "/admin/salesEntry/add": {
+            "post": {
+                "description": "add sales entry",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "add sales entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add ales entry",
+                        "name": "admin",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddSalesEntryReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddSalesEntryResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/salesEntry/add-planTypes": {
+            "post": {
+                "description": "add planType",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "add planType",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add planType",
+                        "name": "admin",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddPlanTypeReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddPlanTypeResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/salesEntry/add-portTypes": {
+            "post": {
+                "description": "add portType",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "add portType",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add portType",
+                        "name": "admin",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddPortTypeReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddPortTypeResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/salesEntry/delete": {
+            "delete": {
+                "description": "delete salesEntry",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "delete salesEntry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "salesEntryId",
+                        "name": "salesEntryId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.DeleteSalesEntryResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/salesEntry/detail": {
+            "get": {
+                "description": "Fetch sales entry detail",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch sales entry detail",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "salesEntryId",
+                        "name": "salesEntryId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.GetSalesEntryDetails"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/salesEntry/edit": {
+            "put": {
+                "description": "edit sales entry",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "edit sales entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "name": "message",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "boolean",
+                        "name": "status",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.EditSalesEntryResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/salesEntry/get-kitt": {
+            "get": {
+                "description": "Fetch kitt",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch kitt",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.KittResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/salesEntry/get-modelSkuTypes": {
+            "get": {
+                "description": "Fetch modelSkuTypes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch modelSkuTypes",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.ModelSkuTypesResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/salesEntry/get-portTypes": {
+            "get": {
+                "description": "Fetch portTypes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch portTypes",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.PortTypesResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/salesEntry/listing": {
+            "get": {
+                "description": "Fetch sales entries",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch sales entries",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page no. to fetch the products for 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit of products to fetch is 15",
+                        "name": "perPage",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "salesEntryType",
+                        "name": "salesEntryType",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.GetSalesEntiresPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/websiteUsers/add-permissions": {
             "post": {
                 "description": "add permissions",
@@ -286,6 +648,7 @@
                     },
                     {
                         "type": "string",
+                        "description": "SheetNumber       string    `json:\"sheetNumber\" form:\"sheetNumber\"`\nSheetIds          *[]string `json:\"sheetIds\" form:\"sheetIds\"`",
                         "name": "firstName",
                         "in": "formData"
                     },
@@ -320,17 +683,8 @@
                         "in": "formData"
                     },
                     {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "collectionFormat": "csv",
-                        "name": "sheetIds",
-                        "in": "formData"
-                    },
-                    {
                         "type": "string",
-                        "name": "sheetNumber",
+                        "name": "sheets",
                         "in": "formData"
                     },
                     {
@@ -616,6 +970,197 @@
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/tbvAssistant_dto_customer_incident.GetIncidentsPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/customer/sales/add-sales": {
+            "post": {
+                "description": "add sales",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "add sales",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add ales entry",
+                        "name": "customer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/sales.AddSalesReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.AddSalesResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customer/sales/get-careers": {
+            "get": {
+                "description": "get careers",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "get careers",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.CareersResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customer/sales/get-modelSkus": {
+            "get": {
+                "description": "get modelSkus",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "get modelSkus",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "search by name and sku number",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.ModelSkusResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customer/sales/get-plans": {
+            "get": {
+                "description": "get modelSkus",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "get modelSkus",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.PlansResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customer/sales/get-ports": {
+            "get": {
+                "description": "get ports",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "get ports",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.PortsResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customer/sales/listing": {
+            "get": {
+                "description": "Fetch sales",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "Fetch sales",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page no. to fetch the products for 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit of products to fetch is 15",
+                        "name": "perPage",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "storeName",
+                        "name": "storeName",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.GetSalesPaginationRes"
                         }
                     }
                 }
@@ -1054,14 +1599,11 @@
                 "calculator": {
                     "type": "string"
                 },
-                "sheetIds": {
+                "sheets": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/customerAuth.SheetsData"
                     }
-                },
-                "sheetNumber": {
-                    "type": "string"
                 }
             }
         },
@@ -1221,6 +1763,17 @@
                     "type": "string"
                 },
                 "newPassword": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.SheetsData": {
+            "type": "object",
+            "properties": {
+                "sheetId": {
+                    "type": "string"
+                },
+                "sheetNumber": {
                     "type": "string"
                 }
             }
@@ -1601,6 +2154,814 @@
                 }
             }
         },
+        "sales.AddSalesReqDto": {
+            "type": "object",
+            "properties": {
+                "autopay": {
+                    "type": "boolean"
+                },
+                "career": {
+                    "$ref": "#/definitions/sales.CareerReq"
+                },
+                "idVerify": {
+                    "type": "boolean"
+                },
+                "imei": {
+                    "type": "string"
+                },
+                "line": {
+                    "type": "string"
+                },
+                "modelSku": {
+                    "$ref": "#/definitions/sales.ModelSkuReq"
+                },
+                "monthly": {
+                    "type": "number"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                },
+                "pins": {
+                    "type": "string"
+                },
+                "plan": {
+                    "$ref": "#/definitions/sales.PlanReq"
+                },
+                "port": {
+                    "$ref": "#/definitions/sales.PortReq"
+                },
+                "sim": {
+                    "type": "string"
+                },
+                "today": {
+                    "type": "number"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.AddSalesResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "sales.CareerReq": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.CareersRes": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.CareersResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.CareersRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "sales.GetSalesPaginationRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/sales.SalesPaginationResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "sales.GetSalesRes": {
+            "type": "object",
+            "properties": {
+                "dateTime": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "idVerified": {
+                    "type": "boolean"
+                },
+                "imei": {
+                    "type": "string"
+                },
+                "modelSku": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                },
+                "repId": {
+                    "type": "string"
+                },
+                "repName": {
+                    "type": "string"
+                },
+                "sim": {
+                    "type": "string"
+                },
+                "storeName": {
+                    "type": "string"
+                },
+                "tspId": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.ModelSkuReq": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.ModelSkusRes": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.ModelSkusResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.ModelSkusRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "sales.PlanReq": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.PlansRes": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.PlansResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.PlansRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "sales.PortReq": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.PortsRes": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.PortsResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.PortsRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "sales.SalesPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "sales": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.GetSalesRes"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
+                }
+            }
+        },
+        "salesentry.AddKittReqDto": {
+            "type": "object",
+            "properties": {
+                "kittType": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.AddKittResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.AddModelSkuTypesReqDto": {
+            "type": "object",
+            "properties": {
+                "modelSkuType": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.AddModelSkuTypesResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.AddPlanTypeReqDto": {
+            "type": "object",
+            "properties": {
+                "planType": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.AddPlanTypeResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.AddPortTypeReqDto": {
+            "type": "object",
+            "properties": {
+                "portType": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.AddPortTypeResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.AddSalesEntryReqDto": {
+            "type": "object",
+            "properties": {
+                "career": {
+                    "$ref": "#/definitions/salesentry.CareerReqDto"
+                },
+                "modelSku": {
+                    "$ref": "#/definitions/salesentry.ModelSkuReqDto"
+                },
+                "plan": {
+                    "$ref": "#/definitions/salesentry.PlanReqDto"
+                },
+                "port": {
+                    "$ref": "#/definitions/salesentry.PortReqDto"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.AddSalesEntryResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.CareerDetailResDto": {
+            "type": "object",
+            "properties": {
+                "planDropDown": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.CareerReqDto": {
+            "type": "object",
+            "properties": {
+                "planDropDown": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.CareerResDto": {
+            "type": "object",
+            "properties": {
+                "planDropDown": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.DeleteSalesEntryResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.EditSalesEntryResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.GetSalesEntiresPaginationRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/salesentry.SalesEntiresPaginationResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.GetSalesEntiresRes": {
+            "type": "object",
+            "properties": {
+                "career": {
+                    "$ref": "#/definitions/salesentry.CareerResDto"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "modelSku": {
+                    "$ref": "#/definitions/salesentry.ModelSkuResDto"
+                },
+                "plan": {
+                    "$ref": "#/definitions/salesentry.PlanResDto"
+                },
+                "port": {
+                    "$ref": "#/definitions/salesentry.PortResDto"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.GetSalesEntryDetails": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/salesentry.SalesEntryDetailResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.KittResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.ModelSkuDetailResDto": {
+            "type": "object",
+            "properties": {
+                "commonName": {
+                    "type": "string"
+                },
+                "kitt": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "productId": {
+                    "type": "string"
+                },
+                "sku": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "upc": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.ModelSkuReqDto": {
+            "type": "object",
+            "properties": {
+                "commonName": {
+                    "type": "string"
+                },
+                "kitt": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "productId": {
+                    "type": "string"
+                },
+                "sku": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "upc": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.ModelSkuResDto": {
+            "type": "object",
+            "properties": {
+                "commonName": {
+                    "type": "string"
+                },
+                "kitt": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "productId": {
+                    "type": "string"
+                },
+                "sku": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "upc": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.ModelSkuTypesResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.PlanDetailResDto": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.PlanReqDto": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.PlanResDto": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.PlanTypesResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.PortDetailResDto": {
+            "type": "object",
+            "properties": {
+                "endDate": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.PortReqDto": {
+            "type": "object",
+            "properties": {
+                "endDate": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.PortResDto": {
+            "type": "object",
+            "properties": {
+                "endDate": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.PortTypesResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "salesentry.SalesEntiresPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "salesEntires": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/salesentry.GetSalesEntiresRes"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
+                }
+            }
+        },
+        "salesentry.SalesEntryDetailResponse": {
+            "type": "object",
+            "properties": {
+                "career": {
+                    "$ref": "#/definitions/salesentry.CareerDetailResDto"
+                },
+                "modelSku": {
+                    "$ref": "#/definitions/salesentry.ModelSkuDetailResDto"
+                },
+                "plan": {
+                    "$ref": "#/definitions/salesentry.PlanDetailResDto"
+                },
+                "port": {
+                    "$ref": "#/definitions/salesentry.PortDetailResDto"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
         "tbvAssistant_dto_admin_incidents.GetIncidentsPaginationRes": {
             "type": "object",
             "properties": {
@@ -1845,6 +3206,7 @@
                     "type": "string"
                 },
                 "firstName": {
+                    "description": "SheetNumber       string       `json:\"sheetNumber\" form:\"sheetNumber\"`\nSheetIds          *[]string    `json:\"sheetIds\" form:\"sheetIds\"`",
                     "type": "string"
                 },
                 "incidentExport": {
@@ -1862,13 +3224,7 @@
                 "positionShortName": {
                     "type": "string"
                 },
-                "sheetIds": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "sheetNumber": {
+                "sheets": {
                     "type": "string"
                 },
                 "storeName": {
@@ -1899,14 +3255,11 @@
                 "calculator": {
                     "type": "string"
                 },
-                "sheetIds": {
+                "sheets": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/websiteUsers.SheetsData"
                     }
-                },
-                "sheetNumber": {
-                    "type": "string"
                 }
             }
         },
@@ -2003,6 +3356,17 @@
                     "$ref": "#/definitions/websiteUsers.Calculator"
                 },
                 "incidentExport": {
+                    "type": "string"
+                }
+            }
+        },
+        "websiteUsers.SheetsData": {
+            "type": "object",
+            "properties": {
+                "sheetId": {
+                    "type": "string"
+                },
+                "sheetNumber": {
                     "type": "string"
                 }
             }

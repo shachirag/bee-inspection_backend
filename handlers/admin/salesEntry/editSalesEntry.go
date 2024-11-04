@@ -1,0 +1,229 @@
+package salesEntry
+
+import (
+	"errors"
+	"fmt"
+	"tbvAssistant/database"
+	salesentry "tbvAssistant/dto/admin/salesEntry"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
+)
+
+// @Summary edit sales entry
+// @Description edit sales entry
+// @Tags admin
+// @Accept json
+//
+//	@Param Authorization header	string true	"Authentication header"
+//
+// @Param admin formData salesentry.EditSalesEntryResDto true "Update sales entry"
+// @Produce json
+// @Success 200 {object} salesentry.EditSalesEntryResDto
+// @Router /admin/salesEntry/edit [put]
+func UpdateSalesEntry(c *fiber.Ctx) error {
+
+	var (
+		salesEntryColl = database.GetCollection("salesEntry")
+		data           salesentry.EditSalesEntryReqDto
+	)
+
+	err := c.BodyParser(&data)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: err.Error(),
+		})
+	}
+
+	salesEntryId := c.Query("salesEntryId", "")
+	if salesEntryId == "" {
+		return c.Status(fiber.StatusNotFound).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: "salesEntryId is mandatory",
+		})
+	}
+
+	id, err := primitive.ObjectIDFromHex(salesEntryId)
+	if err != nil {
+		return c.Status(fiber.StatusNotFound).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: "salesEntryId is mandatory",
+		})
+	}
+
+	filter := bson.M{"_id": id}
+
+	update := bson.M{
+		"$set": bson.M{
+			"updatedAt": time.Now().UTC(),
+		},
+	}
+
+	const layout = time.DateTime
+	var startDate time.Time
+	var endDate time.Time
+
+	if data.Type != "" {
+		update["$set"].(bson.M)["type"] = data.Type
+	}
+
+	if data.Plan != nil {
+		startDate, err = time.Parse(layout, data.Plan.StartDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid start date format: %v", err),
+			})
+		}
+		endDate, err = time.Parse(layout, data.Plan.EndDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid end date format: %v", err),
+			})
+		}
+		update["$set"].(bson.M)["plan"] = bson.M{
+			"name":      data.Plan.Name,
+			"code":      data.Plan.Code,
+			"value":     data.Plan.Value,
+			"type":      data.Plan.Type,
+			"startDate": startDate,
+			"endDate":   endDate,
+		}
+	}
+
+	if data.ModelSku != nil {
+		update["$set"].(bson.M)["modelSku"] = bson.M{
+			"commonName": data.ModelSku.CommonName,
+			"name":       data.ModelSku.Name,
+			"sku":        data.ModelSku.Sku,
+			"upc":        data.ModelSku.Upc,
+			"productId":  data.ModelSku.ProductId,
+			"kitt":       data.ModelSku.Kitt,
+			"type":       data.ModelSku.Type,
+		}
+	}
+
+	if data.Career != nil {
+		update["$set"].(bson.M)["career"] = bson.M{
+			"planDropDown": data.Career.PlanDropDown,
+		}
+	}
+
+	if data.Port != nil {
+		startDate, err = time.Parse(layout, data.Port.StartDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid start date format: %v", err),
+			})
+		}
+		endDate, err = time.Parse(layout, data.Port.EndDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid end date format: %v", err),
+			})
+		}
+		update["$set"].(bson.M)["port"] = bson.M{
+			"name":      data.Port.Name,
+			"type":      data.Port.Type,
+			"startDate": startDate,
+			"endDate":   endDate,
+		}
+	}
+
+	session, err := database.GetMongoClient().StartSession()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: "Failed to start session",
+		})
+	}
+	defer session.EndSession(ctx)
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+
+		updateRes, err := salesEntryColl.UpdateOne(sessCtx, filter, update)
+		if err != nil {
+			return nil, errors.New("failed to update sales entry")
+		}
+
+		if updateRes.MatchedCount == 0 {
+			return nil, errors.New("no sales entry found")
+		}
+
+		if data.ModelSku != nil {
+			modelSkuUpdate := bson.M{
+				"$set": bson.M{
+					"modelSku.commonName": data.ModelSku.CommonName,
+				},
+			}
+			modelSkuFilter := bson.M{"modelSku.id": id}
+			_, err := database.GetCollection("sale").UpdateOne(sessCtx, modelSkuFilter, modelSkuUpdate)
+			if err != nil {
+				return nil, errors.New("failed to update model SKU")
+			}
+		}
+
+		if data.Port != nil {
+			portUpdate := bson.M{
+				"$set": bson.M{
+					"port.name": data.Port.Name,
+				},
+			}
+			portFilter := bson.M{"port.id": id}
+			_, err := database.GetCollection("sale").UpdateOne(sessCtx, portFilter, portUpdate)
+			if err != nil {
+				return nil, errors.New("failed to update port")
+			}
+		}
+
+		if data.Plan != nil {
+			planUpdate := bson.M{
+				"$set": bson.M{
+					"plan.name": data.Plan.Name,
+				},
+			}
+			planFilter := bson.M{"plan.id": id}
+			_, err := database.GetCollection("sale").UpdateOne(sessCtx, planFilter, planUpdate)
+			if err != nil {
+				return nil, errors.New("failed to update plan")
+			}
+		}
+
+		if data.Career != nil {
+			careerUpdate := bson.M{
+				"$set": bson.M{
+					"career.name": data.Career.PlanDropDown,
+				},
+			}
+			careerFilter := bson.M{"career.id": id}
+
+			_, err := database.GetCollection("sale").UpdateOne(sessCtx, careerFilter, careerUpdate)
+			if err != nil {
+				return nil, errors.New("failed to update career")
+			}
+
+		}
+
+		return nil, nil
+	}
+
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(salesentry.EditSalesEntryResDto{
+		Status:  true,
+		Message: "Sales Entry updated successfully",
+	})
+}

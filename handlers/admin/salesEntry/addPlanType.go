@@ -1,0 +1,58 @@
+package salesEntry
+
+import (
+	"tbvAssistant/database"
+	salesentry "tbvAssistant/dto/admin/salesEntry"
+
+	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
+)
+
+// @Summary add planType
+// @Description add planType
+// @Tags admin
+// @Accept json
+//
+//	@Param Authorization header	string true	"Authentication header"
+//
+// @Param admin body salesentry.AddPlanTypeReqDto true "add planType"
+// @Produce json
+// @Success 200 {object} salesentry.AddPlanTypeResDto
+// @Router /admin/salesEntry/add-planTypes [post]
+func AddPlanTypes(c *fiber.Ctx) error {
+
+	var (
+		planTypeColl = database.GetCollection("misc")
+		data         salesentry.AddPlanTypeReqDto
+	)
+
+	err := c.BodyParser(&data)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: err.Error(),
+		})
+	}
+
+	filter := bson.M{"_id": "planTypes"}
+
+	update := bson.M{
+		"$addToSet": bson.M{
+			"planTypes": bson.M{
+				"$each": []string{data.PlanType},
+			},
+		},
+	}
+	_, err = planTypeColl.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: "Failed to insert planType data: " + err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(salesentry.AddPlanTypeResDto{
+		Status:  true,
+		Message: "Plan Type added successfully",
+	})
+}

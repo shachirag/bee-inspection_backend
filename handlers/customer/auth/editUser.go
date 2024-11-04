@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"errors"
 	"fmt"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
@@ -112,18 +113,56 @@ func UpdateCustomer(c *fiber.Ctx) error {
 		update["$set"].(bson.M)["tspId"] = data.TspId
 	}
 
-	updateRes, err := customerColl.UpdateOne(ctx, filter, update)
+	session, err := database.GetMongoClient().StartSession()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UpdateCustomerResDto{
 			Status:  false,
-			Message: "Failed to update customer data in MongoDB: " + err.Error(),
+			Message: "Failed to start session",
 		})
 	}
+	defer session.EndSession(ctx)
 
-	if updateRes.MatchedCount == 0 {
-		return c.Status(fiber.StatusNotFound).JSON(customerAuth.UpdateCustomerResDto{
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+
+		updateRes, err := customerColl.UpdateOne(sessCtx, filter, update)
+		if err != nil {
+			return nil, errors.New("failed to update customer")
+		}
+
+		if updateRes.MatchedCount == 0 {
+			return nil, errors.New("customer not found")
+		}
+
+		if data.StoreName != nil || data.TspId != nil {
+			salesFilter := bson.M{
+				"user.id": middlewareData.Id,
+			}
+
+			salesUpdate := bson.M{
+				"$set": bson.M{},
+			}
+
+			if data.StoreName != nil {
+				salesUpdate["$set"].(bson.M)["user.storeName"] = data.StoreName
+			}
+			if data.TspId != nil {
+				salesUpdate["$set"].(bson.M)["user.tspId"] = data.TspId
+			}
+
+			_, err = database.GetCollection("sale").UpdateOne(sessCtx, salesFilter, salesUpdate)
+			if err != nil {
+				return nil, errors.New("failed to update sale")
+			}
+		}
+
+		return nil, nil
+	}
+
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UpdateCustomerResDto{
 			Status:  false,
-			Message: "customer not found",
+			Message: err.Error(),
 		})
 	}
 

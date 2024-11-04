@@ -3,12 +3,10 @@ definitions:
     properties:
       calculator:
         type: string
-      sheetIds:
+      sheets:
         items:
-          type: string
+          $ref: '#/definitions/customerAuth.SheetsData'
         type: array
-      sheetNumber:
-        type: string
     type: object
   customerAuth.ChangeCustomerPasswordReqDto:
     properties:
@@ -111,6 +109,13 @@ definitions:
       email:
         type: string
       newPassword:
+        type: string
+    type: object
+  customerAuth.SheetsData:
+    properties:
+      sheetId:
+        type: string
+      sheetNumber:
         type: string
     type: object
   customerAuth.SignupVerifyOtpReqDto:
@@ -358,6 +363,528 @@ definitions:
       zipCode:
         type: string
     type: object
+  sales.AddSalesReqDto:
+    properties:
+      autopay:
+        type: boolean
+      career:
+        $ref: '#/definitions/sales.CareerReq'
+      idVerify:
+        type: boolean
+      imei:
+        type: string
+      line:
+        type: string
+      modelSku:
+        $ref: '#/definitions/sales.ModelSkuReq'
+      monthly:
+        type: number
+      notes:
+        type: string
+      number:
+        type: string
+      pins:
+        type: string
+      plan:
+        $ref: '#/definitions/sales.PlanReq'
+      port:
+        $ref: '#/definitions/sales.PortReq'
+      sim:
+        type: string
+      today:
+        type: number
+      type:
+        type: string
+    type: object
+  sales.AddSalesResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  sales.CareerReq:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  sales.CareersRes:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  sales.CareersResDto:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/sales.CareersRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  sales.GetSalesPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/sales.SalesPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  sales.GetSalesRes:
+    properties:
+      dateTime:
+        type: string
+      id:
+        type: string
+      idVerified:
+        type: boolean
+      imei:
+        type: string
+      modelSku:
+        type: string
+      number:
+        type: string
+      repId:
+        type: string
+      repName:
+        type: string
+      sim:
+        type: string
+      storeName:
+        type: string
+      tspId:
+        type: string
+      type:
+        type: string
+    type: object
+  sales.ModelSkuReq:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  sales.ModelSkusRes:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  sales.ModelSkusResDto:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/sales.ModelSkusRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  sales.PlanReq:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  sales.PlansRes:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  sales.PlansResDto:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/sales.PlansRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  sales.PortReq:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  sales.PortsRes:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  sales.PortsResDto:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/sales.PortsRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  sales.SalesPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      sales:
+        items:
+          $ref: '#/definitions/sales.GetSalesRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  salesentry.AddKittReqDto:
+    properties:
+      kittType:
+        type: string
+    type: object
+  salesentry.AddKittResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.AddModelSkuTypesReqDto:
+    properties:
+      modelSkuType:
+        type: string
+    type: object
+  salesentry.AddModelSkuTypesResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.AddPlanTypeReqDto:
+    properties:
+      planType:
+        type: string
+    type: object
+  salesentry.AddPlanTypeResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.AddPortTypeReqDto:
+    properties:
+      portType:
+        type: string
+    type: object
+  salesentry.AddPortTypeResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.AddSalesEntryReqDto:
+    properties:
+      career:
+        $ref: '#/definitions/salesentry.CareerReqDto'
+      modelSku:
+        $ref: '#/definitions/salesentry.ModelSkuReqDto'
+      plan:
+        $ref: '#/definitions/salesentry.PlanReqDto'
+      port:
+        $ref: '#/definitions/salesentry.PortReqDto'
+      type:
+        type: string
+    type: object
+  salesentry.AddSalesEntryResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.CareerDetailResDto:
+    properties:
+      planDropDown:
+        type: string
+    type: object
+  salesentry.CareerReqDto:
+    properties:
+      planDropDown:
+        type: string
+    type: object
+  salesentry.CareerResDto:
+    properties:
+      planDropDown:
+        type: string
+    type: object
+  salesentry.DeleteSalesEntryResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.EditSalesEntryResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.GetSalesEntiresPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/salesentry.SalesEntiresPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.GetSalesEntiresRes:
+    properties:
+      career:
+        $ref: '#/definitions/salesentry.CareerResDto'
+      id:
+        type: string
+      modelSku:
+        $ref: '#/definitions/salesentry.ModelSkuResDto'
+      plan:
+        $ref: '#/definitions/salesentry.PlanResDto'
+      port:
+        $ref: '#/definitions/salesentry.PortResDto'
+      type:
+        type: string
+    type: object
+  salesentry.GetSalesEntryDetails:
+    properties:
+      data:
+        $ref: '#/definitions/salesentry.SalesEntryDetailResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.KittResDto:
+    properties:
+      data:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.ModelSkuDetailResDto:
+    properties:
+      commonName:
+        type: string
+      kitt:
+        type: string
+      name:
+        type: string
+      productId:
+        type: string
+      sku:
+        type: string
+      type:
+        type: string
+      upc:
+        type: string
+    type: object
+  salesentry.ModelSkuReqDto:
+    properties:
+      commonName:
+        type: string
+      kitt:
+        type: string
+      name:
+        type: string
+      productId:
+        type: string
+      sku:
+        type: string
+      type:
+        type: string
+      upc:
+        type: string
+    type: object
+  salesentry.ModelSkuResDto:
+    properties:
+      commonName:
+        type: string
+      kitt:
+        type: string
+      name:
+        type: string
+      productId:
+        type: string
+      sku:
+        type: string
+      type:
+        type: string
+      upc:
+        type: string
+    type: object
+  salesentry.ModelSkuTypesResDto:
+    properties:
+      data:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.PlanDetailResDto:
+    properties:
+      code:
+        type: string
+      endDate:
+        type: string
+      name:
+        type: string
+      startDate:
+        type: string
+      type:
+        type: string
+      value:
+        type: string
+    type: object
+  salesentry.PlanReqDto:
+    properties:
+      code:
+        type: string
+      endDate:
+        type: string
+      name:
+        type: string
+      startDate:
+        type: string
+      type:
+        type: string
+      value:
+        type: string
+    type: object
+  salesentry.PlanResDto:
+    properties:
+      code:
+        type: string
+      endDate:
+        type: string
+      name:
+        type: string
+      startDate:
+        type: string
+      type:
+        type: string
+      value:
+        type: string
+    type: object
+  salesentry.PlanTypesResDto:
+    properties:
+      data:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.PortDetailResDto:
+    properties:
+      endDate:
+        type: string
+      name:
+        type: string
+      startDate:
+        type: string
+      type:
+        type: string
+    type: object
+  salesentry.PortReqDto:
+    properties:
+      endDate:
+        type: string
+      name:
+        type: string
+      startDate:
+        type: string
+      type:
+        type: string
+    type: object
+  salesentry.PortResDto:
+    properties:
+      endDate:
+        type: string
+      name:
+        type: string
+      startDate:
+        type: string
+      type:
+        type: string
+    type: object
+  salesentry.PortTypesResDto:
+    properties:
+      data:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  salesentry.SalesEntiresPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      salesEntires:
+        items:
+          $ref: '#/definitions/salesentry.GetSalesEntiresRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  salesentry.SalesEntryDetailResponse:
+    properties:
+      career:
+        $ref: '#/definitions/salesentry.CareerDetailResDto'
+      modelSku:
+        $ref: '#/definitions/salesentry.ModelSkuDetailResDto'
+      plan:
+        $ref: '#/definitions/salesentry.PlanDetailResDto'
+      port:
+        $ref: '#/definitions/salesentry.PortDetailResDto'
+      type:
+        type: string
+    type: object
   tbvAssistant_dto_admin_incidents.GetIncidentsPaginationRes:
     properties:
       data:
@@ -518,6 +1045,9 @@ definitions:
       email:
         type: string
       firstName:
+        description: |-
+          SheetNumber       string       `json:"sheetNumber" form:"sheetNumber"`
+          SheetIds          *[]string    `json:"sheetIds" form:"sheetIds"`
         type: string
       incidentExport:
         type: string
@@ -529,11 +1059,7 @@ definitions:
         type: string
       positionShortName:
         type: string
-      sheetIds:
-        items:
-          type: string
-        type: array
-      sheetNumber:
+      sheets:
         type: string
       storeName:
         type: string
@@ -553,12 +1079,10 @@ definitions:
     properties:
       calculator:
         type: string
-      sheetIds:
+      sheets:
         items:
-          type: string
+          $ref: '#/definitions/websiteUsers.SheetsData'
         type: array
-      sheetNumber:
-        type: string
     type: object
   websiteUsers.DeleteUserRes:
     properties:
@@ -621,6 +1145,13 @@ definitions:
       calculator:
         $ref: '#/definitions/websiteUsers.Calculator'
       incidentExport:
+        type: string
+    type: object
+  websiteUsers.SheetsData:
+    properties:
+      sheetId:
+        type: string
+      sheetNumber:
         type: string
     type: object
   websiteUsers.SheetsResponse:
@@ -810,6 +1341,244 @@ paths:
       summary: Update incident
       tags:
       - admin
+  /admin/salesEntry/add:
+    post:
+      consumes:
+      - application/json
+      description: add sales entry
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add ales entry
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/salesentry.AddSalesEntryReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.AddSalesEntryResDto'
+      summary: add sales entry
+      tags:
+      - admin
+  /admin/salesEntry/add-planTypes:
+    post:
+      consumes:
+      - application/json
+      description: add planType
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add planType
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/salesentry.AddPlanTypeReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.AddPlanTypeResDto'
+      summary: add planType
+      tags:
+      - admin
+  /admin/salesEntry/add-portTypes:
+    post:
+      consumes:
+      - application/json
+      description: add portType
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add portType
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/salesentry.AddPortTypeReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.AddPortTypeResDto'
+      summary: add portType
+      tags:
+      - admin
+  /admin/salesEntry/delete:
+    delete:
+      consumes:
+      - application/json
+      description: delete salesEntry
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: salesEntryId
+        in: query
+        name: salesEntryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.DeleteSalesEntryResDto'
+      summary: delete salesEntry
+      tags:
+      - admin
+  /admin/salesEntry/detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch sales entry detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: salesEntryId
+        in: query
+        name: salesEntryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.GetSalesEntryDetails'
+      summary: Fetch sales entry detail
+      tags:
+      - admin
+  /admin/salesEntry/edit:
+    put:
+      consumes:
+      - application/json
+      description: edit sales entry
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - in: formData
+        name: message
+        type: string
+      - in: formData
+        name: status
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.EditSalesEntryResDto'
+      summary: edit sales entry
+      tags:
+      - admin
+  /admin/salesEntry/get-kitt:
+    get:
+      consumes:
+      - application/json
+      description: Fetch kitt
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.KittResDto'
+      summary: Fetch kitt
+      tags:
+      - admin
+  /admin/salesEntry/get-modelSkuTypes:
+    get:
+      consumes:
+      - application/json
+      description: Fetch modelSkuTypes
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.ModelSkuTypesResDto'
+      summary: Fetch modelSkuTypes
+      tags:
+      - admin
+  /admin/salesEntry/get-portTypes:
+    get:
+      consumes:
+      - application/json
+      description: Fetch portTypes
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.PortTypesResDto'
+      summary: Fetch portTypes
+      tags:
+      - admin
+  /admin/salesEntry/listing:
+    get:
+      consumes:
+      - application/json
+      description: Fetch sales entries
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: salesEntryType
+        in: query
+        name: salesEntryType
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.GetSalesEntiresPaginationRes'
+      summary: Fetch sales entries
+      tags:
+      - admin
   /admin/websiteUsers/add-permissions:
     post:
       consumes:
@@ -835,7 +1604,10 @@ paths:
       - in: formData
         name: email
         type: string
-      - in: formData
+      - description: |-
+          SheetNumber       string    `json:"sheetNumber" form:"sheetNumber"`
+          SheetIds          *[]string `json:"sheetIds" form:"sheetIds"`
+        in: formData
         name: firstName
         type: string
       - in: formData
@@ -856,14 +1628,8 @@ paths:
       - in: formData
         name: positionShortName
         type: string
-      - collectionFormat: csv
-        in: formData
-        items:
-          type: string
-        name: sheetIds
-        type: array
       - in: formData
-        name: sheetNumber
+        name: sheets
         type: string
       - in: formData
         name: storeName
@@ -1055,6 +1821,131 @@ paths:
           schema:
             $ref: '#/definitions/tbvAssistant_dto_customer_incident.GetIncidentsPaginationRes'
       summary: Fetch incidents
+      tags:
+      - customer
+  /customer/sales/add-sales:
+    post:
+      consumes:
+      - application/json
+      description: add sales
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add ales entry
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/sales.AddSalesReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.AddSalesResDto'
+      summary: add sales
+      tags:
+      - customer
+  /customer/sales/get-careers:
+    get:
+      consumes:
+      - application/json
+      description: get careers
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.CareersResDto'
+      summary: get careers
+      tags:
+      - customer
+  /customer/sales/get-modelSkus:
+    get:
+      consumes:
+      - application/json
+      description: get modelSkus
+      parameters:
+      - description: search by name and sku number
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.ModelSkusResDto'
+      summary: get modelSkus
+      tags:
+      - customer
+  /customer/sales/get-plans:
+    get:
+      consumes:
+      - application/json
+      description: get modelSkus
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.PlansResDto'
+      summary: get modelSkus
+      tags:
+      - customer
+  /customer/sales/get-ports:
+    get:
+      consumes:
+      - application/json
+      description: get ports
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.PortsResDto'
+      summary: get ports
+      tags:
+      - customer
+  /customer/sales/listing:
+    get:
+      consumes:
+      - application/json
+      description: Fetch sales
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: storeName
+        in: query
+        name: storeName
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.GetSalesPaginationRes'
+      summary: Fetch sales
       tags:
       - customer
   /customer/signup:

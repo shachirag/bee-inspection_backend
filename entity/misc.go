@@ -36,3 +36,23 @@ type Sheets struct {
 // func (z *MongoDbRealmEntity) IsExpired() bool {
 // 	return time.Now().Unix() > z.AccessTokenExpiryTime
 // }
+
+type PlanTypesEntity struct {
+	ID        string   `json:"id" bson:"_id"`
+	PlanTypes []string `json:"planTypes" bson:"planTypes"`
+}
+
+type PortTypesEntity struct {
+	ID        string   `json:"id" bson:"_id"`
+	PortTypes []string `json:"portTypes" bson:"portTypes"`
+}
+
+type ModelSkuTypesEntity struct {
+	ID            string   `json:"id" bson:"_id"`
+	ModelSkuTypes []string `json:"modelSkuTypes" bson:"modelSkuTypes"`
+}
+
+type KittEntity struct {
+	ID   string   `json:"id" bson:"_id"`
+	Kitt []string `json:"kitt" bson:"kitt"`
+}

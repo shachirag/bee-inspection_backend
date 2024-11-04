@@ -1,0 +1,138 @@
+package salesEntry
+
+import (
+	"fmt"
+	"tbvAssistant/database"
+	salesentry "tbvAssistant/dto/admin/salesEntry"
+	"tbvAssistant/entity"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+// @Summary add sales entry
+// @Description add sales entry
+// @Tags admin
+// @Accept json
+//
+//	@Param Authorization header	string true	"Authentication header"
+//
+// @Param admin body salesentry.AddSalesEntryReqDto true "add ales entry"
+// @Produce json
+// @Success 200 {object} salesentry.AddSalesEntryResDto
+// @Router /admin/salesEntry/add [post]
+func AddSalesEntry(c *fiber.Ctx) error {
+
+	var (
+		salesEntryColl = database.GetCollection("salesEntry")
+		salesEntryData entity.SalesEntryEntity
+		data           salesentry.AddSalesEntryReqDto
+	)
+
+	err := c.BodyParser(&data)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
+			Status:  false,
+			Message: err.Error(),
+		})
+	}
+
+	id := primitive.NewObjectID()
+	salesEntryData = entity.SalesEntryEntity{
+		Id:        id,
+		Type:      data.Type,
+		IsDeleted: false,
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
+	}
+
+	const layout = time.DateTime
+
+	switch data.Type {
+	case "Plan":
+		if data.Plan != nil {
+			startDate, err := time.Parse(layout, data.Plan.StartDate)
+			if err != nil {
+				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: fmt.Sprintf("Invalid start date format: %v", err),
+				})
+			}
+			endDate, err := time.Parse(layout, data.Plan.EndDate)
+			if err != nil {
+				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: fmt.Sprintf("Invalid end date format: %v", err),
+				})
+			}
+			salesEntryData.Plan = &entity.PlanEntity{
+				Name:      data.Plan.Name,
+				Code:      data.Plan.Code,
+				Value:     data.Plan.Value,
+				Type:      data.Plan.Type,
+				StartDate: startDate,
+				EndDate:   endDate,
+			}
+		}
+	case "Model/Sku":
+		if data.ModelSku != nil {
+			salesEntryData.ModelSku = &entity.ModelSkuEntity{
+				CommonName: data.ModelSku.CommonName,
+				Name:       data.ModelSku.Name,
+				Sku:        data.ModelSku.Sku,
+				Upc:        data.ModelSku.Upc,
+				ProductId:  data.ModelSku.ProductId,
+				Kitt:       data.ModelSku.Kitt,
+				Type:       data.ModelSku.Type,
+			}
+		}
+	case "Career":
+		if data.Career != nil {
+			salesEntryData.Career = &entity.CareerEntity{
+				PlanDropDown: data.Career.PlanDropDown,
+			}
+		}
+	case "Port":
+		if data.Port != nil {
+			startDate, err := time.Parse(layout, data.Port.StartDate)
+			if err != nil {
+				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: fmt.Sprintf("Invalid start date format: %v", err),
+				})
+			}
+			endDate, err := time.Parse(layout, data.Port.EndDate)
+			if err != nil {
+				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: fmt.Sprintf("Invalid end date format: %v", err),
+				})
+			}
+			salesEntryData.Port = &entity.PortEntity{
+				Name:      data.Port.Name,
+				Type:      data.Port.Type,
+				StartDate: startDate,
+				EndDate:   endDate,
+			}
+		}
+	default:
+		return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+			Status:  false,
+			Message: "Invalid sales entry type",
+		})
+	}
+
+	_, err = salesEntryColl.InsertOne(ctx, salesEntryData)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
+			Status:  false,
+			Message: "Failed to insert salesEntry data: " + err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(salesentry.AddSalesEntryResDto{
+		Status:  true,
+		Message: "Sales Entry added successfully",
+	})
+}

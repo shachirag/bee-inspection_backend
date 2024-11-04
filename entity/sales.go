@@ -1,0 +1,55 @@
+package entity
+
+import (
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+type SalesEntity struct {
+	Id        primitive.ObjectID `json:"id" bson:"_id"`
+	Line      string             `json:"line" bson:"line"`
+	User      User               `json:"user" bson:"user"`
+	Plan      Plan               `json:"plan" bson:"plan"`
+	Number    string             `json:"number" bson:"number"`
+	ModelSku  ModelSku           `json:"modelSku" bson:"modelSku"`
+	Imei      string             `json:"imei" bson:"imei"`
+	Sim       string             `json:"sim" bson:"sim"`
+	Career    Career             `json:"career" bson:"career"`
+	Port      Port               `json:"port" bson:"port"`
+	IdVerify  bool               `json:"idVerify" bson:"idVerify"`
+	Autopay   bool               `json:"autopay" bson:"autopay"`
+	Today     float64            `json:"today" bson:"today"`
+	Monthly   float64            `json:"monthly" bson:"monthly"`
+	Pins      *string            `json:"pins,omitempty" bson:"pins,omitempty"`
+	Notes     *string            `json:"notes,omitempty" bson:"notes,omitempty"`
+	Type      string             `json:"type" bson:"type"`
+	CreatedAt time.Time          `json:"createdAt" bson:"createdAt"`
+	UpdatedAt time.Time          `json:"updatedAt" bson:"updatedAt"`
+}
+
+type User struct {
+	Id        string  `json:"id" bson:"id"`
+	TspId     *string `json:"tspId" bson:"tspId"`
+	StoreName *string `json:"storeName" bson:"storeName"`
+}
+
+type Plan struct {
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Name string             `json:"name" bson:"name"`
+}
+
+type ModelSku struct {
+	Id         primitive.ObjectID `json:"id" bson:"id"`
+	CommonName string             `json:"commonName" bson:"commonName"`
+}
+
+type Career struct {
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Name string             `json:"name" bson:"name"`
+}
+
+type Port struct {
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Name string             `json:"name" bson:"name"`
+}
