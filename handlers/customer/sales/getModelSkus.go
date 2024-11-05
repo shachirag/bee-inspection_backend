@@ -22,7 +22,7 @@ func FetchModelSkus(c *fiber.Ctx) error {
 	salesEntryColl := database.GetCollection("salesEntry")
 	search := c.Query("search", "")
 
-	modelSkuFilter := bson.M{"type": "Model/Sku", "isDeleted": false}
+	modelSkuFilter := bson.M{"type": "Model/SKU", "isDeleted": false}
 
 	if search != "" {
 		modelSkuFilter["$or"] = []bson.M{

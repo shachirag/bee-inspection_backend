@@ -471,14 +471,20 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "type": "string",
-                        "name": "message",
-                        "in": "formData"
+                        "description": "Update sales entry",
+                        "name": "admin",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.EditSalesEntryReqDto"
+                        }
                     },
                     {
-                        "type": "boolean",
-                        "name": "status",
-                        "in": "formData"
+                        "type": "string",
+                        "description": "salesEntryId",
+                        "name": "salesEntryId",
+                        "in": "query",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -2167,7 +2173,7 @@ const docTemplate = `{
                 "autopay": {
                     "type": "boolean"
                 },
-                "career": {
+                "carrier": {
                     "$ref": "#/definitions/sales.CareerReq"
                 },
                 "idVerify": {
@@ -2535,7 +2541,7 @@ const docTemplate = `{
         "salesentry.AddSalesEntryReqDto": {
             "type": "object",
             "properties": {
-                "career": {
+                "carrier": {
                     "$ref": "#/definitions/salesentry.CareerReqDto"
                 },
                 "modelSku": {
@@ -2598,6 +2604,100 @@ const docTemplate = `{
                 }
             }
         },
+        "salesentry.EditCareerReqDto": {
+            "type": "object",
+            "properties": {
+                "planDropDown": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.EditModelSkuReqDto": {
+            "type": "object",
+            "properties": {
+                "commonName": {
+                    "type": "string"
+                },
+                "kitt": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "productId": {
+                    "type": "string"
+                },
+                "sku": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "upc": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.EditPlanReqDto": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.EditPortReqDto": {
+            "type": "object",
+            "properties": {
+                "endDate": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "salesentry.EditSalesEntryReqDto": {
+            "type": "object",
+            "properties": {
+                "carrier": {
+                    "$ref": "#/definitions/salesentry.EditCareerReqDto"
+                },
+                "modelSku": {
+                    "$ref": "#/definitions/salesentry.EditModelSkuReqDto"
+                },
+                "plan": {
+                    "$ref": "#/definitions/salesentry.EditPlanReqDto"
+                },
+                "port": {
+                    "$ref": "#/definitions/salesentry.EditPortReqDto"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
         "salesentry.EditSalesEntryResDto": {
             "type": "object",
             "properties": {
@@ -2626,20 +2726,20 @@ const docTemplate = `{
         "salesentry.GetSalesEntiresRes": {
             "type": "object",
             "properties": {
-                "career": {
+                "Carrier": {
                     "$ref": "#/definitions/salesentry.CareerResDto"
+                },
+                "Model/SKU": {
+                    "$ref": "#/definitions/salesentry.ModelSkuResDto"
+                },
+                "Plan": {
+                    "$ref": "#/definitions/salesentry.PlanResDto"
+                },
+                "Port": {
+                    "$ref": "#/definitions/salesentry.PortResDto"
                 },
                 "id": {
                     "type": "string"
-                },
-                "modelSku": {
-                    "$ref": "#/definitions/salesentry.ModelSkuResDto"
-                },
-                "plan": {
-                    "$ref": "#/definitions/salesentry.PlanResDto"
-                },
-                "port": {
-                    "$ref": "#/definitions/salesentry.PortResDto"
                 },
                 "type": {
                     "type": "string"
@@ -2952,7 +3052,7 @@ const docTemplate = `{
         "salesentry.SalesEntryDetailResponse": {
             "type": "object",
             "properties": {
-                "career": {
+                "carrier": {
                     "$ref": "#/definitions/salesentry.CareerDetailResDto"
                 },
                 "modelSku": {

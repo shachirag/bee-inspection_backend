@@ -4,7 +4,7 @@ type AddSalesEntryReqDto struct {
 	Type     string          `json:"type" form:"type"`
 	Plan     *PlanReqDto     `json:"plan,omitempty" bson:"plan,omitempty"`
 	ModelSku *ModelSkuReqDto `json:"modelSku,omitempty" bson:"modelSku,omitempty"`
-	Career   *CareerReqDto   `json:"career,omitempty" bson:"career,omitempty"`
+	Career   *CareerReqDto   `json:"carrier,omitempty" bson:"carrier,omitempty"`
 	Port     *PortReqDto     `json:"port,omitempty" bson:"port,omitempty"`
 }
 

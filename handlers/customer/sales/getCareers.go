@@ -23,7 +23,7 @@ var ctx = context.Background()
 func FetchCareers(c *fiber.Ctx) error {
 	salesEntryColl := database.GetCollection("salesEntry")
 
-	careerFilter := bson.M{"type": "Career", "isDeleted": false}
+	careerFilter := bson.M{"type": "Carrier", "isDeleted": false}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 	cursor, err := salesEntryColl.Find(ctx, careerFilter, sortOptions)

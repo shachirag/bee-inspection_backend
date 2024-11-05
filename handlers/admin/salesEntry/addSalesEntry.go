@@ -75,7 +75,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 				EndDate:   endDate,
 			}
 		}
-	case "Model/Sku":
+	case "Model/SKU":
 		if data.ModelSku != nil {
 			salesEntryData.ModelSku = &entity.ModelSkuEntity{
 				CommonName: data.ModelSku.CommonName,
@@ -87,7 +87,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 				Type:       data.ModelSku.Type,
 			}
 		}
-	case "Career":
+	case "Carrier":
 		if data.Career != nil {
 			salesEntryData.Career = &entity.CareerEntity{
 				PlanDropDown: data.Career.PlanDropDown,

@@ -84,7 +84,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		}
 
 		switch salesEntryData.Type {
-		case "plan":
+		case "Plan":
 			if salesEntryData.Plan != nil {
 				salesEntryRes.Plan = &salesentry.PlanResDto{
 					Name:      salesEntryData.Plan.Name,
@@ -95,7 +95,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 					EndDate:   salesEntryData.Plan.EndDate,
 				}
 			}
-		case "modelSku":
+		case "Model/SKU":
 			if salesEntryData.ModelSku != nil {
 				salesEntryRes.ModelSku = &salesentry.ModelSkuResDto{
 					CommonName: salesEntryData.ModelSku.CommonName,
@@ -107,13 +107,13 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 					Type:       salesEntryData.ModelSku.Type,
 				}
 			}
-		case "career":
+		case "Carrier":
 			if salesEntryData.Career != nil {
 				salesEntryRes.Career = &salesentry.CareerResDto{
 					PlanDropDown: salesEntryData.Career.PlanDropDown,
 				}
 			}
-		case "port":
+		case "Port":
 			if salesEntryData.Port != nil {
 				salesEntryRes.Port = &salesentry.PortResDto{
 					Name:      salesEntryData.Port.Name,

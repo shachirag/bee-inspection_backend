@@ -12,7 +12,7 @@ type SalesEntryDetailResponse struct {
 	Type     string                `json:"type"`
 	Plan     *PlanDetailResDto     `json:"plan,omitempty" bson:"plan,omitempty"`
 	ModelSku *ModelSkuDetailResDto `json:"modelSku,omitempty" bson:"modelSku,omitempty"`
-	Career   *CareerDetailResDto   `json:"career,omitempty" bson:"career,omitempty"`
+	Career   *CareerDetailResDto   `json:"carrier,omitempty" bson:"carrier,omitempty"`
 	Port     *PortDetailResDto     `json:"port,omitempty" bson:"port,omitempty"`
 }
 

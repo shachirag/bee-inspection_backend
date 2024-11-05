@@ -56,7 +56,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerSales := customer.Group("/sales")
 	customerSales.Use(jwt, middlewares.Data)
 	customerSales.Get("/get-ports", sales.FetchPorts)
-	customerSales.Get("/get-careers", sales.FetchCareers)
+	customerSales.Get("/get-carriers", sales.FetchCareers)
 	customerSales.Get("/get-modelSkus", sales.FetchModelSkus)
 	customerSales.Get("/get-plans", sales.FetchPlans)
 	customerSales.Post("/add-sales", sales.AddSales)
@@ -66,7 +66,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	admin.Get("/get-sheets-data", websiteUsersHandlers.FetchSheetsData)
 
 	adminSalesEntry := admin.Group("/salesEntry")
-	adminSalesEntry.Use(jwt, middlewares.Data)
+	// adminSalesEntry.Use(jwt, middlewares.Data)
 	adminSalesEntry.Post("/add", salesEntry.AddSalesEntry)
 	adminSalesEntry.Put("/edit", salesEntry.UpdateSalesEntry)
 	adminSalesEntry.Get("/listing", salesEntry.FetcSalesEntriesWithPagination)

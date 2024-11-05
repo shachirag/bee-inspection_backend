@@ -20,7 +20,8 @@ import (
 //
 //	@Param Authorization header	string true	"Authentication header"
 //
-// @Param admin formData salesentry.EditSalesEntryResDto true "Update sales entry"
+// @Param admin body salesentry.EditSalesEntryReqDto true "Update sales entry"
+// @Param salesEntryId query string true "salesEntryId"
 // @Produce json
 // @Success 200 {object} salesentry.EditSalesEntryResDto
 // @Router /admin/salesEntry/edit [put]
@@ -109,7 +110,7 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 	}
 
 	if data.Career != nil {
-		update["$set"].(bson.M)["career"] = bson.M{
+		update["$set"].(bson.M)["carrier"] = bson.M{
 			"planDropDown": data.Career.PlanDropDown,
 		}
 	}
@@ -199,14 +200,14 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 		if data.Career != nil {
 			careerUpdate := bson.M{
 				"$set": bson.M{
-					"career.name": data.Career.PlanDropDown,
+					"carrier.name": data.Career.PlanDropDown,
 				},
 			}
-			careerFilter := bson.M{"career.id": id}
+			careerFilter := bson.M{"carrier.id": id}
 
 			_, err := database.GetCollection("sale").UpdateOne(sessCtx, careerFilter, careerUpdate)
 			if err != nil {
-				return nil, errors.New("failed to update career")
+				return nil, errors.New("failed to update carrier")
 			}
 
 		}

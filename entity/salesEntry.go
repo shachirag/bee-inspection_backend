@@ -11,7 +11,7 @@ type SalesEntryEntity struct {
 	Type      string             `json:"type" bson:"type"`
 	Plan      *PlanEntity        `json:"plan,omitempty" bson:"plan,omitempty"`
 	ModelSku  *ModelSkuEntity    `json:"modelSku,omitempty" bson:"modelSku,omitempty"`
-	Career    *CareerEntity      `json:"career,omitempty" bson:"career,omitempty"`
+	Career    *CareerEntity      `json:"carrier,omitempty" bson:"carrier,omitempty"`
 	Port      *PortEntity        `json:"port,omitempty" bson:"port,omitempty"`
 	IsDeleted bool               `json:"isDeleted" bson:"isDeleted"`
 	CreatedAt time.Time          `json:"createdAt" bson:"createdAt"`
@@ -45,5 +45,5 @@ type ModelSkuEntity struct {
 	Upc        string `json:"upc" bson:"upc"`
 	ProductId  string `json:"productId" bson:"productId"`
 	Kitt       string `json:"kitt" bson:"kitt"`
-	Type       string `json:"type" bson:"endDate"`
+	Type       string `json:"type" bson:"type"`
 }

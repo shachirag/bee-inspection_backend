@@ -15,7 +15,7 @@ type SalesEntity struct {
 	ModelSku  ModelSku           `json:"modelSku" bson:"modelSku"`
 	Imei      string             `json:"imei" bson:"imei"`
 	Sim       string             `json:"sim" bson:"sim"`
-	Career    Career             `json:"career" bson:"career"`
+	Career    Career             `json:"carrier" bson:"carrier"`
 	Port      Port               `json:"port" bson:"port"`
 	IdVerify  bool               `json:"idVerify" bson:"idVerify"`
 	Autopay   bool               `json:"autopay" bson:"autopay"`

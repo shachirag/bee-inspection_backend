@@ -64,7 +64,7 @@ func FetchSalesEntryById(c *fiber.Ctx) error {
 	}
 
 	switch salesEntryIdData.Type {
-	case "plan":
+	case "Plan":
 		if salesEntryIdData.Plan != nil {
 			detailResponse.Plan = &salesentry.PlanDetailResDto{
 				Name:      salesEntryIdData.Plan.Name,
@@ -75,7 +75,7 @@ func FetchSalesEntryById(c *fiber.Ctx) error {
 				EndDate:   salesEntryIdData.Plan.EndDate,
 			}
 		}
-	case "modelSku":
+	case "Model/SKU":
 		if salesEntryIdData.ModelSku != nil {
 			detailResponse.ModelSku = &salesentry.ModelSkuDetailResDto{
 				CommonName: salesEntryIdData.ModelSku.CommonName,
@@ -87,13 +87,13 @@ func FetchSalesEntryById(c *fiber.Ctx) error {
 				Type:       salesEntryIdData.ModelSku.Type,
 			}
 		}
-	case "career":
+	case "Carrier":
 		if salesEntryIdData.Career != nil {
 			detailResponse.Career = &salesentry.CareerDetailResDto{
 				PlanDropDown: salesEntryIdData.Career.PlanDropDown,
 			}
 		}
-	case "port":
+	case "Port":
 		if salesEntryIdData.Port != nil {
 			detailResponse.Port = &salesentry.PortDetailResDto{
 				Name:      salesEntryIdData.Port.Name,

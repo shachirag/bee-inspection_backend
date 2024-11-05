@@ -23,10 +23,10 @@ type SalesEntiresPaginationResponse struct {
 type GetSalesEntiresRes struct {
 	Id       primitive.ObjectID `json:"id" bson:"id"`
 	Type     string             `json:"type" bson:"type"`
-	Plan     *PlanResDto        `json:"plan,omitempty" bson:"plan,omitempty"`
-	ModelSku *ModelSkuResDto    `json:"modelSku,omitempty" bson:"modelSku,omitempty"`
-	Career   *CareerResDto      `json:"career,omitempty" bson:"career,omitempty"`
-	Port     *PortResDto        `json:"port,omitempty" bson:"port,omitempty"`
+	Plan     *PlanResDto        `json:"Plan,omitempty" bson:"Plan,omitempty"`
+	ModelSku *ModelSkuResDto    `json:"Model/SKU,omitempty" bson:"Model/SKU,omitempty"`
+	Career   *CareerResDto      `json:"Carrier,omitempty" bson:"Carrier,omitempty"`
+	Port     *PortResDto        `json:"Port,omitempty" bson:"Port,omitempty"`
 }
 
 type PlanResDto struct {
@@ -56,5 +56,5 @@ type ModelSkuResDto struct {
 	Upc        string `json:"upc" bson:"upc"`
 	ProductId  string `json:"productId" bson:"productId"`
 	Kitt       string `json:"kitt" bson:"kitt"`
-	Type       string `json:"type" bson:"endDate"`
+	Type       string `json:"type" bson:"type"`
 }

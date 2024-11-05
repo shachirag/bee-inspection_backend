@@ -367,7 +367,7 @@ definitions:
     properties:
       autopay:
         type: boolean
-      career:
+      carrier:
         $ref: '#/definitions/sales.CareerReq'
       idVerify:
         type: boolean
@@ -604,7 +604,7 @@ definitions:
     type: object
   salesentry.AddSalesEntryReqDto:
     properties:
-      career:
+      carrier:
         $ref: '#/definitions/salesentry.CareerReqDto'
       modelSku:
         $ref: '#/definitions/salesentry.ModelSkuReqDto'
@@ -644,6 +644,67 @@ definitions:
       status:
         type: boolean
     type: object
+  salesentry.EditCareerReqDto:
+    properties:
+      planDropDown:
+        type: string
+    type: object
+  salesentry.EditModelSkuReqDto:
+    properties:
+      commonName:
+        type: string
+      kitt:
+        type: string
+      name:
+        type: string
+      productId:
+        type: string
+      sku:
+        type: string
+      type:
+        type: string
+      upc:
+        type: string
+    type: object
+  salesentry.EditPlanReqDto:
+    properties:
+      code:
+        type: string
+      endDate:
+        type: string
+      name:
+        type: string
+      startDate:
+        type: string
+      type:
+        type: string
+      value:
+        type: string
+    type: object
+  salesentry.EditPortReqDto:
+    properties:
+      endDate:
+        type: string
+      name:
+        type: string
+      startDate:
+        type: string
+      type:
+        type: string
+    type: object
+  salesentry.EditSalesEntryReqDto:
+    properties:
+      carrier:
+        $ref: '#/definitions/salesentry.EditCareerReqDto'
+      modelSku:
+        $ref: '#/definitions/salesentry.EditModelSkuReqDto'
+      plan:
+        $ref: '#/definitions/salesentry.EditPlanReqDto'
+      port:
+        $ref: '#/definitions/salesentry.EditPortReqDto'
+      type:
+        type: string
+    type: object
   salesentry.EditSalesEntryResDto:
     properties:
       message:
@@ -662,16 +723,16 @@ definitions:
     type: object
   salesentry.GetSalesEntiresRes:
     properties:
-      career:
+      Carrier:
         $ref: '#/definitions/salesentry.CareerResDto'
+      Model/SKU:
+        $ref: '#/definitions/salesentry.ModelSkuResDto'
+      Plan:
+        $ref: '#/definitions/salesentry.PlanResDto'
+      Port:
+        $ref: '#/definitions/salesentry.PortResDto'
       id:
         type: string
-      modelSku:
-        $ref: '#/definitions/salesentry.ModelSkuResDto'
-      plan:
-        $ref: '#/definitions/salesentry.PlanResDto'
-      port:
-        $ref: '#/definitions/salesentry.PortResDto'
       type:
         type: string
     type: object
@@ -874,7 +935,7 @@ definitions:
     type: object
   salesentry.SalesEntryDetailResponse:
     properties:
-      career:
+      carrier:
         $ref: '#/definitions/salesentry.CareerDetailResDto'
       modelSku:
         $ref: '#/definitions/salesentry.ModelSkuDetailResDto'
@@ -1485,12 +1546,17 @@ paths:
         name: Authorization
         required: true
         type: string
-      - in: formData
-        name: message
+      - description: Update sales entry
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/salesentry.EditSalesEntryReqDto'
+      - description: salesEntryId
+        in: query
+        name: salesEntryId
+        required: true
         type: string
-      - in: formData
-        name: status
-        type: boolean
       produces:
       - application/json
       responses:

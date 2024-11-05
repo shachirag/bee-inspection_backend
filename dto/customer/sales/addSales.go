@@ -9,7 +9,7 @@ type AddSalesReqDto struct {
 	ModelSku ModelSkuReq `json:"modelSku" bson:"modelSku"`
 	Imei     string      `json:"imei" bson:"imei"`
 	Sim      string      `json:"sim" bson:"sim"`
-	Career   CareerReq   `json:"career" bson:"career"`
+	Career   CareerReq   `json:"carrier" bson:"carrier"`
 	Port     PortReq     `json:"port" bson:"port"`
 	IdVerify bool        `json:"idVerify" bson:"idVerify"`
 	Autopay  bool        `json:"autopay" bson:"autopay"`
