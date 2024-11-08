@@ -37,7 +37,8 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 	salesEntryColl := database.GetCollection("salesEntry")
 
 	filter := bson.M{
-		"type": salesEntryType,
+		"type":      salesEntryType,
+		"isDeleted": false,
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})

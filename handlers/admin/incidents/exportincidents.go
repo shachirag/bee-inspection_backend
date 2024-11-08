@@ -111,7 +111,7 @@ func createExcelFile(incidents []entity.IncidentEntity) (*bytes.Buffer, error) {
 
 	maxWidths := make([]int, len(headers))
 	for i, header := range headers {
-		maxWidths[i] = len(header) + 2 
+		maxWidths[i] = len(header) + 2
 	}
 
 	for row, incident := range incidents {
@@ -140,7 +140,7 @@ func createExcelFile(incidents []entity.IncidentEntity) (*bytes.Buffer, error) {
 	for i, width := range maxWidths {
 		err := f.SetColWidth(sheetName, columnNumberToName(i+1), columnNumberToName(i+1), float64(width))
 		if err != nil {
-			fmt.Println(err)
+			return nil, err
 		}
 	}
 
