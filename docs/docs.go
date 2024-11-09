@@ -1029,7 +1029,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/customer/sales/get-careers": {
+        "/customer/sales/get-carriers": {
             "get": {
                 "description": "get careers",
                 "consumes": [
@@ -2170,50 +2170,11 @@ const docTemplate = `{
         "sales.AddSalesReqDto": {
             "type": "object",
             "properties": {
-                "autopay": {
-                    "type": "boolean"
-                },
-                "carrier": {
-                    "$ref": "#/definitions/sales.CareerReq"
-                },
-                "idVerify": {
-                    "type": "boolean"
-                },
-                "imei": {
-                    "type": "string"
-                },
-                "line": {
-                    "type": "string"
-                },
-                "modelSku": {
-                    "$ref": "#/definitions/sales.ModelSkuReq"
-                },
-                "monthly": {
-                    "type": "number"
-                },
-                "notes": {
-                    "type": "string"
-                },
-                "number": {
-                    "type": "string"
-                },
-                "pins": {
-                    "type": "string"
-                },
-                "plan": {
-                    "$ref": "#/definitions/sales.PlanReq"
-                },
-                "port": {
-                    "$ref": "#/definitions/sales.PortReq"
-                },
-                "sim": {
-                    "type": "string"
-                },
-                "today": {
-                    "type": "number"
-                },
-                "type": {
-                    "type": "string"
+                "sales": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.Sales"
+                    }
                 }
             }
         },
@@ -2436,6 +2397,56 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "sales.Sales": {
+            "type": "object",
+            "properties": {
+                "autopay": {
+                    "type": "boolean"
+                },
+                "carrier": {
+                    "$ref": "#/definitions/sales.CareerReq"
+                },
+                "idVerify": {
+                    "type": "boolean"
+                },
+                "imei": {
+                    "type": "string"
+                },
+                "line": {
+                    "type": "string"
+                },
+                "modelSku": {
+                    "$ref": "#/definitions/sales.ModelSkuReq"
+                },
+                "monthly": {
+                    "type": "number"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                },
+                "pins": {
+                    "type": "string"
+                },
+                "plan": {
+                    "$ref": "#/definitions/sales.PlanReq"
+                },
+                "port": {
+                    "$ref": "#/definitions/sales.PortReq"
+                },
+                "sim": {
+                    "type": "string"
+                },
+                "today": {
+                    "type": "number"
+                },
+                "type": {
+                    "type": "string"
                 }
             }
         },

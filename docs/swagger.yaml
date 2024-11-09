@@ -365,36 +365,10 @@ definitions:
     type: object
   sales.AddSalesReqDto:
     properties:
-      autopay:
-        type: boolean
-      carrier:
-        $ref: '#/definitions/sales.CareerReq'
-      idVerify:
-        type: boolean
-      imei:
-        type: string
-      line:
-        type: string
-      modelSku:
-        $ref: '#/definitions/sales.ModelSkuReq'
-      monthly:
-        type: number
-      notes:
-        type: string
-      number:
-        type: string
-      pins:
-        type: string
-      plan:
-        $ref: '#/definitions/sales.PlanReq'
-      port:
-        $ref: '#/definitions/sales.PortReq'
-      sim:
-        type: string
-      today:
-        type: number
-      type:
-        type: string
+      sales:
+        items:
+          $ref: '#/definitions/sales.Sales'
+        type: array
     type: object
   sales.AddSalesResDto:
     properties:
@@ -538,6 +512,39 @@ definitions:
         type: string
       status:
         type: boolean
+    type: object
+  sales.Sales:
+    properties:
+      autopay:
+        type: boolean
+      carrier:
+        $ref: '#/definitions/sales.CareerReq'
+      idVerify:
+        type: boolean
+      imei:
+        type: string
+      line:
+        type: string
+      modelSku:
+        $ref: '#/definitions/sales.ModelSkuReq'
+      monthly:
+        type: number
+      notes:
+        type: string
+      number:
+        type: string
+      pins:
+        type: string
+      plan:
+        $ref: '#/definitions/sales.PlanReq'
+      port:
+        $ref: '#/definitions/sales.PortReq'
+      sim:
+        type: string
+      today:
+        type: number
+      type:
+        type: string
     type: object
   sales.SalesPaginationResponse:
     properties:
@@ -1916,7 +1923,7 @@ paths:
       summary: add sales
       tags:
       - customer
-  /customer/sales/get-careers:
+  /customer/sales/get-carriers:
     get:
       consumes:
       - application/json

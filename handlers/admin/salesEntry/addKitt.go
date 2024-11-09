@@ -56,3 +56,4 @@ func AddKitt(c *fiber.Ctx) error {
 		Message: "kitt added successfully",
 	})
 }
+

@@ -28,7 +28,6 @@ func AddSales(c *fiber.Ctx) error {
 
 	var (
 		salesColl = database.GetCollection("sale")
-		saleData  entity.SalesEntity
 		data      sales.AddSalesReqDto
 	)
 
@@ -58,46 +57,50 @@ func AddSales(c *fiber.Ctx) error {
 		})
 	}
 
-	id := primitive.NewObjectID()
-	saleData = entity.SalesEntity{
-		Id:   id,
-		Line: data.Line,
-		User: entity.User{
-			Id:        middlewareData.Id,
-			StoreName: userData.StoreName,
-			TspId:     userData.TspId,
-		},
-		Plan: entity.Plan{
-			Id:   data.Plan.Id,
-			Name: data.Plan.Name,
-		},
-		Number: data.Number,
-		ModelSku: entity.ModelSku{
-			Id:         data.ModelSku.Id,
-			CommonName: data.ModelSku.Name,
-		},
-		Imei: data.Imei,
-		Sim:  data.Sim,
-		Career: entity.Career{
-			Id:   data.Career.Id,
-			Name: data.Career.Name,
-		},
-		Port: entity.Port{
-			Id:   data.Port.Id,
-			Name: data.Port.Name,
-		},
-		IdVerify:  data.IdVerify,
-		Autopay:   data.Autopay,
-		Today:     data.Today,
-		Monthly:   data.Monthly,
-		Pins:      data.Pins,
-		Notes:     data.Notes,
-		Type:      data.Type,
-		CreatedAt: time.Now().UTC(),
-		UpdatedAt: time.Now().UTC(),
+	var salesDocs []interface{}
+	for _, sale := range data.Sales {
+		salesDocs = append(salesDocs, entity.SalesEntity{
+			Id:   primitive.NewObjectID(),
+			Line: sale.Line,
+			User: entity.User{
+				Id:        middlewareData.Id,
+				FirstName: userData.FirstName,
+				LastName:  userData.LastName,
+				StoreName: userData.StoreName,
+				TspId:     userData.TspId,
+			},
+			Plan: entity.Plan{
+				Id:   sale.Plan.Id,
+				Name: sale.Plan.Name,
+			},
+			Number: sale.Number,
+			ModelSku: entity.ModelSku{
+				Id:         sale.ModelSku.Id,
+				CommonName: sale.ModelSku.Name,
+			},
+			Imei: sale.Imei,
+			Sim:  sale.Sim,
+			Career: entity.Career{
+				Id:   sale.Career.Id,
+				Name: sale.Career.Name,
+			},
+			Port: entity.Port{
+				Id:   sale.Port.Id,
+				Name: sale.Port.Name,
+			},
+			IdVerify:  sale.IdVerify,
+			Autopay:   sale.Autopay,
+			Today:     sale.Today,
+			Monthly:   sale.Monthly,
+			Pins:      sale.Pins,
+			Notes:     sale.Notes,
+			Type:      sale.Type,
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
+		})
 	}
 
-	_, err = salesColl.InsertOne(ctx, saleData)
+	_, err = salesColl.InsertMany(ctx, salesDocs)
 	if err != nil {
 		return c.Status(500).JSON(sales.AddSalesResDto{
 			Status:  false,

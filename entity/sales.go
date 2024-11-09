@@ -30,6 +30,8 @@ type SalesEntity struct {
 
 type User struct {
 	Id        string  `json:"id" bson:"id"`
+	FirstName string  `json:"firstName" bson:"firstName"`
+	LastName  string  `json:"lastName" bson:"lastName"`
 	TspId     *string `json:"tspId" bson:"tspId"`
 	StoreName *string `json:"storeName" bson:"storeName"`
 }

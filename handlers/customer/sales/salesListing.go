@@ -5,10 +5,12 @@ import (
 	"strconv"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
+	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -33,8 +35,14 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 	salesColl := database.GetCollection("sale")
 
+	middlewareData := middleware.GetMiddlewareData(c)
+
 	filter := bson.M{
-		"user.storeName": storeName,
+		"user.id": middlewareData.Id,
+	}
+
+	if storeName != "" {
+		filter["storeName"] = primitive.Regex{Pattern: storeName, Options: "i"}
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
@@ -80,7 +88,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			Type:       salesData.Type,
 			TspId:      salesData.User.TspId,
 			StoreName:  salesData.User.StoreName,
-			RepName:    "",
+			RepName:    salesData.User.FirstName + " " + salesData.User.LastName,
 			RepId:      "",
 			DateTime:   salesData.CreatedAt,
 			Number:     salesData.Number,

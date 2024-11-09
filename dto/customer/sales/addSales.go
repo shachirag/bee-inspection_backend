@@ -3,6 +3,10 @@ package sales
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type AddSalesReqDto struct {
+	Sales []Sales `json:"sales" bson:"sales"`
+}
+
+type Sales struct {
 	Line     string      `json:"line" bson:"line"`
 	Plan     PlanReq     `json:"plan" bson:"plan"`
 	Number   string      `json:"number" bson:"number"`

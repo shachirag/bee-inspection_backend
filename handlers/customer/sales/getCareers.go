@@ -19,7 +19,7 @@ var ctx = context.Background()
 // @Accept application/json
 // @Produce json
 // @Success 200 {object} sales.CareersResDto
-// @Router /customer/sales/get-careers [get]
+// @Router /customer/sales/get-carriers [get]
 func FetchCareers(c *fiber.Ctx) error {
 	salesEntryColl := database.GetCollection("salesEntry")
 
