@@ -6,6 +6,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // @Summary add planType
@@ -43,7 +44,11 @@ func AddPlanTypes(c *fiber.Ctx) error {
 			},
 		},
 	}
-	_, err = planTypeColl.UpdateOne(ctx, filter, update)
+
+	upsert := true
+	_, err = planTypeColl.UpdateOne(ctx, filter, update, &options.UpdateOptions{
+		Upsert: &upsert,
+	})
 	if err != nil {
 		return c.Status(500).JSON(salesentry.AddPlanTypeResDto{
 			Status:  false,

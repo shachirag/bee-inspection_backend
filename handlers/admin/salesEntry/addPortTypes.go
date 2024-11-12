@@ -6,6 +6,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // @Summary add portType
@@ -39,13 +40,15 @@ func AddPortTypes(c *fiber.Ctx) error {
 	update := bson.M{
 		"$addToSet": bson.M{
 			"portTypes": bson.M{
-				"$each": []string{data.PortType}, 
+				"$each": []string{data.PortType},
 			},
 		},
-
 	}
 
-	_, err = portTypeColl.UpdateOne(ctx, filter, update)
+	upsert := true
+	_, err = portTypeColl.UpdateOne(ctx, filter, update, &options.UpdateOptions{
+		Upsert: &upsert, 
+	})
 	if err != nil {
 		return c.Status(500).JSON(salesentry.AddPortTypeResDto{
 			Status:  false,
