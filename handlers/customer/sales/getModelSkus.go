@@ -26,8 +26,8 @@ func FetchModelSkus(c *fiber.Ctx) error {
 
 	if search != "" {
 		modelSkuFilter["$or"] = []bson.M{
-			{"name": bson.M{"$regex": search, "$options": "i"}},
-			{"sku": bson.M{"$regex": search, "$options": "i"}},
+			{"modelSku.name": bson.M{"$regex": search, "$options": "i"}},
+			{"modelSku.sku": bson.M{"$regex": search, "$options": "i"}},
 		}
 	}
 

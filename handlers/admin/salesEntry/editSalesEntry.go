@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
+	"tbvAssistant/entity"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -58,13 +59,35 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 
 	filter := bson.M{"_id": id}
 
+	var salesEntry entity.SalesEntryEntity
+	err = database.GetCollection("salesEntry").FindOne(ctx, filter).Decode(&salesEntry)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(salesentry.EditSalesEntryResDto{
+				Status:  false,
+				Message: "salesEntry not Found",
+			})
+		}
+		return c.Status(fiber.StatusNotFound).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: "internal server error",
+		})
+	}
+
+	if salesEntry.Career == nil {
+		return c.Status(fiber.StatusNotFound).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: "carrier becomes nil",
+		})
+	}
+
 	update := bson.M{
 		"$set": bson.M{
 			"updatedAt": time.Now().UTC(),
 		},
 	}
 
-	const layout = time.DateTime
+	const layout = "01/02/2006"
 	var startDate time.Time
 	var endDate time.Time
 
@@ -110,6 +133,25 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 	}
 
 	if data.Career != nil {
+
+		if data.Career.PlanDropDown != salesEntry.Career.PlanDropDown {
+			existingFilter := bson.M{"carrier.planDropDown": data.Career.PlanDropDown}
+			var existingSalesEntry entity.SalesEntryEntity
+			err = database.GetCollection("salesEntry").FindOne(ctx, existingFilter).Decode(&existingSalesEntry)
+			if err == nil {
+				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: fmt.Sprintf("Carrier with the same name (%v) already exists", data.Career.PlanDropDown),
+				})
+			}
+			if err != mongo.ErrNoDocuments {
+				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: "Failed to check existing sales entry",
+				})
+			}
+		}
+
 		update["$set"].(bson.M)["carrier"] = bson.M{
 			"planDropDown": data.Career.PlanDropDown,
 		}

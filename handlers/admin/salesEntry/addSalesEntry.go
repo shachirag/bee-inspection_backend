@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -47,7 +48,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 		UpdatedAt: time.Now().UTC(),
 	}
 
-	const layout = time.DateTime
+	const layout = "01/02/2006"
 
 	switch data.Type {
 	case "Plan":
@@ -89,6 +90,23 @@ func AddSalesEntry(c *fiber.Ctx) error {
 		}
 	case "Carrier":
 		if data.Career != nil {
+
+			filter := bson.M{"carrier.planDropDown": data.Career.PlanDropDown}
+			count, err := salesEntryColl.CountDocuments(ctx, filter)
+			if err != nil {
+				return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: "Failed to check existing carriers: " + err.Error(),
+				})
+			}
+
+			if count > 0 {
+				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: fmt.Sprintf("Carrier with the same name (%v) already exists", data.Career.PlanDropDown),
+				})
+			}
+
 			salesEntryData.Career = &entity.CareerEntity{
 				PlanDropDown: data.Career.PlanDropDown,
 			}

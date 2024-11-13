@@ -42,7 +42,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	}
 
 	if storeName != "" {
-		filter["storeName"] = primitive.Regex{Pattern: storeName, Options: "i"}
+		filter["user.storeName"] = primitive.Regex{Pattern: storeName, Options: "i"}
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
