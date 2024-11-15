@@ -74,13 +74,6 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 		})
 	}
 
-	if salesEntry.Career == nil {
-		return c.Status(fiber.StatusNotFound).JSON(salesentry.EditSalesEntryResDto{
-			Status:  false,
-			Message: "carrier becomes nil",
-		})
-	}
-
 	update := bson.M{
 		"$set": bson.M{
 			"updatedAt": time.Now().UTC(),
@@ -135,7 +128,9 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 	if data.Career != nil {
 
 		if data.Career.PlanDropDown != salesEntry.Career.PlanDropDown {
-			existingFilter := bson.M{"carrier.planDropDown": data.Career.PlanDropDown}
+			existingFilter := bson.M{
+				"carrier.planDropDown": data.Career.PlanDropDown,
+			}
 			var existingSalesEntry entity.SalesEntryEntity
 			err = database.GetCollection("salesEntry").FindOne(ctx, existingFilter).Decode(&existingSalesEntry)
 			if err == nil {
