@@ -84,18 +84,24 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 
 		salesRes := sales.GetSalesRes{
-			Id:         salesData.Id,
-			Type:       salesData.Type,
-			TspId:      salesData.User.TspId,
-			StoreName:  salesData.User.StoreName,
-			RepName:    salesData.User.FirstName + " " + salesData.User.LastName,
-			RepId:      "",
-			DateTime:   salesData.CreatedAt,
-			Number:     salesData.Number,
-			ModelSku:   salesData.ModelSku.CommonName,
-			Imei:       salesData.Imei,
-			IdVerified: salesData.IdVerify,
-			Sim:        salesData.Sim,
+			Id:           salesData.Id,
+			Type:         salesData.Type,
+			TspId:        salesData.User.TspId,
+			StoreName:    salesData.User.StoreName,
+			RepName:      salesData.User.FirstName + " " + salesData.User.LastName,
+			RepId:        "",
+			DateTime:     salesData.CreatedAt,
+			Number:       salesData.Number,
+			ModelSku:     salesData.ModelSku.CommonName,
+			Imei:         salesData.Imei,
+			IdVerified:   salesData.IdVerify,
+			Sim:          salesData.Sim,
+			AutoPay:      salesData.Autopay,
+			Carrier:      salesData.Career.Name,
+			Port:         salesData.Port.Name,
+			Line:         salesData.Line,
+			Plan:         salesData.Plan.Name,
+			FirstPayment: salesData.Monthly,
 		}
 
 		response.SalesRes = append(response.SalesRes, salesRes)

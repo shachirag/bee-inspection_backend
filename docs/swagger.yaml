@@ -413,17 +413,29 @@ definitions:
     type: object
   sales.GetSalesRes:
     properties:
+      autoPay:
+        type: boolean
+      carrier:
+        type: string
       dateTime:
         type: string
+      firstPayment:
+        type: number
       id:
         type: string
       idVerified:
         type: boolean
       imei:
         type: string
+      line:
+        type: string
       modelSku:
         type: string
       number:
+        type: string
+      plan:
+        type: string
+      port:
         type: string
       repId:
         type: string

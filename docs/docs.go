@@ -2245,8 +2245,17 @@ const docTemplate = `{
         "sales.GetSalesRes": {
             "type": "object",
             "properties": {
+                "autoPay": {
+                    "type": "boolean"
+                },
+                "carrier": {
+                    "type": "string"
+                },
                 "dateTime": {
                     "type": "string"
+                },
+                "firstPayment": {
+                    "type": "number"
                 },
                 "id": {
                     "type": "string"
@@ -2257,10 +2266,19 @@ const docTemplate = `{
                 "imei": {
                     "type": "string"
                 },
+                "line": {
+                    "type": "string"
+                },
                 "modelSku": {
                     "type": "string"
                 },
                 "number": {
+                    "type": "string"
+                },
+                "plan": {
+                    "type": "string"
+                },
+                "port": {
                     "type": "string"
                 },
                 "repId": {
