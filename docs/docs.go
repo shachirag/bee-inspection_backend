@@ -330,6 +330,44 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/salesEntry/add-plans-from-excel": {
+            "post": {
+                "description": "add AddPlanFromExcelData",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "add AddPlanFromExcelData",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "excel file",
+                        "name": "file",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddPlanFromExcelResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/salesEntry/add-portTypes": {
             "post": {
                 "description": "add portType",
@@ -2278,6 +2316,9 @@ const docTemplate = `{
                 "plan": {
                     "type": "string"
                 },
+                "planValue": {
+                    "type": "number"
+                },
                 "port": {
                     "type": "string"
                 },
@@ -2348,6 +2389,9 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "value": {
+                    "type": "number"
                 }
             }
         },
@@ -2359,6 +2403,9 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "value": {
+                    "type": "number"
                 }
             }
         },
@@ -2529,6 +2576,17 @@ const docTemplate = `{
                 }
             }
         },
+        "salesentry.AddPlanFromExcelResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "salesentry.AddPlanTypeReqDto": {
             "type": "object",
             "properties": {
@@ -2686,7 +2744,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "value": {
-                    "type": "string"
+                    "type": "number"
                 }
             }
         },
@@ -2920,7 +2978,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "value": {
-                    "type": "string"
+                    "type": "number"
                 }
             }
         },
@@ -2943,7 +3001,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "value": {
-                    "type": "string"
+                    "type": "number"
                 }
             }
         },
@@ -2966,7 +3024,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "value": {
-                    "type": "string"
+                    "type": "number"
                 }
             }
         },

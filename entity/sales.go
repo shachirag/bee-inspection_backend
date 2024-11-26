@@ -37,8 +37,9 @@ type User struct {
 }
 
 type Plan struct {
-	Id   primitive.ObjectID `json:"id" bson:"id"`
-	Name string             `json:"name" bson:"name"`
+	Id    primitive.ObjectID `json:"id" bson:"id"`
+	Name  string             `json:"name" bson:"name"`
+	Value float64            `json:"value" bson:"value"`
 }
 
 type ModelSku struct {

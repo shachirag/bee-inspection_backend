@@ -17,12 +17,12 @@ type SalesEntryDetailResponse struct {
 }
 
 type PlanDetailResDto struct {
-	Name      string    `json:"name" bson:"name"`
-	Code      string    `json:"code" bson:"code"`
-	Value     string    `json:"value" bson:"value"`
-	Type      string    `json:"type" bson:"type"`
-	StartDate time.Time `json:"startDate" bson:"startDate"`
-	EndDate   time.Time `json:"endDate" bson:"endDate"`
+	Name      string     `json:"name" bson:"name"`
+	Code      string     `json:"code" bson:"code"`
+	Value     float64    `json:"value" bson:"value"`
+	Type      string     `json:"type" bson:"type"`
+	StartDate time.Time  `json:"startDate" bson:"startDate"`
+	EndDate   *time.Time `json:"endDate,omitempty" bson:"endDate,omitempty"`
 }
 
 type CareerDetailResDto struct {
@@ -30,10 +30,10 @@ type CareerDetailResDto struct {
 }
 
 type PortDetailResDto struct {
-	Name      string    `json:"name" bson:"name"`
-	Type      string    `json:"type" bson:"type"`
-	StartDate time.Time `json:"startDate" bson:"startDate"`
-	EndDate   time.Time `json:"endDate" bson:"endDate"`
+	Name      string     `json:"name" bson:"name"`
+	Type      string     `json:"type" bson:"type"`
+	StartDate time.Time  `json:"startDate" bson:"startDate"`
+	EndDate   *time.Time `json:"endDate,omitempty" bson:"endDate,omitempty"`
 }
 
 type ModelSkuDetailResDto struct {

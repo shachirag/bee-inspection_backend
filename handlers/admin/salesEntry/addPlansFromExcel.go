@@ -1,0 +1,152 @@
+package salesEntry
+
+import (
+	"fmt"
+	"os"
+	"strconv"
+	"tbvAssistant/database"
+	salesentry "tbvAssistant/dto/admin/salesEntry"
+	"tbvAssistant/entity"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/xuri/excelize/v2"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+// @Summary add AddPlanFromExcelData
+// @Description add AddPlanFromExcelData
+// @Tags admin
+// @Accept json
+//
+//	@Param Authorization header	string true	"Authentication header"
+//
+// @Param file formData file false "excel file"
+// @Produce json
+// @Success 200 {object} salesentry.AddPlanFromExcelResDto
+// @Router /admin/salesEntry/add-plans-from-excel [post]
+func AddPlanFromExcelData(c *fiber.Ctx) error {
+	form, err := c.MultipartForm()
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Failed to parse form data: " + err.Error(),
+		})
+	}
+
+	files := form.File["file"]
+	if len(files) == 0 {
+		return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "No file uploaded",
+		})
+	}
+
+	filePath := fmt.Sprintf("%s/uploaded_excel.xlsx", os.TempDir())
+
+	if err := c.SaveFile(files[0], filePath); err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Failed to save uploaded file: " + err.Error(),
+		})
+	}
+
+	f, err := excelize.OpenFile(filePath)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Failed to open Excel file: " + err.Error(),
+		})
+	}
+	defer f.Close()
+
+	rows, err := f.GetRows(f.GetSheetName(0))
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Failed to read rows from Excel file: " + err.Error(),
+		})
+	}
+
+	var documents []interface{} 
+
+	for _, row := range rows[1:] {
+		if len(row) < 5 {
+			continue
+		}
+
+		planName := row[0]
+		planCode := row[1]
+		planValue := row[2]
+		planType := row[3]
+		planStartDate := row[4]
+
+		var planEndDate string
+		if len(row) > 5 {
+			planEndDate = row[5]
+		}
+
+		planValueFloat, err := strconv.ParseFloat(planValue, 64)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid plan value format in row: %v", err),
+			})
+		}
+
+		startDate, err := time.Parse("01-02-2006", planStartDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid start date format in row: %v", err),
+			})
+		}
+
+		var endDate *time.Time
+		if planEndDate != "" {
+			parsedEndDate, err := time.Parse("01-02-2006", planEndDate)
+			if err != nil {
+				return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+					Status:  false,
+					Message: fmt.Sprintf("Invalid end date format in row: %v", err),
+				})
+			}
+			endDate = &parsedEndDate
+		} else {
+			endDate = nil
+		}
+
+		document := entity.SalesEntryEntity{
+			Id:        primitive.NewObjectID(),
+			Type:      "Plan",
+			IsDeleted: false,
+			Plan: &entity.PlanEntity{
+				Name:      planName,
+				Code:      planCode,
+				Value:     planValueFloat,
+				Type:      planType,
+				StartDate: startDate,
+				EndDate:   endDate,
+			},
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
+		}
+
+		documents = append(documents, document)
+	}
+
+	if len(documents) > 0 {
+		_, err := database.GetCollection("salesEntry").InsertMany(ctx, documents)
+		if err != nil {
+			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: "Failed to insert plans into database: " + err.Error(),
+			})
+		}
+	}
+
+	return c.Status(fiber.StatusOK).JSON(salesentry.AddPlanFromExcelResDto{
+		Status:  true,
+		Message: "Plans added successfully",
+	})
+}

@@ -82,7 +82,6 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 
 	const layout = "01/02/2006"
 	var startDate time.Time
-	var endDate time.Time
 
 	if data.Type != "" {
 		update["$set"].(bson.M)["type"] = data.Type
@@ -96,12 +95,16 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 				Message: fmt.Sprintf("Invalid start date format: %v", err),
 			})
 		}
-		endDate, err = time.Parse(layout, data.Plan.EndDate)
-		if err != nil {
-			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Invalid end date format: %v", err),
-			})
+		var endDate *time.Time
+		if data.Plan.EndDate != nil {
+			parsedEndDate, err := time.Parse(layout, *data.Plan.EndDate)
+			if err != nil {
+				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: fmt.Sprintf("Invalid end date format: %v", err),
+				})
+			}
+			endDate = &parsedEndDate
 		}
 		update["$set"].(bson.M)["plan"] = bson.M{
 			"name":      data.Plan.Name,
@@ -160,12 +163,16 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 				Message: fmt.Sprintf("Invalid start date format: %v", err),
 			})
 		}
-		endDate, err = time.Parse(layout, data.Port.EndDate)
-		if err != nil {
-			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Invalid end date format: %v", err),
-			})
+		var endDate *time.Time
+		if data.Port.EndDate != nil {
+			parsedEndDate, err := time.Parse(layout, *data.Port.EndDate)
+			if err != nil {
+				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+					Status:  false,
+					Message: fmt.Sprintf("Invalid end date format: %v", err),
+				})
+			}
+			endDate = &parsedEndDate
 		}
 		update["$set"].(bson.M)["port"] = bson.M{
 			"name":      data.Port.Name,
@@ -224,7 +231,8 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 		if data.Plan != nil {
 			planUpdate := bson.M{
 				"$set": bson.M{
-					"plan.name": data.Plan.Name,
+					"plan.name":  data.Plan.Name,
+					"plan.value": data.Plan.Value,
 				},
 			}
 			planFilter := bson.M{"plan.id": id}

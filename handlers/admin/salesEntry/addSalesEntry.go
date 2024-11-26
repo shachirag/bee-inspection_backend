@@ -60,12 +60,16 @@ func AddSalesEntry(c *fiber.Ctx) error {
 					Message: fmt.Sprintf("Invalid start date format: %v", err),
 				})
 			}
-			endDate, err := time.Parse(layout, data.Plan.EndDate)
-			if err != nil {
-				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
-					Status:  false,
-					Message: fmt.Sprintf("Invalid end date format: %v", err),
-				})
+			var endDate *time.Time
+			if data.Plan.EndDate != nil {
+				parsedEndDate, err := time.Parse(layout, *data.Plan.EndDate)
+				if err != nil {
+					return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+						Status:  false,
+						Message: fmt.Sprintf("Invalid end date format: %v", err),
+					})
+				}
+				endDate = &parsedEndDate
 			}
 			salesEntryData.Plan = &entity.PlanEntity{
 				Name:      data.Plan.Name,
@@ -120,12 +124,16 @@ func AddSalesEntry(c *fiber.Ctx) error {
 					Message: fmt.Sprintf("Invalid start date format: %v", err),
 				})
 			}
-			endDate, err := time.Parse(layout, data.Port.EndDate)
-			if err != nil {
-				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
-					Status:  false,
-					Message: fmt.Sprintf("Invalid end date format: %v", err),
-				})
+			var endDate *time.Time
+			if data.Port.EndDate != nil {
+				parsedEndDate, err := time.Parse(layout, *data.Port.EndDate)
+				if err != nil {
+					return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+						Status:  false,
+						Message: fmt.Sprintf("Invalid end date format: %v", err),
+					})
+				}
+				endDate = &parsedEndDate
 			}
 			salesEntryData.Port = &entity.PortEntity{
 				Name:      data.Port.Name,

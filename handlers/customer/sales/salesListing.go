@@ -101,6 +101,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			Port:         salesData.Port.Name,
 			Line:         salesData.Line,
 			Plan:         salesData.Plan.Name,
+			PlanValue:    salesData.Plan.Value,
 			FirstPayment: salesData.Monthly,
 		}
 

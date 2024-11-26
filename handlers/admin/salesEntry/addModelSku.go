@@ -50,7 +50,7 @@ func AddModelSku(c *fiber.Ctx) error {
 		Upsert: &upsert,
 	})
 	if err != nil {
-		return c.Status(500).JSON(salesentry.AddModelSkuTypesResDto{
+		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
 			Status:  false,
 			Message: "Failed to insert modelSkuTypes data: " + err.Error(),
 		})

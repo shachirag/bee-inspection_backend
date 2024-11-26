@@ -80,6 +80,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	adminSalesEntry.Post("/add-kitt", salesEntry.AddKitt)
 	adminSalesEntry.Post("/add-planTypes", salesEntry.AddPlanTypes)
 	adminSalesEntry.Post("/add-modelSkuTypes", salesEntry.AddModelSku)
+	adminSalesEntry.Post("/add-plans-from-excel", salesEntry.AddPlanFromExcelData)
 
 	adminIncident := admin.Group("/incidents")
 	adminIncident.Use(jwt, middlewares.Data)

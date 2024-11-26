@@ -38,5 +38,6 @@ type GetSalesRes struct {
 	Port         string             `json:"port" bson:"port"`
 	Line         string             `json:"line" bson:"line"`
 	Plan         string             `json:"plan" bson:"plan"`
+	PlanValue    float64            `json:"planValue" bson:"planValue"`
 	FirstPayment float64            `json:"firstPayment" bson:"firstPayment"`
 }

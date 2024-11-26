@@ -19,12 +19,12 @@ type SalesEntryEntity struct {
 }
 
 type PlanEntity struct {
-	Name      string    `json:"name" bson:"name"`
-	Code      string    `json:"code" bson:"code"`
-	Value     string    `json:"value" bson:"value"`
-	Type      string    `json:"type" bson:"type"`
-	StartDate time.Time `json:"startDate" bson:"startDate"`
-	EndDate   time.Time `json:"endDate" bson:"endDate"`
+	Name      string     `json:"name" bson:"name"`
+	Code      string     `json:"code" bson:"code"`
+	Value     float64    `json:"value" bson:"value"`
+	Type      string     `json:"type" bson:"type"`
+	StartDate time.Time  `json:"startDate" bson:"startDate"`
+	EndDate   *time.Time `json:"endDate" bson:"endDate"`
 }
 
 type CareerEntity struct {
@@ -32,10 +32,10 @@ type CareerEntity struct {
 }
 
 type PortEntity struct {
-	Name      string    `json:"name" bson:"name"`
-	Type      string    `json:"type" bson:"type"`
-	StartDate time.Time `json:"startDate" bson:"startDate"`
-	EndDate   time.Time `json:"endDate" bson:"endDate"`
+	Name      string     `json:"name" bson:"name"`
+	Type      string     `json:"type" bson:"type"`
+	StartDate time.Time  `json:"startDate" bson:"startDate"`
+	EndDate   *time.Time `json:"endDate,omitempty" bson:"endDate,omitempty"`
 }
 
 type ModelSkuEntity struct {

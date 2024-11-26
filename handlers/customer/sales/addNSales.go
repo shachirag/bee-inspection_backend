@@ -70,8 +70,9 @@ func AddSales(c *fiber.Ctx) error {
 				TspId:     userData.TspId,
 			},
 			Plan: entity.Plan{
-				Id:   sale.Plan.Id,
-				Name: sale.Plan.Name,
+				Id:    sale.Plan.Id,
+				Name:  sale.Plan.Name,
+				Value: sale.Plan.Value,
 			},
 			Number: sale.Number,
 			ModelSku: entity.ModelSku{

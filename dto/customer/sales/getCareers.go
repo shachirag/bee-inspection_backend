@@ -42,6 +42,7 @@ type PlansResDto struct {
 }
 
 type PlansRes struct {
-	Id   primitive.ObjectID `json:"id"`
-	Name string             `json:"name"`
+	Id    primitive.ObjectID `json:"id"`
+	Name  string             `json:"name"`
+	Value float64            `json:"value"`
 }

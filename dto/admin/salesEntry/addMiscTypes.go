@@ -35,3 +35,12 @@ type AddModelSkuTypesResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
 }
+
+type AddPlanFromExcelReqDto struct {
+	ExcelFile string `json:"excelFile" form:"excelFile"`
+}
+
+type AddPlanFromExcelResDto struct {
+	Status  bool   `json:"status"`
+	Message string `json:"message"`
+}

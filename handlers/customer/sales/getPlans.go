@@ -44,8 +44,9 @@ func FetchPlans(c *fiber.Ctx) error {
 	for _, plan := range plans {
 		if plan.Plan != nil {
 			allPlans = append(allPlans, sales.PlansRes{
-				Id:   plan.Id,
-				Name: plan.Plan.Name,
+				Id:    plan.Id,
+				Name:  plan.Plan.Name,
+				Value: plan.Plan.Value,
 			})
 		}
 	}
