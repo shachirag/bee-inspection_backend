@@ -1,0 +1,119 @@
+package salesEntry
+
+import (
+	"fmt"
+	"os"
+	"tbvAssistant/database"
+	salesentry "tbvAssistant/dto/admin/salesEntry"
+	"tbvAssistant/entity"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/xuri/excelize/v2"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+// @Summary add AddModelSkuFromExcelData
+// @Description add AddModelSkuFromExcelData
+// @Tags admin
+// @Accept json
+//
+//	@Param Authorization header	string true	"Authentication header"
+//
+// @Param file formData file false "excel file"
+// @Produce json
+// @Success 200 {object} salesentry.AddPlanFromExcelResDto
+// @Router /admin/salesEntry/add-modelSkus-from-excel [post]
+func AddModelSkuFromExcelData(c *fiber.Ctx) error {
+	form, err := c.MultipartForm()
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Failed to parse form data: " + err.Error(),
+		})
+	}
+
+	files := form.File["file"]
+	if len(files) == 0 {
+		return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "No file uploaded",
+		})
+	}
+
+	filePath := fmt.Sprintf("%s/uploaded_excel.xlsx", os.TempDir())
+
+	if err := c.SaveFile(files[0], filePath); err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Failed to save uploaded file: " + err.Error(),
+		})
+	}
+
+	f, err := excelize.OpenFile(filePath)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Failed to open Excel file: " + err.Error(),
+		})
+	}
+	defer f.Close()
+
+	rows, err := f.GetRows(f.GetSheetName(0))
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Failed to read rows from Excel file: " + err.Error(),
+		})
+	}
+
+	var documents []interface{}
+
+	for _, row := range rows[1:] {
+		if len(row) < 5 {
+			continue
+		}
+
+		modelSkuCommonName := row[0]
+		modelSkuName := row[1]
+		sku := row[2]
+		modelSkuUpc := row[3]
+		modelSkuProductId := row[4]
+		modelSkuKitt := row[5]
+		modelSkuType := row[6]
+
+		document := entity.SalesEntryEntity{
+			Id:        primitive.NewObjectID(),
+			Type:      "Model/SKU",
+			IsDeleted: false,
+			ModelSku: &entity.ModelSkuEntity{
+				CommonName: modelSkuCommonName,
+				Name:       modelSkuName,
+				Sku:        sku,
+				Upc:        modelSkuUpc,
+				ProductId:  modelSkuProductId,
+				Kitt:       modelSkuKitt,
+				Type:       modelSkuType,
+			},
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
+		}
+
+		documents = append(documents, document)
+	}
+
+	if len(documents) > 0 {
+		_, err := database.GetCollection("salesEntry").InsertMany(ctx, documents)
+		if err != nil {
+			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: "Failed to insert model/skus into database: " + err.Error(),
+			})
+		}
+	}
+
+	return c.Status(fiber.StatusOK).JSON(salesentry.AddPlanFromExcelResDto{
+		Status:  true,
+		Message: "Model Skus added successfully",
+	})
+}

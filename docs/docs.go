@@ -289,6 +289,44 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/salesEntry/add-modelSkus-from-excel": {
+            "post": {
+                "description": "add AddModelSkuFromExcelData",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "add AddModelSkuFromExcelData",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "excel file",
+                        "name": "file",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddPlanFromExcelResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/salesEntry/add-planTypes": {
             "post": {
                 "description": "add planType",

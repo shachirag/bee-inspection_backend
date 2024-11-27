@@ -1461,6 +1461,31 @@ paths:
       summary: add sales entry
       tags:
       - admin
+  /admin/salesEntry/add-modelSkus-from-excel:
+    post:
+      consumes:
+      - application/json
+      description: add AddModelSkuFromExcelData
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: excel file
+        in: formData
+        name: file
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.AddPlanFromExcelResDto'
+      summary: add AddModelSkuFromExcelData
+      tags:
+      - admin
   /admin/salesEntry/add-planTypes:
     post:
       consumes:
