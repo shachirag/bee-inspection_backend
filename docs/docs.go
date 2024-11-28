@@ -692,6 +692,45 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/salesEntry/swap-serialNumber": {
+            "post": {
+                "description": "swap serial number",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "swap serial number",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Comma-separated IDs of two sales entries",
+                        "name": "salesEntryIds",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.SwapSerialNumberRes"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/websiteUsers/add-permissions": {
             "post": {
                 "description": "add permissions",
@@ -3191,6 +3230,17 @@ const docTemplate = `{
                 },
                 "type": {
                     "type": "string"
+                }
+            }
+        },
+        "salesentry.SwapSerialNumberRes": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
                 }
             }
         },

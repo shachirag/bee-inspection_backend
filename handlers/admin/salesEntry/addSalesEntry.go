@@ -10,6 +10,8 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // @Summary add sales entry
@@ -46,6 +48,31 @@ func AddSalesEntry(c *fiber.Ctx) error {
 		IsDeleted: false,
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
+	}
+
+	switch data.Type {
+	case "Plan", "Carrier", "Port":
+		filter := bson.M{"type": data.Type}
+		var serialNumber int32
+		options := options.FindOne().SetSort(bson.D{{Key: "serialNumber", Value: 1}})
+		var existingEntry entity.SalesEntryEntity
+		err := salesEntryColl.FindOne(ctx, filter, options).Decode(&existingEntry)
+		if err == mongo.ErrNoDocuments {
+			serialNumber = 1
+		} else if err != nil {
+			return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Failed to find lowest serial number: %v", err),
+			})
+		} else {
+			if existingEntry.SerialNumber != nil {
+				serialNumber = *existingEntry.SerialNumber - 1
+			} else {
+				serialNumber = 1
+			}
+		}
+
+		salesEntryData.SerialNumber = &serialNumber
 	}
 
 	const layout = "01/02/2006"

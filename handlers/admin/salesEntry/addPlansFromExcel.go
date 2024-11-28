@@ -11,16 +11,17 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/xuri/excelize/v2"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // @Summary add AddPlanFromExcelData
 // @Description add AddPlanFromExcelData
 // @Tags admin
 // @Accept json
-//
-//	@Param Authorization header	string true	"Authentication header"
-//
+// @Param Authorization header string true "Authentication header"
 // @Param file formData file false "excel file"
 // @Produce json
 // @Success 200 {object} salesentry.AddPlanFromExcelResDto
@@ -68,7 +69,33 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		})
 	}
 
-	var documents []interface{} 
+	collection := database.GetCollection("salesEntry")
+
+	var smallestSerialNumber int32
+	filter := bson.M{"type": "Plan", "serialNumber": bson.M{"$ne": nil}}
+	opts := options.FindOne().SetSort(bson.M{"serialNumber": 1})
+
+	var result entity.SalesEntryEntity
+	err = collection.FindOne(ctx, filter, opts).Decode(&result)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			smallestSerialNumber = 1
+		} else {
+			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: "Failed to fetch smallest serial number: " + err.Error(),
+			})
+		}
+	} else {
+		if result.SerialNumber != nil {
+			smallestSerialNumber = *result.SerialNumber
+		} else {
+			smallestSerialNumber = 1
+		}
+	}
+
+	decrementStep := int32(1)
+	currentSerialNumber := smallestSerialNumber - decrementStep
 
 	for _, row := range rows[1:] {
 		if len(row) < 5 {
@@ -117,9 +144,10 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		}
 
 		document := entity.SalesEntryEntity{
-			Id:        primitive.NewObjectID(),
-			Type:      "Plan",
-			IsDeleted: false,
+			Id:           primitive.NewObjectID(),
+			Type:         "Plan",
+			SerialNumber: &currentSerialNumber,
+			IsDeleted:    false,
 			Plan: &entity.PlanEntity{
 				Name:      planName,
 				Code:      planCode,
@@ -132,17 +160,15 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			UpdatedAt: time.Now().UTC(),
 		}
 
-		documents = append(documents, document)
-	}
-
-	if len(documents) > 0 {
-		_, err := database.GetCollection("salesEntry").InsertMany(ctx, documents)
+		_, err = collection.InsertOne(ctx, document)
 		if err != nil {
 			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
-				Message: "Failed to insert plans into database: " + err.Error(),
+				Message: fmt.Sprintf("Failed to insert plan '%s' into database: %v", planName, err),
 			})
 		}
+
+		currentSerialNumber -= decrementStep
 	}
 
 	return c.Status(fiber.StatusOK).JSON(salesentry.AddPlanFromExcelResDto{

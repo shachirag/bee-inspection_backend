@@ -22,7 +22,7 @@ func FetchPlans(c *fiber.Ctx) error {
 
 	planFilter := bson.M{"type": "Plan", "isDeleted": false}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	sortOptions := options.Find().SetSort(bson.M{"serialNumber": 1})
 	cursor, err := salesEntryColl.Find(ctx, planFilter, sortOptions)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(sales.PlansResDto{

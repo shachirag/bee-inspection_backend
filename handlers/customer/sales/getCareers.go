@@ -25,7 +25,7 @@ func FetchCareers(c *fiber.Ctx) error {
 
 	careerFilter := bson.M{"type": "Carrier", "isDeleted": false}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	sortOptions := options.Find().SetSort(bson.M{"serialNumber": 1})
 	cursor, err := salesEntryColl.Find(ctx, careerFilter, sortOptions)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(sales.CareersResDto{

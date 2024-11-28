@@ -978,6 +978,13 @@ definitions:
       type:
         type: string
     type: object
+  salesentry.SwapSerialNumberRes:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   tbvAssistant_dto_admin_incidents.GetIncidentsPaginationRes:
     properties:
       data:
@@ -1725,6 +1732,32 @@ paths:
           schema:
             $ref: '#/definitions/salesentry.GetSalesEntiresPaginationRes'
       summary: Fetch sales entries
+      tags:
+      - admin
+  /admin/salesEntry/swap-serialNumber:
+    post:
+      consumes:
+      - application/json
+      description: swap serial number
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Comma-separated IDs of two sales entries
+        in: query
+        name: salesEntryIds
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.SwapSerialNumberRes'
+      summary: swap serial number
       tags:
       - admin
   /admin/websiteUsers/add-permissions:

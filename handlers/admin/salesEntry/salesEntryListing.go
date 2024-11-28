@@ -41,12 +41,17 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		"isDeleted": false,
 	}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	var sort bson.D
+	if salesEntryType == "Model/SKU" {
+		sort = bson.D{{Key: "updatedAt", Value: -1}}
+	} else {
+		sort = bson.D{{Key: "serialNumber", Value: 1}}
+	}
 
 	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
+	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit)).SetSort(sort)
 
-	cursor, err := salesEntryColl.Find(ctx, filter, findOptions, sortOptions)
+	cursor, err := salesEntryColl.Find(ctx, filter, findOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(salesentry.GetSalesEntiresPaginationRes{

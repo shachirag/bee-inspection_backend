@@ -58,3 +58,8 @@ type ModelSkuResDto struct {
 	Kitt       string `json:"kitt" bson:"kitt"`
 	Type       string `json:"type" bson:"type"`
 }
+
+type SwapSerialNumberRes struct {
+	Status  bool   `json:"status"`
+	Message string `json:"message"`
+}

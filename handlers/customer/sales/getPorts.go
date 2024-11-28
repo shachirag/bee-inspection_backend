@@ -22,7 +22,7 @@ func FetchPorts(c *fiber.Ctx) error {
 
 	portsFilter := bson.M{"type": "Port", "isDeleted": false}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	sortOptions := options.Find().SetSort(bson.M{"serialNumber": 1})
 	cursor, err := salesEntryColl.Find(ctx, portsFilter, sortOptions)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(sales.PortsResDto{

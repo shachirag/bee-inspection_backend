@@ -7,15 +7,16 @@ import (
 )
 
 type SalesEntryEntity struct {
-	Id        primitive.ObjectID `json:"id" bson:"_id"`
-	Type      string             `json:"type" bson:"type"`
-	Plan      *PlanEntity        `json:"plan,omitempty" bson:"plan,omitempty"`
-	ModelSku  *ModelSkuEntity    `json:"modelSku,omitempty" bson:"modelSku,omitempty"`
-	Career    *CareerEntity      `json:"carrier,omitempty" bson:"carrier,omitempty"`
-	Port      *PortEntity        `json:"port,omitempty" bson:"port,omitempty"`
-	IsDeleted bool               `json:"isDeleted" bson:"isDeleted"`
-	CreatedAt time.Time          `json:"createdAt" bson:"createdAt"`
-	UpdatedAt time.Time          `json:"updatedAt" bson:"updatedAt"`
+	Id           primitive.ObjectID `json:"id" bson:"_id"`
+	Type         string             `json:"type" bson:"type"`
+	SerialNumber *int32             `json:"serialNumber,omitempty" bson:"serialNumber,omitempty"`
+	Plan         *PlanEntity        `json:"plan,omitempty" bson:"plan,omitempty"`
+	ModelSku     *ModelSkuEntity    `json:"modelSku,omitempty" bson:"modelSku,omitempty"`
+	Career       *CareerEntity      `json:"carrier,omitempty" bson:"carrier,omitempty"`
+	Port         *PortEntity        `json:"port,omitempty" bson:"port,omitempty"`
+	IsDeleted    bool               `json:"isDeleted" bson:"isDeleted"`
+	CreatedAt    time.Time          `json:"createdAt" bson:"createdAt"`
+	UpdatedAt    time.Time          `json:"updatedAt" bson:"updatedAt"`
 }
 
 type PlanEntity struct {
