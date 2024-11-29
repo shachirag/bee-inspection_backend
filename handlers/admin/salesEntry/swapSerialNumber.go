@@ -1,7 +1,6 @@
 package salesEntry
 
 import (
-	"context"
 	"strings"
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
@@ -46,8 +45,8 @@ func SwapSerialNumber(c *fiber.Ctx) error {
 	}
 
 	salesEntryColl := database.GetCollection("salesEntry")
-	ctx := context.Background()
 
+	// Fetch the sales entries by their ObjectIDs
 	var salesEntries []bson.M
 	filter := bson.M{"_id": bson.M{"$in": salesEntryObjIDs}}
 	cursor, err := salesEntryColl.Find(ctx, filter)
@@ -73,19 +72,45 @@ func SwapSerialNumber(c *fiber.Ctx) error {
 		})
 	}
 
+	// Extract the serial numbers
 	serialNumber1 := salesEntries[0]["serialNumber"].(int32)
 	serialNumber2 := salesEntries[1]["serialNumber"].(int32)
+	// fmt.Println(serialNumber1)
+	// fmt.Println(serialNumber2)
+	// fmt.Println(salesEntryObjIDs[0])
+	// fmt.Println(salesEntryObjIDs[1])
+	session, err := database.GetMongoClient().StartSession()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: "Failed to start session",
+		})
+	}
+	defer session.EndSession(ctx)
 
-	updates := []mongo.WriteModel{
-		mongo.NewUpdateOneModel().SetFilter(bson.M{"_id": salesEntryObjIDs[0]}).SetUpdate(bson.M{"$set": bson.M{"serialNumber": serialNumber2}}),
-		mongo.NewUpdateOneModel().SetFilter(bson.M{"_id": salesEntryObjIDs[1]}).SetUpdate(bson.M{"$set": bson.M{"serialNumber": serialNumber1}}),
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+		_, err = salesEntryColl.UpdateOne(sessCtx, bson.M{"_id": salesEntryObjIDs[0]}, bson.M{
+			"$set": bson.M{"serialNumber": serialNumber2},
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		_, err = salesEntryColl.UpdateOne(sessCtx, bson.M{"_id": salesEntryObjIDs[1]}, bson.M{
+			"$set": bson.M{"serialNumber": serialNumber1},
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		return nil, nil
 	}
 
-	_, err = salesEntryColl.BulkWrite(ctx, updates)
+	_, err = session.WithTransaction(ctx, callback)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(salesentry.SwapSerialNumberRes{
 			Status:  false,
-			Message: "Failed to update serial numbers: " + err.Error(),
+			Message: err.Error(),
 		})
 	}
 

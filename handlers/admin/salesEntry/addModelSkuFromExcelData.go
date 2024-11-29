@@ -82,6 +82,13 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 		modelSkuKitt := row[5]
 		modelSkuType := row[6]
 
+		if modelSkuCommonName == "" || modelSkuName == "" || sku == "" || modelSkuUpc == "" || modelSkuProductId == "" || modelSkuKitt == "" || modelSkuType == "" {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Missing required data in row: %v", row),
+			})
+		}
+
 		document := entity.SalesEntryEntity{
 			Id:        primitive.NewObjectID(),
 			Type:      "Model/SKU",

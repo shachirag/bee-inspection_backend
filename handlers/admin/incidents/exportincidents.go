@@ -54,7 +54,7 @@ func ExportIncidents(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.ExportIncidentResDto{
 			Status:  false,
-			Message: "failed to create excel file",
+			Message: "failed to create excel file" + err.Error(),
 		})
 	}
 
@@ -138,6 +138,9 @@ func createExcelFile(incidents []entity.IncidentEntity) (*bytes.Buffer, error) {
 	}
 
 	for i, width := range maxWidths {
+		if width > 255 {
+			width = 255 
+		}
 		err := f.SetColWidth(sheetName, columnNumberToName(i+1), columnNumberToName(i+1), float64(width))
 		if err != nil {
 			return nil, err

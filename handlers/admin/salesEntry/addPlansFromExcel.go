@@ -69,6 +69,14 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		})
 	}
 
+	// Validate if the sheet has the correct structure and required columns
+	if len(rows) < 2 || len(rows[0]) < 5 {
+		return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Invalid Excel format: Missing required columns or data",
+		})
+	}
+
 	collection := database.GetCollection("salesEntry")
 
 	var smallestSerialNumber int32
@@ -99,7 +107,10 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 
 	for _, row := range rows[1:] {
 		if len(row) < 5 {
-			continue
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid data in row (missing columns): %v", row),
+			})
 		}
 
 		planName := row[0]
@@ -113,6 +124,7 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			planEndDate = row[5]
 		}
 
+		// Validate plan value format
 		planValueFloat, err := strconv.ParseFloat(planValue, 64)
 		if err != nil {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
@@ -121,6 +133,7 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			})
 		}
 
+		// Validate start date format
 		startDate, err := time.Parse("01-02-2006", planStartDate)
 		if err != nil {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
@@ -129,6 +142,7 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			})
 		}
 
+		// Validate end date format (if provided)
 		var endDate *time.Time
 		if planEndDate != "" {
 			parsedEndDate, err := time.Parse("01-02-2006", planEndDate)
@@ -143,6 +157,7 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			endDate = nil
 		}
 
+		// Prepare document for insertion
 		document := entity.SalesEntryEntity{
 			Id:           primitive.NewObjectID(),
 			Type:         "Plan",
@@ -160,6 +175,7 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			UpdatedAt: time.Now().UTC(),
 		}
 
+		// Insert the plan into the database
 		_, err = collection.InsertOne(ctx, document)
 		if err != nil {
 			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
