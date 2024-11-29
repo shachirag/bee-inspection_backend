@@ -74,7 +74,9 @@ func SwapSerialNumber(c *fiber.Ctx) error {
 
 	// Extract the serial numbers
 	serialNumber1 := salesEntries[0]["serialNumber"].(int32)
+	id1 := salesEntries[0]["_id"].(primitive.ObjectID)
 	serialNumber2 := salesEntries[1]["serialNumber"].(int32)
+	id2 := salesEntries[1]["_id"].(primitive.ObjectID)
 	// fmt.Println(serialNumber1)
 	// fmt.Println(serialNumber2)
 	// fmt.Println(salesEntryObjIDs[0])
@@ -89,14 +91,14 @@ func SwapSerialNumber(c *fiber.Ctx) error {
 	defer session.EndSession(ctx)
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-		_, err = salesEntryColl.UpdateOne(sessCtx, bson.M{"_id": salesEntryObjIDs[0]}, bson.M{
+		_, err = salesEntryColl.UpdateOne(sessCtx, bson.M{"_id": id1}, bson.M{
 			"$set": bson.M{"serialNumber": serialNumber2},
 		})
 		if err != nil {
 			return nil, err
 		}
 
-		_, err = salesEntryColl.UpdateOne(sessCtx, bson.M{"_id": salesEntryObjIDs[1]}, bson.M{
+		_, err = salesEntryColl.UpdateOne(sessCtx, bson.M{"_id": id2}, bson.M{
 			"$set": bson.M{"serialNumber": serialNumber1},
 		})
 		if err != nil {

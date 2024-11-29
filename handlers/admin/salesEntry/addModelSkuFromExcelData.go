@@ -3,6 +3,7 @@ package salesEntry
 import (
 	"fmt"
 	"os"
+	"strings"
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
 	"tbvAssistant/entity"
@@ -70,17 +71,18 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 	var documents []interface{}
 
 	for _, row := range rows[1:] {
-		if len(row) < 5 {
+		if len(row) < 7 {
 			continue
 		}
 
-		modelSkuCommonName := row[0]
-		modelSkuName := row[1]
-		sku := row[2]
-		modelSkuUpc := row[3]
-		modelSkuProductId := row[4]
-		modelSkuKitt := row[5]
-		modelSkuType := row[6]
+		modelSkuCommonName := strings.TrimSpace(row[0])
+
+		modelSkuName := strings.TrimSpace(row[1])
+		sku := strings.TrimSpace(row[2])
+		modelSkuUpc := strings.TrimSpace(row[3])
+		modelSkuProductId := strings.TrimSpace(row[4])
+		modelSkuKitt := strings.TrimSpace(row[5])
+		modelSkuType := strings.TrimSpace(row[6])
 
 		if modelSkuCommonName == "" || modelSkuName == "" || sku == "" || modelSkuUpc == "" || modelSkuProductId == "" || modelSkuKitt == "" || modelSkuType == "" {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
