@@ -4,12 +4,10 @@ import (
 	"os"
 	"tbvAssistant/handlers"
 	incidentsHandlers "tbvAssistant/handlers/admin/incidents"
-	"tbvAssistant/handlers/admin/salesEntry"
-	textHandler "tbvAssistant/handlers/admin/textHandler"
 	websiteUsersHandlers "tbvAssistant/handlers/admin/websiteusers"
+	textHandler "tbvAssistant/handlers/admin/textHandler"
 	auth "tbvAssistant/handlers/customer/auth"
 	incidentHandlers "tbvAssistant/handlers/customer/incident"
-	"tbvAssistant/handlers/customer/sales"
 	"tbvAssistant/middlewares"
 
 	"github.com/gofiber/fiber/v2"
@@ -20,10 +18,9 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	app.Static("/", ".puplic")
 
 	/* ---------- HEALTH ---------- */
-	// app.Get("/get-data", incidentsHandlers.UpdatePermissionsForSalesMembers)
 	app.Get("/health", handlers.HealthCheck)
 	app.Post("/fix-grammer", textHandler.GenerateTextHandler)
-	// app.Get("/update-sheetName", incidentsHandlers.UpdateSheetsName)
+
 
 	/* ---------- Protected Routes ----- */
 	secret := os.Getenv("JWT_SECRET_KEY")
@@ -53,36 +50,8 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	incident.Post("/add-incident", incidentHandlers.AddIncident)
 	incident.Get("/get-incidents", incidentHandlers.FetchIncidentsWithPagination)
 
-	customerSales := customer.Group("/sales")
-	customerSales.Use(jwt, middlewares.Data)
-	customerSales.Get("/get-ports", sales.FetchPorts)
-	customerSales.Get("/get-carriers", sales.FetchCareers)
-	customerSales.Get("/get-modelSkus", sales.FetchModelSkus)
-	customerSales.Get("/get-plans", sales.FetchPlans)
-	customerSales.Post("/add-sales", sales.AddSales)
-	customerSales.Get("/listing", sales.FetcSalesWithPagination)
-
 	admin := app.Group("/admin")
 	admin.Get("/get-sheets-data", websiteUsersHandlers.FetchSheetsData)
-
-	adminSalesEntry := admin.Group("/salesEntry")
-	adminSalesEntry.Use(jwt, middlewares.Data)
-	adminSalesEntry.Post("/add", salesEntry.AddSalesEntry)
-	adminSalesEntry.Put("/edit", salesEntry.UpdateSalesEntry)
-	adminSalesEntry.Get("/listing", salesEntry.FetcSalesEntriesWithPagination)
-	adminSalesEntry.Post("/swap-serialNumber", salesEntry.SwapSerialNumber)
-	adminSalesEntry.Get("/detail", salesEntry.FetchSalesEntryById)
-	adminSalesEntry.Delete("/delete", salesEntry.DeleteSalesEntry)
-	adminSalesEntry.Get("/get-portTypes", salesEntry.FetchPortTypes)
-	adminSalesEntry.Get("/get-kitt", salesEntry.FetchKittTypes)
-	adminSalesEntry.Get("/get-planTypes", salesEntry.FetchPlanTypes)
-	adminSalesEntry.Get("/get-modelSkuTypes", salesEntry.FetchModelSkuTypes)
-	adminSalesEntry.Post("/add-portTypes", salesEntry.AddPortTypes)
-	adminSalesEntry.Post("/add-kitt", salesEntry.AddKitt)
-	adminSalesEntry.Post("/add-planTypes", salesEntry.AddPlanTypes)
-	adminSalesEntry.Post("/add-modelSkuTypes", salesEntry.AddModelSku)
-	adminSalesEntry.Post("/add-plans-from-excel", salesEntry.AddPlanFromExcelData)
-	adminSalesEntry.Post("/add-modelSkus-from-excel", salesEntry.AddModelSkuFromExcelData)
 
 	adminIncident := admin.Group("/incidents")
 	adminIncident.Use(jwt, middlewares.Data)

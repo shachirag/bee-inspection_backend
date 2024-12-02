@@ -70,13 +70,15 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 
 	var documents []interface{}
 
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		if len(row) < 7 {
-			continue
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid Excel format: Missing required columns or data"),
+			})
 		}
 
 		modelSkuCommonName := strings.TrimSpace(row[0])
-
 		modelSkuName := strings.TrimSpace(row[1])
 		sku := strings.TrimSpace(row[2])
 		modelSkuUpc := strings.TrimSpace(row[3])
@@ -87,7 +89,7 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 		if modelSkuCommonName == "" || modelSkuName == "" || sku == "" || modelSkuUpc == "" || modelSkuProductId == "" || modelSkuKitt == "" || modelSkuType == "" {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
-				Message: fmt.Sprintf("Missing required data in row: %v", row),
+				Message: fmt.Sprintf("Missing required data in row %d: %v", i+2, row),
 			})
 		}
 
