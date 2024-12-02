@@ -29,7 +29,7 @@ steps:
 
 - task: Docker@2
   inputs:
-    repository: '$(AWS_ECR_REPOSITORY_NAME_PROD)'
+    repository: '$(AWS_ECR_IMAGE_URI_PROD)'
     command: 'build'
     Dockerfile: '$(System.DefaultWorkingDirectory)/Dockerfile'
     buildContext: '$(System.DefaultWorkingDirectory)'
