@@ -1,6 +1,7 @@
 package sales
 
 import (
+	"strconv"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/entity"
@@ -14,13 +15,27 @@ import (
 // @Description get modelSkus
 // @Tags customer
 // @Accept application/json
+// @Param search query string false "search by name"
 // @Produce json
 // @Success 200 {object} sales.PlansResDto
 // @Router /customer/sales/get-plans [get]
 func FetchPlans(c *fiber.Ctx) error {
 	salesEntryColl := database.GetCollection("salesEntry")
 
+	search := c.Query("search", "")
+
 	planFilter := bson.M{"type": "Plan", "isDeleted": false}
+
+	if search != "" {
+		searchFloat, err := strconv.ParseFloat(search, 64)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(sales.PlansResDto{
+				Status:  false,
+				Message: "Invalid search value: " + err.Error(),
+			})
+		}
+		planFilter["plan.value"] = searchFloat
+	}
 
 	sortOptions := options.Find().SetSort(bson.M{"serialNumber": 1})
 	cursor, err := salesEntryColl.Find(ctx, planFilter, sortOptions)

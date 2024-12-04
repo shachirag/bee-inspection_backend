@@ -7,21 +7,22 @@ type AddSalesReqDto struct {
 }
 
 type Sales struct {
-	Line     string      `json:"line" bson:"line"`
-	Plan     PlanReq     `json:"plan" bson:"plan"`
-	Number   string      `json:"number" bson:"number"`
-	ModelSku ModelSkuReq `json:"modelSku" bson:"modelSku"`
-	Imei     string      `json:"imei" bson:"imei"`
-	Sim      string      `json:"sim" bson:"sim"`
-	Career   CareerReq   `json:"carrier" bson:"carrier"`
-	Port     PortReq     `json:"port" bson:"port"`
-	IdVerify bool        `json:"idVerify" bson:"idVerify"`
-	Autopay  bool        `json:"autopay" bson:"autopay"`
-	Today    float64     `json:"today" bson:"today"`
-	Monthly  float64     `json:"monthly" bson:"monthly"`
-	Pins     *string     `json:"pins,omitempty" bson:"pins,omitempty"`
-	Notes    *string     `json:"notes,omitempty" bson:"notes,omitempty"`
-	Type     string      `json:"type" bson:"type"`
+	Line          string      `json:"line" bson:"line"`
+	VpOrderNumber string      `json:"vpOrderNumber" bson:"vpOrderNumber"`
+	Plan          PlanReq     `json:"plan" bson:"plan"`
+	Number        string      `json:"number" bson:"number"`
+	ModelSku      ModelSkuReq `json:"modelSku" bson:"modelSku"`
+	Imei          string      `json:"imei" bson:"imei"`
+	Sim           string      `json:"sim" bson:"sim"`
+	Career        CareerReq   `json:"carrier" bson:"carrier"`
+	Port          PortReq     `json:"port" bson:"port"`
+	IdVerify      bool        `json:"idVerify" bson:"idVerify"`
+	Autopay       bool        `json:"autopay" bson:"autopay"`
+	Today         float64     `json:"today" bson:"today"`
+	Monthly       float64     `json:"monthly" bson:"monthly"`
+	Pins          *string     `json:"pins,omitempty" bson:"pins,omitempty"`
+	Notes         *string     `json:"notes,omitempty" bson:"notes,omitempty"`
+	Type          string      `json:"type" bson:"type"`
 }
 
 type PlanReq struct {

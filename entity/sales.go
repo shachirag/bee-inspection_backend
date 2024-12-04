@@ -7,25 +7,26 @@ import (
 )
 
 type SalesEntity struct {
-	Id        primitive.ObjectID `json:"id" bson:"_id"`
-	Line      string             `json:"line" bson:"line"`
-	User      User               `json:"user" bson:"user"`
-	Plan      Plan               `json:"plan" bson:"plan"`
-	Number    string             `json:"number" bson:"number"`
-	ModelSku  ModelSku           `json:"modelSku" bson:"modelSku"`
-	Imei      string             `json:"imei" bson:"imei"`
-	Sim       string             `json:"sim" bson:"sim"`
-	Career    Career             `json:"carrier" bson:"carrier"`
-	Port      Port               `json:"port" bson:"port"`
-	IdVerify  bool               `json:"idVerify" bson:"idVerify"`
-	Autopay   bool               `json:"autopay" bson:"autopay"`
-	Today     float64            `json:"today" bson:"today"`
-	Monthly   float64            `json:"monthly" bson:"monthly"`
-	Pins      *string            `json:"pins,omitempty" bson:"pins,omitempty"`
-	Notes     *string            `json:"notes,omitempty" bson:"notes,omitempty"`
-	Type      string             `json:"type" bson:"type"`
-	CreatedAt time.Time          `json:"createdAt" bson:"createdAt"`
-	UpdatedAt time.Time          `json:"updatedAt" bson:"updatedAt"`
+	Id            primitive.ObjectID `json:"id" bson:"_id"`
+	Line          string             `json:"line" bson:"line"`
+	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`
+	User          User               `json:"user" bson:"user"`
+	Plan          Plan               `json:"plan" bson:"plan"`
+	Number        string             `json:"number" bson:"number"`
+	ModelSku      ModelSku           `json:"modelSku" bson:"modelSku"`
+	Imei          string             `json:"imei" bson:"imei"`
+	Sim           string             `json:"sim" bson:"sim"`
+	Career        Career             `json:"carrier" bson:"carrier"`
+	Port          Port               `json:"port" bson:"port"`
+	IdVerify      bool               `json:"idVerify" bson:"idVerify"`
+	Autopay       bool               `json:"autopay" bson:"autopay"`
+	Today         float64            `json:"today" bson:"today"`
+	Monthly       float64            `json:"monthly" bson:"monthly"`
+	Pins          *string            `json:"pins,omitempty" bson:"pins,omitempty"`
+	Notes         *string            `json:"notes,omitempty" bson:"notes,omitempty"`
+	Type          string             `json:"type" bson:"type"`
+	CreatedAt     time.Time          `json:"createdAt" bson:"createdAt"`
+	UpdatedAt     time.Time          `json:"updatedAt" bson:"updatedAt"`
 }
 
 type User struct {

@@ -1157,6 +1157,14 @@ const docTemplate = `{
                     "customer"
                 ],
                 "summary": "get careers",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "search by name",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1211,6 +1219,14 @@ const docTemplate = `{
                     "customer"
                 ],
                 "summary": "get modelSkus",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "search by name",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1234,6 +1250,14 @@ const docTemplate = `{
                     "customer"
                 ],
                 "summary": "get ports",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "search by name",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2416,6 +2440,9 @@ const docTemplate = `{
                 },
                 "type": {
                     "type": "string"
+                },
+                "vpOrderNumber": {
+                    "type": "string"
                 }
             }
         },
@@ -2588,6 +2615,9 @@ const docTemplate = `{
                     "type": "number"
                 },
                 "type": {
+                    "type": "string"
+                },
+                "vpOrderNumber": {
                     "type": "string"
                 }
             }

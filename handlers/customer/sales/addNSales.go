@@ -60,8 +60,9 @@ func AddSales(c *fiber.Ctx) error {
 	var salesDocs []interface{}
 	for _, sale := range data.Sales {
 		salesDocs = append(salesDocs, entity.SalesEntity{
-			Id:   primitive.NewObjectID(),
-			Line: sale.Line,
+			Id:            primitive.NewObjectID(),
+			Line:          sale.Line,
+			VpOrderNumber: sale.VpOrderNumber,
 			User: entity.User{
 				Id:        middlewareData.Id,
 				FirstName: userData.FirstName,

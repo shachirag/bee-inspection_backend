@@ -33,6 +33,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	limit, _ := strconv.Atoi(c.Query("perPage", "15"))
 	storeName := c.Query("storeName", "")
 
+
 	salesColl := database.GetCollection("sale")
 
 	middlewareData := middleware.GetMiddlewareData(c)
@@ -84,25 +85,26 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 
 		salesRes := sales.GetSalesRes{
-			Id:           salesData.Id,
-			Type:         salesData.Type,
-			TspId:        salesData.User.TspId,
-			StoreName:    salesData.User.StoreName,
-			RepName:      salesData.User.FirstName + " " + salesData.User.LastName,
-			RepId:        "",
-			DateTime:     salesData.CreatedAt,
-			Number:       salesData.Number,
-			ModelSku:     salesData.ModelSku.CommonName,
-			Imei:         salesData.Imei,
-			IdVerified:   salesData.IdVerify,
-			Sim:          salesData.Sim,
-			AutoPay:      salesData.Autopay,
-			Carrier:      salesData.Career.Name,
-			Port:         salesData.Port.Name,
-			Line:         salesData.Line,
-			Plan:         salesData.Plan.Name,
-			PlanValue:    salesData.Plan.Value,
-			FirstPayment: salesData.Monthly,
+			Id:            salesData.Id,
+			Type:          salesData.Type,
+			VpOrderNumber: salesData.VpOrderNumber,
+			TspId:         salesData.User.TspId,
+			StoreName:     salesData.User.StoreName,
+			RepName:       salesData.User.FirstName + " " + salesData.User.LastName,
+			RepId:         "",
+			DateTime:      salesData.CreatedAt,
+			Number:        salesData.Number,
+			ModelSku:      salesData.ModelSku.CommonName,
+			Imei:          salesData.Imei,
+			IdVerified:    salesData.IdVerify,
+			Sim:           salesData.Sim,
+			AutoPay:       salesData.Autopay,
+			Carrier:       salesData.Career.Name,
+			Port:          salesData.Port.Name,
+			Line:          salesData.Line,
+			Plan:          salesData.Plan.Name,
+			PlanValue:     salesData.Plan.Value,
+			FirstPayment:  salesData.Monthly,
 		}
 
 		response.SalesRes = append(response.SalesRes, salesRes)

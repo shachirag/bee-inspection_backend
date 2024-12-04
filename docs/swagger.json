@@ -1150,6 +1150,14 @@
                     "customer"
                 ],
                 "summary": "get careers",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "search by name",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1204,6 +1212,14 @@
                     "customer"
                 ],
                 "summary": "get modelSkus",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "search by name",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1227,6 +1243,14 @@
                     "customer"
                 ],
                 "summary": "get ports",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "search by name",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2409,6 +2433,9 @@
                 },
                 "type": {
                     "type": "string"
+                },
+                "vpOrderNumber": {
+                    "type": "string"
                 }
             }
         },
@@ -2581,6 +2608,9 @@
                     "type": "number"
                 },
                 "type": {
+                    "type": "string"
+                },
+                "vpOrderNumber": {
                     "type": "string"
                 }
             }

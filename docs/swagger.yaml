@@ -451,6 +451,8 @@ definitions:
         type: string
       type:
         type: string
+      vpOrderNumber:
+        type: string
     type: object
   sales.ModelSkuReq:
     properties:
@@ -562,6 +564,8 @@ definitions:
       today:
         type: number
       type:
+        type: string
+      vpOrderNumber:
         type: string
     type: object
   sales.SalesPaginationResponse:
@@ -2036,6 +2040,11 @@ paths:
       consumes:
       - application/json
       description: get careers
+      parameters:
+      - description: search by name
+        in: query
+        name: search
+        type: string
       produces:
       - application/json
       responses:
@@ -2071,6 +2080,11 @@ paths:
       consumes:
       - application/json
       description: get modelSkus
+      parameters:
+      - description: search by name
+        in: query
+        name: search
+        type: string
       produces:
       - application/json
       responses:
@@ -2086,6 +2100,11 @@ paths:
       consumes:
       - application/json
       description: get ports
+      parameters:
+      - description: search by name
+        in: query
+        name: search
+        type: string
       produces:
       - application/json
       responses:

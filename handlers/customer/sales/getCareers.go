@@ -17,13 +17,20 @@ var ctx = context.Background()
 // @Description get careers
 // @Tags customer
 // @Accept application/json
+// @Param search query string false "search by name"
 // @Produce json
 // @Success 200 {object} sales.CareersResDto
 // @Router /customer/sales/get-carriers [get]
 func FetchCareers(c *fiber.Ctx) error {
 	salesEntryColl := database.GetCollection("salesEntry")
 
+	search := c.Query("search", "")
+
 	careerFilter := bson.M{"type": "Carrier", "isDeleted": false}
+
+	if search != "" {
+		careerFilter["carrier.planDropDown"] = bson.M{"$regex": search, "$options": "i"}
+	}
 
 	sortOptions := options.Find().SetSort(bson.M{"serialNumber": 1})
 	cursor, err := salesEntryColl.Find(ctx, careerFilter, sortOptions)

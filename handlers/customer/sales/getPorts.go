@@ -14,13 +14,20 @@ import (
 // @Description get ports
 // @Tags customer
 // @Accept application/json
+// @Param search query string false "search by name"
 // @Produce json
 // @Success 200 {object} sales.PortsResDto
 // @Router /customer/sales/get-ports [get]
 func FetchPorts(c *fiber.Ctx) error {
 	salesEntryColl := database.GetCollection("salesEntry")
+	search := c.Query("search", "")
 
 	portsFilter := bson.M{"type": "Port", "isDeleted": false}
+
+	if search != "" {
+		portsFilter["port.name"] = bson.M{"$regex": search, "$options": "i"}
+	}
+
 
 	sortOptions := options.Find().SetSort(bson.M{"serialNumber": 1})
 	cursor, err := salesEntryColl.Find(ctx, portsFilter, sortOptions)
