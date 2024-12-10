@@ -140,6 +140,7 @@ func AddUser(c *fiber.Ctx) error {
 		Number:           data.Number,
 		Role:             "sales_member",
 		Position:         data.Position,
+		SalesPermissions: data.SalesPermissions,
 		PostionShortName: data.PositionShortName,
 		StoreName:        data.StoreName,
 		ZipCode:          data.ZipCode,
