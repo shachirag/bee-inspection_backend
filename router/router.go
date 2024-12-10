@@ -18,7 +18,7 @@ import (
 func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
-	app.Get("/addSerialNumber", sales.AddSerialNumberScript)
+	// app.Get("/addSerialNumber", sales.AddSerialNumberScript)
 
 	/* ---------- HEALTH ---------- */
 	// app.Get("/get-data", incidentsHandlers.UpdatePermissionsForSalesMembers)
