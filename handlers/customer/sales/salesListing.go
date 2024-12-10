@@ -33,13 +33,13 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	limit, _ := strconv.Atoi(c.Query("perPage", "15"))
 	storeName := c.Query("storeName", "")
 
-
 	salesColl := database.GetCollection("sale")
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
 	filter := bson.M{
-		"user.id": middlewareData.Id,
+		"user.id":   middlewareData.Id,
+		"isDeleted": false,
 	}
 
 	if storeName != "" {

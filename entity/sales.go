@@ -25,6 +25,7 @@ type SalesEntity struct {
 	Pins          *string            `json:"pins,omitempty" bson:"pins,omitempty"`
 	Notes         *string            `json:"notes,omitempty" bson:"notes,omitempty"`
 	Type          string             `json:"type" bson:"type"`
+	IsDeleted     bool               `json:"isDeleted" bson:"isDeleted"`
 	CreatedAt     time.Time          `json:"createdAt" bson:"createdAt"`
 	UpdatedAt     time.Time          `json:"updatedAt" bson:"updatedAt"`
 }

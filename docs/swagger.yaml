@@ -58,6 +58,10 @@ definitions:
         type: string
       role:
         type: string
+      salesPermissions:
+        items:
+          type: string
+        type: array
       storeName:
         type: string
       tspId:
@@ -689,6 +693,8 @@ definitions:
     properties:
       commonName:
         type: string
+      endDate:
+        type: string
       kitt:
         type: string
       name:
@@ -696,6 +702,8 @@ definitions:
       productId:
         type: string
       sku:
+        type: string
+      startDate:
         type: string
       type:
         type: string
@@ -796,6 +804,8 @@ definitions:
     properties:
       commonName:
         type: string
+      endDate:
+        type: string
       kitt:
         type: string
       name:
@@ -803,6 +813,8 @@ definitions:
       productId:
         type: string
       sku:
+        type: string
+      startDate:
         type: string
       type:
         type: string
@@ -813,6 +825,8 @@ definitions:
     properties:
       commonName:
         type: string
+      endDate:
+        type: string
       kitt:
         type: string
       name:
@@ -820,6 +834,8 @@ definitions:
       productId:
         type: string
       sku:
+        type: string
+      startDate:
         type: string
       type:
         type: string
@@ -830,6 +846,8 @@ definitions:
     properties:
       commonName:
         type: string
+      endDate:
+        type: string
       kitt:
         type: string
       name:
@@ -837,6 +855,8 @@ definitions:
       productId:
         type: string
       sku:
+        type: string
+      startDate:
         type: string
       type:
         type: string
@@ -1163,6 +1183,10 @@ definitions:
         type: string
       positionShortName:
         type: string
+      salesPermissions:
+        items:
+          type: string
+        type: array
       sheets:
         type: string
       storeName:
@@ -1237,6 +1261,10 @@ definitions:
         type: string
       role:
         type: string
+      salesPermissions:
+        items:
+          type: string
+        type: array
       storeName:
         type: string
       tspId:
@@ -1813,6 +1841,12 @@ paths:
       - in: formData
         name: positionShortName
         type: string
+      - collectionFormat: csv
+        in: formData
+        items:
+          type: string
+        name: salesPermissions
+        type: array
       - in: formData
         name: sheets
         type: string

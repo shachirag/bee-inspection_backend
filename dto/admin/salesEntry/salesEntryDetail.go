@@ -17,12 +17,12 @@ type SalesEntryDetailResponse struct {
 }
 
 type PlanDetailResDto struct {
-	Name      string     `json:"name" bson:"name"`
-	Code      string     `json:"code" bson:"code"`
-	Value     float64    `json:"value" bson:"value"`
-	Type      string     `json:"type" bson:"type"`
-	StartDate time.Time  `json:"startDate" bson:"startDate"`
-	EndDate   *time.Time `json:"endDate,omitempty" bson:"endDate,omitempty"`
+	Name      string    `json:"name" bson:"name"`
+	Code      string    `json:"code" bson:"code"`
+	Value     float64   `json:"value" bson:"value"`
+	Type      string    `json:"type" bson:"type"`
+	StartDate time.Time `json:"startDate" bson:"startDate"`
+	EndDate   time.Time `json:"endDate" bson:"endDate"`
 }
 
 type CareerDetailResDto struct {
@@ -33,15 +33,17 @@ type PortDetailResDto struct {
 	Name      string     `json:"name" bson:"name"`
 	Type      string     `json:"type" bson:"type"`
 	StartDate time.Time  `json:"startDate" bson:"startDate"`
-	EndDate   *time.Time `json:"endDate,omitempty" bson:"endDate,omitempty"`
+	EndDate   time.Time `json:"endDate" bson:"endDate"`
 }
 
 type ModelSkuDetailResDto struct {
-	CommonName string `json:"commonName" bson:"commonName"`
-	Name       string `json:"name" bson:"name"`
-	Sku        string `json:"sku" bson:"sku"`
-	Upc        string `json:"upc" bson:"upc"`
-	ProductId  string `json:"productId" bson:"productId"`
-	Kitt       string `json:"kitt" bson:"kitt"`
-	Type       string `json:"type" bson:"endDate"`
+	CommonName string    `json:"commonName" bson:"commonName"`
+	Name       string    `json:"name" bson:"name"`
+	Sku        string    `json:"sku" bson:"sku"`
+	Upc        string    `json:"upc" bson:"upc"`
+	ProductId  string    `json:"productId" bson:"productId"`
+	Kitt       string    `json:"kitt" bson:"kitt"`
+	Type       string    `json:"type" bson:"type"`
+	StartDate  time.Time `json:"startDate" bson:"startDate"`
+	EndDate    time.Time `json:"endDate" bson:"endDate"`
 }

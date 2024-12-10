@@ -63,6 +63,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator
 		customerRes.Permissions.IncidentExport = customer.Permissions.IncidentExport
 		customerRes.Permissions.Calculator.Sheets = mapSheetsData(customer.Permissions.Calculator.Sheets)
+		customerRes.SalesPermissions = customer.SalesPermissions
 	}
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.LoginCustomerResDto{

@@ -4,6 +4,7 @@ import (
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -22,12 +23,18 @@ func FetchPorts(c *fiber.Ctx) error {
 	salesEntryColl := database.GetCollection("salesEntry")
 	search := c.Query("search", "")
 
-	portsFilter := bson.M{"type": "Port", "isDeleted": false}
+	currentTime := time.Now().UTC()
+
+	portsFilter := bson.M{
+		"type":           "Port",
+		"isDeleted":      false,
+		"port.startDate": bson.M{"$lte": currentTime},
+		"port.endDate":   bson.M{"$gte": currentTime},
+	}
 
 	if search != "" {
 		portsFilter["port.name"] = bson.M{"$regex": search, "$options": "i"}
 	}
-
 
 	sortOptions := options.Find().SetSort(bson.M{"serialNumber": 1})
 	cursor, err := salesEntryColl.Find(ctx, portsFilter, sortOptions)

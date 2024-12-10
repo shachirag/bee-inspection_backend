@@ -4,6 +4,7 @@ import (
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -22,7 +23,14 @@ func FetchModelSkus(c *fiber.Ctx) error {
 	salesEntryColl := database.GetCollection("salesEntry")
 	search := c.Query("search", "")
 
-	modelSkuFilter := bson.M{"type": "Model/SKU", "isDeleted": false}
+	currentTime := time.Now().UTC()
+
+	modelSkuFilter := bson.M{
+		"type":               "Model/SKU",
+		"isDeleted":          false,
+		"modelSku.startDate": bson.M{"$lte": currentTime},
+		"modelSku.endDate":   bson.M{"$gte": currentTime},
+	}
 
 	if search != "" {
 		modelSkuFilter["$or"] = []bson.M{

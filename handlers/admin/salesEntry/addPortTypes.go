@@ -35,19 +35,35 @@ func AddPortTypes(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{"_id": "portTypes"}
+	filter := bson.M{
+		"_id":       "portTypes",
+		"portTypes": bson.M{"$in": []string{data.PortType}},
+	}
+
+	count, err := portTypeColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: "Failed to query existing port types: " + err.Error(),
+		})
+	}
+
+	if count > 0 {
+		return c.Status(fiber.StatusConflict).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: "This Port Type already exists",
+		})
+	}
 
 	update := bson.M{
 		"$addToSet": bson.M{
-			"portTypes": bson.M{
-				"$each": []string{data.PortType},
-			},
+			"portTypes": data.PortType,
 		},
 	}
 
 	upsert := true
-	_, err = portTypeColl.UpdateOne(ctx, filter, update, &options.UpdateOptions{
-		Upsert: &upsert, 
+	_, err = portTypeColl.UpdateOne(ctx, bson.M{"_id": "portTypes"}, update, &options.UpdateOptions{
+		Upsert: &upsert,
 	})
 	if err != nil {
 		return c.Status(500).JSON(salesentry.AddPortTypeResDto{

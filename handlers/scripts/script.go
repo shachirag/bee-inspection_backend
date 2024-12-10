@@ -1,4 +1,4 @@
-package incidentsHandlers
+package scripts
 
 import (
 	"tbvAssistant/database"

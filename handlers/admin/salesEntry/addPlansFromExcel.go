@@ -1,6 +1,7 @@
 package salesEntry
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"strconv"
@@ -69,7 +70,6 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		})
 	}
 
-	// Validate if the sheet has the correct structure and required columns
 	if len(rows) < 2 || len(rows[0]) < 5 {
 		return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
 			Status:  false,
@@ -77,14 +77,14 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		})
 	}
 
-	collection := database.GetCollection("salesEntry")
+	salesEntryCollection := database.GetCollection("salesEntry")
 
 	var smallestSerialNumber int32
 	filter := bson.M{"type": "Plan", "serialNumber": bson.M{"$ne": nil}}
 	opts := options.FindOne().SetSort(bson.M{"serialNumber": 1})
 
 	var result entity.SalesEntryEntity
-	err = collection.FindOne(ctx, filter, opts).Decode(&result)
+	err = salesEntryCollection.FindOne(ctx, filter, opts).Decode(&result)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			smallestSerialNumber = 1
@@ -118,13 +118,8 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		planValue := row[2]
 		planType := row[3]
 		planStartDate := row[4]
+		planEndDate := row[5]
 
-		var planEndDate string
-		if len(row) > 5 {
-			planEndDate = row[5]
-		}
-
-		// Validate plan value format
 		planValueFloat, err := strconv.ParseFloat(planValue, 64)
 		if err != nil {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
@@ -133,7 +128,6 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			})
 		}
 
-		// Validate start date format
 		startDate, err := time.Parse("01-02-2006", planStartDate)
 		if err != nil {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
@@ -142,22 +136,53 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			})
 		}
 
-		// Validate end date format (if provided)
-		var endDate *time.Time
-		if planEndDate != "" {
-			parsedEndDate, err := time.Parse("01-02-2006", planEndDate)
-			if err != nil {
-				return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-					Status:  false,
-					Message: fmt.Sprintf("Invalid end date format in row: %v", err),
-				})
-			}
-			endDate = &parsedEndDate
-		} else {
-			endDate = nil
+		endDate, err := time.Parse("01-02-2006", planEndDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid start date format in row: %v", err),
+			})
 		}
 
-		// Prepare document for insertion
+		filter := bson.M{
+			"plan.name": planName,
+			"plan.code": planCode,
+			"$or": []bson.M{
+				{"plan.startDate": bson.M{"$lte": endDate, "$gte": startDate}},
+				{"plan.endDate": bson.M{"$gte": startDate, "$lte": endDate}},
+				{"plan.startDate": bson.M{"$lte": startDate}, "plan.endDate": bson.M{"$gte": endDate}},
+				{"plan.startDate": bson.M{"$gte": startDate}, "plan.endDate": bson.M{"$lte": endDate}},
+			},
+		}
+
+		conflictCount, err := salesEntryCollection.CountDocuments(ctx, filter)
+		if err != nil {
+			return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: "Failed to check existing plans: " + err.Error(),
+			})
+		}
+
+		if conflictCount > 0 {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status: false,
+				Message: fmt.Sprintf(
+					"A plan with the name '%s' and code '%s' already exists in the date range from '%s' to '%s'.",
+					planName,
+					planCode,
+					startDate,
+					endDate,
+				),
+			})
+		}
+
+		if err := checkAndUpdateMiscCollection(planType); err != nil {
+			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Failed to update misc collection for plan type '%s': %v", planType, err),
+			})
+		}
+
 		document := entity.SalesEntryEntity{
 			Id:           primitive.NewObjectID(),
 			Type:         "Plan",
@@ -175,8 +200,7 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			UpdatedAt: time.Now().UTC(),
 		}
 
-		// Insert the plan into the database
-		_, err = collection.InsertOne(ctx, document)
+		_, err = salesEntryCollection.InsertOne(ctx, document)
 		if err != nil {
 			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
@@ -191,4 +215,27 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		Status:  true,
 		Message: "Plans added successfully",
 	})
+}
+
+func checkAndUpdateMiscCollection(planType string) error {
+	miscCollection := database.GetCollection("misc")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	var result entity.PlanEntity
+	err := miscCollection.FindOne(ctx, bson.M{"_id": "planTypes"}).Decode(&result)
+	if err == nil {
+		return nil
+	}
+
+	if err != mongo.ErrNoDocuments {
+		return fmt.Errorf("failed to query misc collection: %w", err)
+	}
+
+	_, err = miscCollection.UpdateOne(ctx, bson.M{"_id": "planTypes"}, bson.M{"$addToSet": bson.M{"planTypes": planType}})
+	if err != nil {
+		return fmt.Errorf("failed to add new planType to misc collection: %w", err)
+	}
+
+	return nil
 }

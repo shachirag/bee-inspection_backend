@@ -111,6 +111,8 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 					ProductId:  salesEntryData.ModelSku.ProductId,
 					Kitt:       salesEntryData.ModelSku.Kitt,
 					Type:       salesEntryData.ModelSku.Type,
+					StartDate:  salesEntryData.ModelSku.StartDate,
+					EndDate:    salesEntryData.ModelSku.EndDate,
 				}
 			}
 		case "Carrier":

@@ -1,8 +1,9 @@
 package websiteUsers
 
 type AddPermissionReqDto struct {
-	IncidentExport string `json:"incidentExport" form:"incidentExport"`
-	Calculator     string `json:"calculator" form:"calculator"`
+	SalesPermissions []string `json:"salesPermissions" form:"salesPermissions"`
+	IncidentExport   string   `json:"incidentExport" form:"incidentExport"`
+	Calculator       string   `json:"calculator" form:"calculator"`
 	// SheetNumber       string    `json:"sheetNumber" form:"sheetNumber"`
 	// SheetIds          *[]string `json:"sheetIds" form:"sheetIds"`
 	FirstName         string  `json:"firstName" form:"firstName"`

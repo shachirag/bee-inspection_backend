@@ -35,18 +35,34 @@ func AddPlanTypes(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{"_id": "planTypes"}
+	filter := bson.M{
+		"_id":       "planTypes",
+		"planTypes": bson.M{"$in": []string{data.PlanType}}, 
+	}
+
+	count, err := planTypeColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: "Failed to query existing plan types: " + err.Error(),
+		})
+	}
+
+	if count > 0 {
+		return c.Status(fiber.StatusConflict).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: "This Plan Type already exists",
+		})
+	}
 
 	update := bson.M{
 		"$addToSet": bson.M{
-			"planTypes": bson.M{
-				"$each": []string{data.PlanType},
-			},
+			"planTypes": data.PlanType,
 		},
 	}
 
 	upsert := true
-	_, err = planTypeColl.UpdateOne(ctx, filter, update, &options.UpdateOptions{
+	_, err = planTypeColl.UpdateOne(ctx, bson.M{"_id": "planTypes"}, update, &options.UpdateOptions{
 		Upsert: &upsert,
 	})
 	if err != nil {

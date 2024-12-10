@@ -97,6 +97,7 @@ func AddSales(c *fiber.Ctx) error {
 			Pins:      sale.Pins,
 			Notes:     sale.Notes,
 			Type:      sale.Type,
+			IsDeleted: false,
 			CreatedAt: time.Now().UTC(),
 			UpdatedAt: time.Now().UTC(),
 		})

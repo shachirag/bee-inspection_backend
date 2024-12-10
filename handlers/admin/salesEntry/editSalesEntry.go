@@ -95,16 +95,40 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 				Message: fmt.Sprintf("Invalid start date format: %v", err),
 			})
 		}
-		var endDate *time.Time
-		if data.Plan.EndDate != nil {
-			parsedEndDate, err := time.Parse(layout, *data.Plan.EndDate)
-			if err != nil {
-				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
-					Status:  false,
-					Message: fmt.Sprintf("Invalid end date format: %v", err),
-				})
-			}
-			endDate = &parsedEndDate
+		endDate, err := time.Parse(layout, data.Plan.EndDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid end date format: %v", err),
+			})
+		}
+		conflictFilter := bson.M{
+			"_id":            bson.M{"$ne": id},
+			"plan.startDate": bson.M{"$lte": endDate},
+			"plan.endDate":   bson.M{"$gte": startDate},
+			"plan.name":      data.Plan.Name,
+			"plan.code":      data.Plan.Code,
+		}
+
+		conflictCount, err := salesEntryColl.CountDocuments(ctx, conflictFilter)
+		if err != nil {
+			return c.Status(500).JSON(salesentry.EditSalesEntryResDto{
+				Status:  false,
+				Message: "Failed to check plan conflicts",
+			})
+		}
+
+		if conflictCount > 0 {
+			return c.Status(400).JSON(salesentry.EditSalesEntryResDto{
+				Status: false,
+				Message: fmt.Sprintf(
+					"A plan with the name '%s' and code '%s' already exists in the date range from '%s' to '%s'.",
+					data.Plan.Name,
+					data.Plan.Code,
+					data.Plan.StartDate,
+					data.Plan.EndDate,
+				),
+			})
 		}
 		update["$set"].(bson.M)["plan"] = bson.M{
 			"name":      data.Plan.Name,
@@ -117,6 +141,52 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 	}
 
 	if data.ModelSku != nil {
+		startDate, err := time.Parse(layout, data.ModelSku.StartDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid start date format: %v", err),
+			})
+		}
+		endDate, err := time.Parse(layout, data.ModelSku.EndDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid end date format: %v", err),
+			})
+		}
+		filter := bson.M{
+			"_id":          bson.M{"$ne": id},
+			"modelSku.sku": data.ModelSku.Sku,
+			"modelSku.upc": data.ModelSku.Upc,
+			"$or": []bson.M{
+				{"modelSku.startDate": bson.M{"$lte": endDate, "$gte": startDate}},
+				{"modelSku.endDate": bson.M{"$gte": startDate, "$lte": endDate}},
+				{"modelSku.startDate": bson.M{"$lte": startDate}, "modelSku.endDate": bson.M{"$gte": endDate}},
+				{"modelSku.startDate": bson.M{"$gte": startDate}, "modelSku.endDate": bson.M{"$lte": endDate}},
+			},
+		}
+
+		conflictCount, err := salesEntryColl.CountDocuments(ctx, filter)
+		if err != nil {
+			return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: "Failed to check existing plans: " + err.Error(),
+			})
+		}
+
+		if conflictCount > 0 {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status: false,
+				Message: fmt.Sprintf(
+					"A Model/Sku with the sku '%s' and upc '%s' already exists in the date range from '%s' to '%s'.",
+					data.ModelSku.Sku,
+					data.ModelSku.Upc,
+					data.ModelSku.StartDate,
+					data.ModelSku.EndDate,
+				),
+			})
+		}
 		update["$set"].(bson.M)["modelSku"] = bson.M{
 			"commonName": data.ModelSku.CommonName,
 			"name":       data.ModelSku.Name,
@@ -125,6 +195,8 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 			"productId":  data.ModelSku.ProductId,
 			"kitt":       data.ModelSku.Kitt,
 			"type":       data.ModelSku.Type,
+			"startdate":  startDate,
+			"endDate":    endDate,
 		}
 	}
 
@@ -163,16 +235,42 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 				Message: fmt.Sprintf("Invalid start date format: %v", err),
 			})
 		}
-		var endDate *time.Time
-		if data.Port.EndDate != nil {
-			parsedEndDate, err := time.Parse(layout, *data.Port.EndDate)
-			if err != nil {
-				return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
-					Status:  false,
-					Message: fmt.Sprintf("Invalid end date format: %v", err),
-				})
-			}
-			endDate = &parsedEndDate
+		endDate, err := time.Parse(layout, data.Port.EndDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid end date format: %v", err),
+			})
+		}
+		filter := bson.M{
+			"_id":       bson.M{"$ne": id},
+			"port.name": data.Port.Name,
+			"$or": []bson.M{
+				{"port.startDate": bson.M{"$lte": endDate, "$gte": startDate}},
+				{"port.endDate": bson.M{"$gte": startDate, "$lte": endDate}},
+				{"port.startDate": bson.M{"$lte": startDate}, "port.endDate": bson.M{"$gte": endDate}},
+				{"port.startDate": bson.M{"$gte": startDate}, "port.endDate": bson.M{"$lte": endDate}},
+			},
+		}
+
+		conflictCount, err := salesEntryColl.CountDocuments(ctx, filter)
+		if err != nil {
+			return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: "Failed to check existing plans: " + err.Error(),
+			})
+		}
+
+		if conflictCount > 0 {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status: false,
+				Message: fmt.Sprintf(
+					"A Port with the name '%s' already exists in the date range from '%s' to '%s'.",
+					data.Port.Name,
+					data.Port.StartDate,
+					data.Port.EndDate,
+				),
+			})
 		}
 		update["$set"].(bson.M)["port"] = bson.M{
 			"name":      data.Port.Name,

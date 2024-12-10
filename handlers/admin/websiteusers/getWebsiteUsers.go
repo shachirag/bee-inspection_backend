@@ -105,6 +105,7 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 					Sheets:     mapSheetsData(userData.Permissions.Calculator.Sheets),
 				},
 			},
+			SalesPermissions: userData.SalesPermissions,
 		}
 
 		response.WebsiteUsersRes = append(response.WebsiteUsersRes, websiteUsersRes)

@@ -1,6 +1,7 @@
 package salesEntry
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"strings"
@@ -11,7 +12,9 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/xuri/excelize/v2"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary add AddModelSkuFromExcelData
@@ -85,11 +88,75 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 		modelSkuProductId := strings.TrimSpace(row[4])
 		modelSkuKitt := strings.TrimSpace(row[5])
 		modelSkuType := strings.TrimSpace(row[6])
+		modelSkuStartDate := strings.TrimSpace(row[7])
+		modelSkuEndDate := strings.TrimSpace(row[8])
 
-		if modelSkuCommonName == "" || modelSkuName == "" || sku == "" || modelSkuUpc == "" || modelSkuProductId == "" || modelSkuKitt == "" || modelSkuType == "" {
+		if modelSkuCommonName == "" || modelSkuName == "" || sku == "" || modelSkuUpc == "" || modelSkuProductId == "" || modelSkuKitt == "" || modelSkuType == "" || modelSkuStartDate == "" || modelSkuEndDate == "" {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
 				Message: fmt.Sprintf("Missing required data in row %d: %v", i+2, row),
+			})
+		}
+
+		startDate, err := time.Parse("01-02-2006", modelSkuStartDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid start date format in row: %v", err),
+			})
+		}
+
+		endDate, err := time.Parse("01-02-2006", modelSkuEndDate)
+		if err != nil {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Invalid start date format in row: %v", err),
+			})
+		}
+
+		filter := bson.M{
+			"modelSku.sku": sku,
+			"modelSku.upc": modelSkuUpc,
+			"$or": []bson.M{
+				{"modelSku.startDate": bson.M{"$lte": endDate, "$gte": startDate}},
+				{"modelSku.endDate": bson.M{"$gte": startDate, "$lte": endDate}},
+				{"modelSku.startDate": bson.M{"$lte": startDate}, "modelSku.endDate": bson.M{"$gte": endDate}},
+				{"modelSku.startDate": bson.M{"$gte": startDate}, "modelSku.endDate": bson.M{"$lte": endDate}},
+			},
+		}
+
+		conflictCount, err := database.GetCollection("salesEntry").CountDocuments(ctx, filter)
+		if err != nil {
+			return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
+				Status:  false,
+				Message: "Failed to check existing plans: " + err.Error(),
+			})
+		}
+
+		if conflictCount > 0 {
+			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
+				Status: false,
+				Message: fmt.Sprintf(
+					"A Model/Sku with the sku '%s' and upc '%s' already exists in the date range from '%s' to '%s'.",
+					sku,
+					modelSkuUpc,
+					startDate,
+					endDate,
+				),
+			})
+		}
+
+		if err := checkAndUpdateeKittMiscCollection(modelSkuKitt); err != nil {
+			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: "Failed to update modelSkuTypes in misc collection: " + err.Error(),
+			})
+		}
+
+		if err := checkAndUpdateeKittMiscCollection(modelSkuType); err != nil {
+			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: "Failed to update modelSkuTypes in misc collection: " + err.Error(),
 			})
 		}
 
@@ -105,6 +172,8 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 				ProductId:  modelSkuProductId,
 				Kitt:       modelSkuKitt,
 				Type:       modelSkuType,
+				StartDate:  startDate,
+				EndDate:    endDate,
 			},
 			CreatedAt: time.Now().UTC(),
 			UpdatedAt: time.Now().UTC(),
@@ -113,18 +182,84 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 		documents = append(documents, document)
 	}
 
-	if len(documents) > 0 {
-		_, err := database.GetCollection("salesEntry").InsertMany(ctx, documents)
-		if err != nil {
-			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: "Failed to insert model/skus into database: " + err.Error(),
-			})
+	session, err := database.GetMongoClient().StartSession()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: "Failed to start session",
+		})
+	}
+	defer session.EndSession(ctx)
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+		if len(documents) > 0 {
+			_, err := database.GetCollection("salesEntry").InsertMany(sessCtx, documents)
+			if err != nil {
+				return nil, err
+			}
 		}
+
+		return nil, nil
+	}
+
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: err.Error(),
+		})
 	}
 
 	return c.Status(fiber.StatusOK).JSON(salesentry.AddPlanFromExcelResDto{
 		Status:  true,
 		Message: "Model Skus added successfully",
 	})
+}
+
+func checkAndUpdateeKittMiscCollection(modelSkuType string) error {
+	miscCollection := database.GetCollection("misc")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	var result entity.ModelSkuEntity
+	err := miscCollection.FindOne(ctx, bson.M{"_id": "modelSkuTypes"}).Decode(&result)
+
+	if err == nil {
+		return nil
+	}
+
+	if err != mongo.ErrNoDocuments {
+		return fmt.Errorf("failed to query misc collection: %w", err)
+	}
+
+	_, err = miscCollection.UpdateOne(ctx, bson.M{"_id": "modelSkuTypes"}, bson.M{"$addToSet": bson.M{"modelSkuTypes": modelSkuType}})
+	if err != nil {
+		return fmt.Errorf("failed to add new model sku type to misc collection: %w", err)
+	}
+
+	return nil
+}
+
+func checkAndUpdateModelSkusTypesMiscCollection(kitt string) error {
+	miscCollection := database.GetCollection("misc")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	var result entity.ModelSkuEntity
+	err := miscCollection.FindOne(ctx, bson.M{"_id": "kitt"}).Decode(&result)
+
+	if err == nil {
+		return nil
+	}
+
+	if err != mongo.ErrNoDocuments {
+		return fmt.Errorf("failed to query misc collection: %w", err)
+	}
+
+	_, err = miscCollection.UpdateOne(ctx, bson.M{"_id": "kitt"}, bson.M{"$addToSet": bson.M{"kitt": kitt}})
+	if err != nil {
+		return fmt.Errorf("failed to add new kitt to misc collection: %w", err)
+	}
+
+	return nil
 }

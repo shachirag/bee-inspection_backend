@@ -14,7 +14,7 @@ type EditPlanReqDto struct {
 	Value     float64 `json:"value" bson:"value"`
 	Type      string  `json:"type" bson:"type"`
 	StartDate string  `json:"startDate" bson:"startDate"`
-	EndDate   *string `json:"endDate" bson:"endDate"`
+	EndDate   string  `json:"endDate" bson:"endDate"`
 }
 
 type EditCareerReqDto struct {
@@ -22,10 +22,10 @@ type EditCareerReqDto struct {
 }
 
 type EditPortReqDto struct {
-	Name      string  `json:"name" bson:"name"`
-	Type      string  `json:"type" bson:"type"`
-	StartDate string  `json:"startDate" bson:"startDate"`
-	EndDate   *string `json:"endDate" bson:"endDate"`
+	Name      string `json:"name" bson:"name"`
+	Type      string `json:"type" bson:"type"`
+	StartDate string `json:"startDate" bson:"startDate"`
+	EndDate   string `json:"endDate" bson:"endDate"`
 }
 
 type EditModelSkuReqDto struct {
@@ -35,7 +35,9 @@ type EditModelSkuReqDto struct {
 	Upc        string `json:"upc" bson:"upc"`
 	ProductId  string `json:"productId" bson:"productId"`
 	Kitt       string `json:"kitt" bson:"kitt"`
-	Type       string `json:"type" bson:"endDate"`
+	Type       string `json:"type" bson:"type"`
+	StartDate  string `json:"startDate" bson:"startDate"`
+	EndDate    string `json:"endDate" bson:"endDate"`
 }
 
 type EditSalesEntryResDto struct {

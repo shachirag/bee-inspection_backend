@@ -5,16 +5,17 @@ type AddUserReqDto struct {
 	Calculator     string `json:"calculator" form:"calculator"`
 	// SheetNumber       string       `json:"sheetNumber" form:"sheetNumber"`
 	// SheetIds          *[]string    `json:"sheetIds" form:"sheetIds"`
-	FirstName         string  `json:"firstName" form:"firstName"`
-	LastName          string  `json:"lastName" form:"lastName"`
-	Email             string  `json:"email" form:"email"`
-	Number            string  `json:"phoneNumber" form:"phoneNumber"`
-	Position          *string `json:"position" form:"position"`
+	FirstName         string   `json:"firstName" form:"firstName"`
+	LastName          string   `json:"lastName" form:"lastName"`
+	Email             string   `json:"email" form:"email"`
+	Number            string   `json:"phoneNumber" form:"phoneNumber"`
+	Position          *string  `json:"position" form:"position"`
 	PositionShortName *string `json:"positionShortName" form:"positionShortName"`
-	StoreName         *string `json:"storeName" form:"storeName"`
-	ZipCode           *string `json:"storeZipCode" form:"storeZipCode"`
-	TspId             *string `json:"tspId" form:"tspId"`
-	Sheets            string  `json:"sheets" form:"sheets"`
+	SalesPermissions  []string `json:"salesPermissions" form:"salesPermissions"`
+	StoreName         *string  `json:"storeName" form:"storeName"`
+	ZipCode           *string  `json:"storeZipCode" form:"storeZipCode"`
+	TspId             *string  `json:"tspId" form:"tspId"`
+	Sheets            string   `json:"sheets" form:"sheets"`
 }
 
 type SheetsReqDto struct {

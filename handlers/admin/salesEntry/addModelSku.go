@@ -35,18 +35,34 @@ func AddModelSku(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{"_id": "modelSkuTypes"}
+	filter := bson.M{
+		"_id":           "modelSkuTypes",
+		"modelSkuTypes": bson.M{"$in": []string{data.ModelSkuTypes}},
+	}
+
+	count, err := modelSkuColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: "Failed to query existing modelSku types: " + err.Error(),
+		})
+	}
+
+	if count > 0 {
+		return c.Status(fiber.StatusConflict).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: "This Model/Sku Type already exists",
+		})
+	}
 
 	update := bson.M{
 		"$addToSet": bson.M{
-			"modelSkuTypes": bson.M{
-				"$each": []string{data.ModelSkuTypes},
-			},
+			"modelSkuTypes": data.ModelSkuTypes,
 		},
 	}
 
 	upsert := true
-	_, err = modelSkuColl.UpdateOne(ctx, filter, update, &options.UpdateOptions{
+	_, err = modelSkuColl.UpdateOne(ctx, bson.M{"_id": "modelSkuTypes"}, update, &options.UpdateOptions{
 		Upsert: &upsert,
 	})
 	if err != nil {

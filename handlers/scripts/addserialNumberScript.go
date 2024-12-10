@@ -1,6 +1,7 @@
-package sales
+package scripts
 
 import (
+	"context"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
@@ -9,6 +10,8 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
+
+var ctx = context.Background()
 
 func AddSerialNumberScript(c *fiber.Ctx) error {
 	var (

@@ -811,6 +811,15 @@ const docTemplate = `{
                         "in": "formData"
                     },
                     {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "name": "salesPermissions",
+                        "in": "formData"
+                    },
+                    {
                         "type": "string",
                         "name": "sheets",
                         "in": "formData"
@@ -1836,6 +1845,12 @@ const docTemplate = `{
                 "role": {
                     "type": "string"
                 },
+                "salesPermissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "storeName": {
                     "type": "string"
                 },
@@ -2812,6 +2827,9 @@ const docTemplate = `{
                 "commonName": {
                     "type": "string"
                 },
+                "endDate": {
+                    "type": "string"
+                },
                 "kitt": {
                     "type": "string"
                 },
@@ -2822,6 +2840,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "sku": {
+                    "type": "string"
+                },
+                "startDate": {
                     "type": "string"
                 },
                 "type": {
@@ -2977,6 +2998,9 @@ const docTemplate = `{
                 "commonName": {
                     "type": "string"
                 },
+                "endDate": {
+                    "type": "string"
+                },
                 "kitt": {
                     "type": "string"
                 },
@@ -2987,6 +3011,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "sku": {
+                    "type": "string"
+                },
+                "startDate": {
                     "type": "string"
                 },
                 "type": {
@@ -3003,6 +3030,9 @@ const docTemplate = `{
                 "commonName": {
                     "type": "string"
                 },
+                "endDate": {
+                    "type": "string"
+                },
                 "kitt": {
                     "type": "string"
                 },
@@ -3013,6 +3043,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "sku": {
+                    "type": "string"
+                },
+                "startDate": {
                     "type": "string"
                 },
                 "type": {
@@ -3029,6 +3062,9 @@ const docTemplate = `{
                 "commonName": {
                     "type": "string"
                 },
+                "endDate": {
+                    "type": "string"
+                },
                 "kitt": {
                     "type": "string"
                 },
@@ -3039,6 +3075,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "sku": {
+                    "type": "string"
+                },
+                "startDate": {
                     "type": "string"
                 },
                 "type": {
@@ -3536,6 +3575,12 @@ const docTemplate = `{
                 "positionShortName": {
                     "type": "string"
                 },
+                "salesPermissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "sheets": {
                     "type": "string"
                 },
@@ -3649,6 +3694,12 @@ const docTemplate = `{
                 },
                 "role": {
                     "type": "string"
+                },
+                "salesPermissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "storeName": {
                     "type": "string"

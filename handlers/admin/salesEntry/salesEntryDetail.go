@@ -85,6 +85,8 @@ func FetchSalesEntryById(c *fiber.Ctx) error {
 				ProductId:  salesEntryIdData.ModelSku.ProductId,
 				Kitt:       salesEntryIdData.ModelSku.Kitt,
 				Type:       salesEntryIdData.ModelSku.Type,
+				StartDate:  salesEntryIdData.ModelSku.StartDate,
+				EndDate:    salesEntryIdData.ModelSku.EndDate,
 			}
 		}
 	case "Carrier":

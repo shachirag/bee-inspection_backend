@@ -21,6 +21,7 @@ type CustomerEntity struct {
 	CreatedAt        time.Time   `json:"createdAt" bson:"createdAt"`
 	UpdatedAt        time.Time   `json:"updatedAt" bson:"updatedAt"`
 	Permissions      Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	SalesPermissions []string    `json:"salesPermissions,omitempty" bson:"salesPermissions,omitempty"`
 }
 
 type Permissions struct {
@@ -55,4 +56,3 @@ func TransformCalculatorData(oldCalculator Calculators) Calculator {
 		Sheets:     &sheetsData,
 	}
 }
-

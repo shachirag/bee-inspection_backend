@@ -3,9 +3,10 @@ package salesEntry
 import (
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
-    "go.mongodb.org/mongo-driver/mongo/options"
+
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // @Summary add kitt
@@ -23,7 +24,7 @@ func AddKitt(c *fiber.Ctx) error {
 
 	var (
 		kittColl = database.GetCollection("misc")
-		data         salesentry.AddKittReqDto
+		data     salesentry.AddKittReqDto
 	)
 
 	err := c.BodyParser(&data)
@@ -34,18 +35,34 @@ func AddKitt(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{"_id": "kitt"}
+	filter := bson.M{
+		"_id":  "kitt",
+		"kitt": bson.M{"$in": []string{data.KittType}},
+	}
+
+	count, err := kittColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(500).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: "Failed to query existing kitt: " + err.Error(),
+		})
+	}
+
+	if count > 0 {
+		return c.Status(fiber.StatusConflict).JSON(salesentry.AddPlanTypeResDto{
+			Status:  false,
+			Message: "This Kitt already exists",
+		})
+	}
 
 	update := bson.M{
 		"$addToSet": bson.M{
-			"kitt": bson.M{
-				"$each": []string{data.KittType},
-			},
+			"kitt": data.KittType,
 		},
 	}
 
 	upsert := true
-	_, err = kittColl.UpdateOne(ctx, filter, update, &options.UpdateOptions{
+	_, err = kittColl.UpdateOne(ctx, bson.M{"_id": "kitt"}, update, &options.UpdateOptions{
 		Upsert: &upsert,
 	})
 	if err != nil {
@@ -60,4 +77,3 @@ func AddKitt(c *fiber.Ctx) error {
 		Message: "kitt added successfully",
 	})
 }
-

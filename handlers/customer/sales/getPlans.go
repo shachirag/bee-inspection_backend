@@ -5,6 +5,7 @@ import (
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -24,7 +25,14 @@ func FetchPlans(c *fiber.Ctx) error {
 
 	search := c.Query("search", "")
 
-	planFilter := bson.M{"type": "Plan", "isDeleted": false}
+	currentTime := time.Now().UTC()
+
+	planFilter := bson.M{
+		"type":               "Plan",
+		"isDeleted":          false,
+		"plan.startDate": bson.M{"$lte": currentTime},
+		"plan.endDate":   bson.M{"$gte": currentTime},
+	}
 
 	if search != "" {
 		searchFloat, err := strconv.ParseFloat(search, 64)

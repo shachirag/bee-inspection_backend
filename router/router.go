@@ -10,6 +10,7 @@ import (
 	auth "tbvAssistant/handlers/customer/auth"
 	incidentHandlers "tbvAssistant/handlers/customer/incident"
 	"tbvAssistant/handlers/customer/sales"
+	"tbvAssistant/handlers/scripts"
 	"tbvAssistant/middlewares"
 
 	"github.com/gofiber/fiber/v2"
@@ -18,7 +19,8 @@ import (
 func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
-	// app.Get("/addSerialNumber", sales.AddSerialNumberScript)
+	app.Get("/addIsDeleted", scripts.AddIsDeletedInSaleCollection)
+	app.Get("/script", scripts.AddDatesinSalentryCollOnlyForPlanAndPort)
 
 	/* ---------- HEALTH ---------- */
 	// app.Get("/get-data", incidentsHandlers.UpdatePermissionsForSalesMembers)
@@ -67,7 +69,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	admin.Get("/get-sheets-data", websiteUsersHandlers.FetchSheetsData)
 
 	adminSalesEntry := admin.Group("/salesEntry")
-	adminSalesEntry.Use(jwt, middlewares.Data)
+	// adminSalesEntry.Use(jwt, middlewares.Data)
 	adminSalesEntry.Post("/add", salesEntry.AddSalesEntry)
 	adminSalesEntry.Put("/edit", salesEntry.UpdateSalesEntry)
 	adminSalesEntry.Get("/listing", salesEntry.FetcSalesEntriesWithPagination)

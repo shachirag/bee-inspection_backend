@@ -26,6 +26,7 @@ type CustomerResDto struct {
 	ZipCode           *string     `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	TspId             *string     `json:"tspId,omitempty" bson:"tspId,omitempty"`
 	Permissions       Permissions `json:"permissions" bson:"permissions"`
+	SalesPermissions  []string    `json:"salesPermissions" bson:"salesPermissions"`
 }
 
 type Permissions struct {
