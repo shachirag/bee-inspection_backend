@@ -1,5 +1,7 @@
 package websiteUsers
 
+import "go.mongodb.org/mongo-driver/bson/primitive"
+
 type GetWebsiteUsersPaginationRes struct {
 	Status  bool                           `json:"status"`
 	Message string                         `json:"message"`
@@ -24,11 +26,16 @@ type GetWebsiteUsersRes struct {
 	Role              string      `json:"role" bson:"role"`
 	Position          *string     `json:"position,omitempty" bson:"position,omitempty"`
 	PositionShortName *string     `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	StoreName         *string     `json:"storeName,omitempty" bson:"storeName,omitempty"`
+	Store             *Store      `json:"store,omitempty" bson:"store,omitempty"`
 	ZipCode           *string     `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	TspId             *string     `json:"tspId,omitempty" bson:"tspId,omitempty"`
 	Permissions       Permissions `json:"permissions" bson:"permissions"`
 	SalesPermissions  []string    `json:"salesPermissions" bson:"salesPermissions"`
+}
+
+type Store struct {
+	Id        primitive.ObjectID `json:"id" bson:"id"`
+	StoreName string             `json:"storeName" bson:"storeName"`
 }
 
 type Permissions struct {

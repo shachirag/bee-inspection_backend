@@ -27,7 +27,7 @@ func ForgotPassword(c *fiber.Ctx) error {
 		userColl = database.GetCollection("user")
 		otpColl  = database.GetCollection("otp")
 		data     customerAuth.CustomerForgotPasswordReqDto
-		customer entity.CustomerEntity
+		customer entity.UserEntity
 	)
 
 	// Parsing the request body

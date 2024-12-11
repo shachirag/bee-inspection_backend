@@ -10,6 +10,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -76,13 +77,20 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 	}
 
 	for cursor.Next(ctx) {
-		var userData entity.CustomerEntity
+		var userData entity.UserEntity
 		err := cursor.Decode(&userData)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.GetWebsiteUsersPaginationRes{
 				Status:  false,
 				Message: "Failed to decode user data: " + err.Error(),
 			})
+		}
+
+		var storeId primitive.ObjectID
+		var storeName string
+		if userData.Store != nil {
+			storeId = userData.Store.Id
+			storeName = userData.Store.StoreName
 		}
 
 		websiteUsersRes := websiteUsers.GetWebsiteUsersRes{
@@ -95,9 +103,12 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 			Role:              userData.Role,
 			Position:          userData.Position,
 			PositionShortName: userData.PostionShortName,
-			StoreName:         userData.StoreName,
-			ZipCode:           userData.ZipCode,
-			TspId:             userData.TspId,
+			Store: &websiteUsers.Store{
+				Id:        storeId,
+				StoreName: storeName,
+			},
+			ZipCode: userData.ZipCode,
+			TspId:   userData.TspId,
 			Permissions: websiteUsers.Permissions{
 				IncidentExport: userData.Permissions.IncidentExport,
 				Calculator: websiteUsers.Calculator{

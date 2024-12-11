@@ -29,12 +29,17 @@ type GetIncidentsRes struct {
 	Esn               string             `json:"esn" bson:"esn"`
 	PositionShortName *string            `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	SubmittedBy       string             `json:"submittedBy" bson:"submittedBy"`
-	Store             *string            `json:"store,omitempty" bson:"store,omitempty"`
-	UserId            string            `json:"userId" bson:"userId"`
+	Store             *Store             `json:"store,omitempty" bson:"store,omitempty"`
+	UserId            string             `json:"userId" bson:"userId"`
 	ZipCode           *string            `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	RepName           *string            `json:"repName,omitempty" bson:"repName,omitempty"`
 	Brand             string             `json:"brand" bson:"brand"`
 	Phone             string             `json:"phone" bson:"phone"`
 	UploadMedia       []string           `json:"uploadMedia" bson:"uploadMedia"`
 	PasteScreenshots  []string           `json:"pasteScreenshots" bson:"pasteScreenshots"`
+}
+
+type Store struct {
+	Id        primitive.ObjectID `json:"id" bson:"id"`
+	StoreName string             `json:"storeName" bson:"storeName"`
 }

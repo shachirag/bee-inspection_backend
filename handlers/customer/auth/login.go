@@ -29,7 +29,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 	var (
 		customerColl = database.GetCollection("user")
 		data         customerAuth.LoginCustomerReqDto
-		customer     entity.CustomerEntity
+		customer     entity.UserEntity
 	)
 
 	err := c.BodyParser(&data)
@@ -97,9 +97,16 @@ func LoginCustomer(c *fiber.Ctx) error {
 	}
 
 	if customer.Role != "admin" {
+		// storeId := primitive.ObjectID{}
+		// var storeName string
+		// if customer.Store != nil {
+		// 	storeId = customer.Store.Id
+		// 	storeName = customer.Store.StoreName
+		// }
 		customerRes.Position = customer.Position
 		customerRes.PositionShortName = customer.PostionShortName
-		customerRes.StoreName = customer.StoreName
+		customerRes.StoreId = &customer.Store.Id
+		customerRes.StoreName = &customer.Store.StoreName
 		customerRes.ZipCode = customer.ZipCode
 		customerRes.TspId = customer.TspId
 		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator

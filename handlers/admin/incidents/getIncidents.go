@@ -2,6 +2,7 @@ package incidentsHandlers
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"strconv"
 	"tbvAssistant/database"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -129,7 +131,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		defer cursor.Close(ctx)
 
 		for cursor.Next(ctx) {
-			var user entity.CustomerEntity
+			var user entity.UserEntity
 			if err := cursor.Decode(&user); err != nil {
 				return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
 					Status:  false,
@@ -225,7 +227,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 
 	}
 
-	var userDetails map[string]entity.CustomerEntity
+	var userDetails map[string]entity.UserEntity
 	if len(userIds) > 0 {
 		userDetails, err = dataAccess.FetchUserDetails(userIds)
 		if err != nil {
@@ -236,11 +238,20 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
+	fmt.Println("241")
 	for i, _ := range response.IncidentsRes {
 		if i < len(userIds) {
 			user, exists := userDetails[userIds[i]]
 			if exists {
-				response.IncidentsRes[i].Store = user.StoreName
+				var storeId primitive.ObjectID
+				var storeName string
+				if user.Store != nil {
+					storeId = user.Store.Id
+					storeName = user.Store.StoreName
+				}
+
+				response.IncidentsRes[i].StoreId = &user.Store.Id
+				response.IncidentsRes[i].StoreName = &user.Store.StoreName
 				response.IncidentsRes[i].Position = user.Position
 				// response.IncidentsRes[i].RepName = ""
 				response.IncidentsRes[i].ZipCode = user.ZipCode
@@ -253,7 +264,8 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 				response.IncidentsRes[i].User.Number = user.Number
 				response.IncidentsRes[i].User.Role = user.Role
 				response.IncidentsRes[i].User.Position = user.Position
-				response.IncidentsRes[i].User.StoreName = user.StoreName
+				response.IncidentsRes[i].User.StoreId = &storeId
+				response.IncidentsRes[i].User.StoreName = &storeName
 				response.IncidentsRes[i].User.ZipCode = user.ZipCode
 				response.IncidentsRes[i].User.TspId = user.TspId
 			}

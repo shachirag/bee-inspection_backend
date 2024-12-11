@@ -32,7 +32,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		customerColl = database.GetCollection("user")
 		data         customerAuth.SignupVerifyOtpReqDto
 		otpData      entity.OtpEntity
-		customer     entity.CustomerEntity
+		customer     entity.UserEntity
 	)
 
 	err := c.BodyParser(&data)
@@ -119,8 +119,26 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 	// 	})
 	// }
 
+	var store entity.StoreEntity
+	if data.StoreId != nil {
+		storeColl := database.GetCollection("store")
+		err = storeColl.FindOne(ctx, bson.M{"_id": data.StoreId}).Decode(&store)
+		if err != nil {
+			if err == mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
+					Status:  false,
+					Message: "store not found",
+				})
+			}
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Failed to fetch store from MongoDB: " + err.Error(),
+			})
+		}
+	}
+
 	id := primitive.NewObjectID().Hex()
-	customer = entity.CustomerEntity{
+	customer = entity.UserEntity{
 		Id:               id,
 		FirstName:        data.FirstName,
 		LastName:         data.LastName,
@@ -129,12 +147,15 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		Role:             data.Role,
 		Position:         data.Postion,
 		PostionShortName: data.PositionShortName,
-		StoreName:        data.StoreName,
-		ZipCode:          data.ZipCode,
-		TspId:            data.TspId,
-		Password:         string(hashedPassword),
-		CreatedAt:        time.Now().UTC(),
-		UpdatedAt:        time.Now().UTC(),
+		Store: &entity.Store{
+			Id:        store.Id,
+			StoreName: store.StoreName,
+		},
+		ZipCode:   data.ZipCode,
+		TspId:     data.TspId,
+		Password:  string(hashedPassword),
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
 	}
 
 	_, err = customerColl.InsertOne(ctx, customer)
@@ -178,7 +199,8 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			Number:    data.Number,
 			Role:      data.Role,
 			Position:  data.Postion,
-			StoreName: data.StoreName,
+			StoreId:   data.StoreId,
+			StoreName: &store.StoreName,
 			ZipCode:   data.ZipCode,
 			TspId:     data.TspId,
 		},

@@ -41,7 +41,7 @@ func AddSales(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	var userData entity.CustomerEntity
+	var userData entity.UserEntity
 	userColl := database.GetCollection("user")
 	err = userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
 	if err != nil {
@@ -57,6 +57,13 @@ func AddSales(c *fiber.Ctx) error {
 		})
 	}
 
+	var storeId primitive.ObjectID
+	var storeName string
+	if userData.Store != nil {
+		storeId = userData.Store.Id
+		storeName = userData.Store.StoreName
+	}
+
 	var salesDocs []interface{}
 	for _, sale := range data.Sales {
 		salesDocs = append(salesDocs, entity.SalesEntity{
@@ -67,8 +74,11 @@ func AddSales(c *fiber.Ctx) error {
 				Id:        middlewareData.Id,
 				FirstName: userData.FirstName,
 				LastName:  userData.LastName,
-				StoreName: userData.StoreName,
-				TspId:     userData.TspId,
+				Store: &entity.Store{
+					Id:        storeId,
+					StoreName: storeName,
+				},
+				TspId: userData.TspId,
 			},
 			Plan: entity.Plan{
 				Id:    sale.Plan.Id,

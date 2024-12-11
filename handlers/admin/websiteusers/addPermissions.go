@@ -42,7 +42,7 @@ func AddPermission(c *fiber.Ctx) error {
 		})
 	}
 
-	var user entity.CustomerEntity
+	var user entity.UserEntity
 	err := database.GetCollection("user").FindOne(ctx, bson.M{"_id": userId}).Decode(&user)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {

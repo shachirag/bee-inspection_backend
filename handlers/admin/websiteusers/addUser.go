@@ -14,6 +14,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -33,7 +34,7 @@ func AddUser(c *fiber.Ctx) error {
 	var (
 		customerColl = database.GetCollection("user")
 		data         websiteUsers.AddUserReqDto
-		customer     entity.CustomerEntity
+		customer     entity.UserEntity
 		userImage    string
 	)
 
@@ -88,6 +89,24 @@ func AddUser(c *fiber.Ctx) error {
 		})
 	}
 
+	var store entity.StoreEntity
+	if data.StoreId != nil {
+		storeColl := database.GetCollection("store")
+		err = storeColl.FindOne(ctx, bson.M{"_id": data.StoreId}).Decode(&store)
+		if err != nil {
+			if err == mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusNotFound).JSON(websiteUsers.AddUserResDto{
+					Status:  false,
+					Message: "store not found",
+				})
+			}
+			return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddUserResDto{
+				Status:  false,
+				Message: "Failed to fetch store from MongoDB: " + err.Error(),
+			})
+		}
+	}
+
 	imageFiles := form.File["profileImage"]
 
 	for _, formFile := range imageFiles {
@@ -125,7 +144,7 @@ func AddUser(c *fiber.Ctx) error {
 	sheetEntities := ConvertSheetsForPermissions(&sheets)
 
 	id := primitive.NewObjectID().Hex()
-	customer = entity.CustomerEntity{
+	customer = entity.UserEntity{
 		Id: id,
 		Permissions: entity.Permissions{
 			IncidentExport: data.IncidentExport,
@@ -142,13 +161,16 @@ func AddUser(c *fiber.Ctx) error {
 		Position:         data.Position,
 		SalesPermissions: data.SalesPermissions,
 		PostionShortName: data.PositionShortName,
-		StoreName:        data.StoreName,
-		ZipCode:          data.ZipCode,
-		TspId:            data.TspId,
-		Image:            userImage,
-		Password:         string(hashedPassword),
-		CreatedAt:        time.Now().UTC(),
-		UpdatedAt:        time.Now().UTC(),
+		Store: &entity.Store{
+			Id:        store.Id,
+			StoreName: store.StoreName,
+		},
+		ZipCode:   data.ZipCode,
+		TspId:     data.TspId,
+		Image:     userImage,
+		Password:  string(hashedPassword),
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
 	}
 
 	_, err = customerColl.InsertOne(ctx, customer)

@@ -25,7 +25,7 @@ type GetSalesRes struct {
 	Type          string             `json:"type" bson:"type"`
 	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	TspId         *string            `json:"tspId" bson:"tspId"`
-	StoreName     *string            `json:"storeName" bson:"storeName"`
+	Store         *Store             `json:"store" bson:"store"`
 	RepName       string             `json:"repName" bson:"repName"`
 	RepId         string             `json:"repId" bson:"repId"`
 	DateTime      time.Time          `json:"dateTime" bson:"dateTime"`
@@ -41,4 +41,9 @@ type GetSalesRes struct {
 	Plan          string             `json:"plan" bson:"plan"`
 	PlanValue     float64            `json:"planValue" bson:"planValue"`
 	FirstPayment  float64            `json:"firstPayment" bson:"firstPayment"`
+}
+
+type Store struct {
+	Id        primitive.ObjectID `json:"id" bson:"id"`
+	StoreName string             `json:"storeName" bson:"storeName"`
 }

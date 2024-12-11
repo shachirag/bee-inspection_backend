@@ -11,6 +11,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -102,7 +103,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 
 	}
 
-	var userDetails map[string]entity.CustomerEntity
+	var userDetails map[string]entity.UserEntity
 	if len(userIds) > 0 {
 		userDetails, err = dataAccess.FetchUserDetails(userIds)
 		if err != nil {
@@ -117,7 +118,14 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		if i < len(userIds) {
 			user, exists := userDetails[userIds[i]]
 			if exists {
-				response.IncidentsRes[i].Store = user.StoreName
+				var storeId primitive.ObjectID
+				var storeName string
+				if user.Store != nil {
+					storeId = user.Store.Id
+					storeName = user.Store.StoreName
+				}
+				response.IncidentsRes[i].Store.Id = storeId
+				response.IncidentsRes[i].Store.StoreName = storeName
 				response.IncidentsRes[i].UserId = user.Id
 				// response.IncidentsRes[i].RepName = user.StoreName
 				response.IncidentsRes[i].ZipCode = user.ZipCode

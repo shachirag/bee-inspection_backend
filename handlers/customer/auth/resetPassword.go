@@ -1,11 +1,11 @@
 package auth
 
 import (
+	"strings"
 	"tbvAssistant/database"
-	"tbvAssistant/dto/customer/auth"
+	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils"
-	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -24,7 +24,7 @@ func ResetPasswordAfterOtp(c *fiber.Ctx) error {
 	var (
 		customerColl = database.GetCollection("user")
 		data         customerAuth.ResetPasswordAfterOtpReqDto
-		customer     entity.CustomerEntity
+		customer     entity.UserEntity
 	)
 
 	// Parsing the request body

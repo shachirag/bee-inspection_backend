@@ -59,13 +59,20 @@ func FetchIncidentById(c *fiber.Ctx) error {
 		})
 	}
 
-	var user entity.CustomerEntity
+	var user entity.UserEntity
 	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": incidentData.UserId}).Decode(&user)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsDetails{
 			Status:  false,
 			Message: "Failed to fetch user from MongoDB: " + err.Error(),
 		})
+	}
+
+	var storeId primitive.ObjectID
+	var storeName string
+	if user.Store != nil {
+		storeId = user.Store.Id
+		storeName = user.Store.StoreName
 	}
 
 	return c.Status(fiber.StatusOK).JSON(incident.GetIncidentsDetails{
@@ -83,15 +90,21 @@ func FetchIncidentById(c *fiber.Ctx) error {
 				Position:          user.Position,
 				PositionShortName: user.PostionShortName,
 				ZipCode:           user.ZipCode,
-				StoreName:         user.StoreName,
-				TspId:             user.TspId,
+				Store: &incident.Store{
+					Id:        storeId,
+					StoreName: storeName,
+				},
+				TspId: user.TspId,
 			},
 			IncidentInfo: incident.IncidentInfo{
-				Id:               incidentData.Id,
-				Inc:              incidentData.IncidentId,
-				Date:             incidentData.CreatedAt.Format("02-01-2006T15:04:05.347+00:00"),
-				Type:             incidentData.Type,
-				Store:            user.StoreName,
+				Id:   incidentData.Id,
+				Inc:  incidentData.IncidentId,
+				Date: incidentData.CreatedAt.Format("02-01-2006T15:04:05.347+00:00"),
+				Type: incidentData.Type,
+				Store: &incident.Store{
+					Id:        storeId,
+					StoreName: storeName,
+				},
 				ShortDesc:        incidentData.ShortDescription,
 				LongDesc:         incidentData.LongDescription,
 				Sim:              incidentData.Sim,

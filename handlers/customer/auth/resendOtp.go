@@ -67,7 +67,7 @@ func ResendOTP(c *fiber.Ctx) error {
 		})
 	}
 
-	var user entity.CustomerEntity
+	var user entity.UserEntity
 	err = database.GetCollection("user").FindOne(ctx, bson.M{"email": smallEmail}).Decode(&user)
 	if err != nil {
 		err = utils.SendResendEmail(smallEmail, "User", newOTP)

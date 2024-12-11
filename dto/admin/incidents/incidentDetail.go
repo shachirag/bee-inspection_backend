@@ -25,7 +25,7 @@ type UserInfo struct {
 	Role              string  `json:"role" bson:"role"`
 	Position          *string `json:"position,omitempty" bson:"position,omitempty"`
 	PositionShortName *string `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	StoreName         *string `json:"storeName,omitempty" bson:"storeName,omitempty"`
+	Store             *Store  `json:"store,omitempty" bson:"store,omitempty"`
 	ZipCode           *string `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	TspId             *string `json:"tspId,omitempty" bson:"tspId,omitempty"`
 }
@@ -39,7 +39,7 @@ type IncidentInfo struct {
 	LongDesc         string             `json:"longDesc" bson:"longDesc"`
 	Sim              string             `json:"sim" bson:"sim"`
 	Esn              string             `json:"esn" bson:"esn"`
-	Store            *string            `json:"store,omitempty" bson:"store,omitempty"`
+	Store            *Store             `json:"store,omitempty" bson:"store,omitempty"`
 	ZipCode          *string            `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	RepName          string             `json:"repName" bson:"repName"`
 	Brand            string             `json:"brand" bson:"brand"`

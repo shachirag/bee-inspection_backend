@@ -27,7 +27,7 @@ func DeleteUser(c *fiber.Ctx) error {
 
 	var (
 		customerColl = database.GetCollection("user")
-		customer     entity.CustomerEntity
+		customer     entity.UserEntity
 	)
 
 	userId := c.Query("userId", "")

@@ -32,7 +32,8 @@ func UpdateCustomer(c *fiber.Ctx) error {
 
 	var (
 		customerColl = database.GetCollection("user")
-		customer     entity.CustomerEntity
+		storeColl    = database.GetCollection("store")
+		customer     entity.UserEntity
 		data         customerAuth.UpdateCustomerReqDto
 	)
 
@@ -67,6 +68,24 @@ func UpdateCustomer(c *fiber.Ctx) error {
 			Status:  false,
 			Message: "Failed to decode customer data: " + err.Error(),
 		})
+	}
+
+	var store entity.StoreEntity
+	if data.StoreId != nil {
+		storeFilter := bson.M{"_id": data.StoreId}
+		err = storeColl.FindOne(ctx, storeFilter).Decode(&store)
+		if err != nil {
+			if err == mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusNotFound).JSON(customerAuth.UpdateCustomerResDto{
+					Status:  false,
+					Message: "store not found",
+				})
+			}
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UpdateCustomerResDto{
+				Status:  false,
+				Message: "internal server error " + err.Error(),
+			})
+		}
 	}
 
 	formFile, err := c.FormFile("newCustomerImage")
@@ -108,7 +127,8 @@ func UpdateCustomer(c *fiber.Ctx) error {
 	if customer.Role != "admin" {
 		update["$set"].(bson.M)["position"] = data.Position
 		update["$set"].(bson.M)["positionShortName"] = data.PositionShortName
-		update["$set"].(bson.M)["storeName"] = data.StoreName
+		update["$set"].(bson.M)["store.id"] = store.Id
+		update["$set"].(bson.M)["store.storeName"] = store.StoreName
 		update["$set"].(bson.M)["zipCode"] = data.ZipCode
 		update["$set"].(bson.M)["tspId"] = data.TspId
 	}
@@ -133,7 +153,7 @@ func UpdateCustomer(c *fiber.Ctx) error {
 			return nil, errors.New("customer not found")
 		}
 
-		if data.StoreName != nil || data.TspId != nil {
+		if data.StoreId != nil || data.TspId != nil {
 			salesFilter := bson.M{
 				"user.id": middlewareData.Id,
 			}
@@ -142,8 +162,9 @@ func UpdateCustomer(c *fiber.Ctx) error {
 				"$set": bson.M{},
 			}
 
-			if data.StoreName != nil {
-				salesUpdate["$set"].(bson.M)["user.storeName"] = data.StoreName
+			if data.StoreId != nil {
+				salesUpdate["$set"].(bson.M)["user.store.id"] = store.Id
+				salesUpdate["$set"].(bson.M)["user.store.storeName"] = store.StoreName
 			}
 			if data.TspId != nil {
 				salesUpdate["$set"].(bson.M)["user.tspId"] = data.TspId
@@ -179,7 +200,8 @@ func UpdateCustomer(c *fiber.Ctx) error {
 	if customer.Role != "admin" {
 		customerRes.Position = data.Position
 		customerRes.PositionShortName = data.PositionShortName
-		customerRes.StoreName = data.StoreName
+		customerRes.StoreId = &store.Id
+		customerRes.StoreName = &store.StoreName
 		customerRes.ZipCode = data.ZipCode
 		customerRes.TspId = data.TspId
 		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator

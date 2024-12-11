@@ -61,7 +61,7 @@ func ChangeCustomerPassword(c *fiber.Ctx) error {
 		})
 	}
 
-	var customer entity.CustomerEntity
+	var customer entity.UserEntity
 	err = result.Decode(&customer)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.ChangeCustomerPasswordResDto{

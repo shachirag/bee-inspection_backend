@@ -35,7 +35,7 @@ type User struct {
 	FirstName string  `json:"firstName" bson:"firstName"`
 	LastName  string  `json:"lastName" bson:"lastName"`
 	TspId     *string `json:"tspId" bson:"tspId"`
-	StoreName *string `json:"storeName" bson:"storeName"`
+	Store     *Store  `json:"store" bson:"store"`
 }
 
 type Plan struct {
