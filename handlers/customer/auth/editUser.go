@@ -174,6 +174,7 @@ func UpdateCustomer(c *fiber.Ctx) error {
 			if err != nil {
 				return nil, errors.New("failed to update sale")
 			}
+
 		}
 
 		return nil, nil
