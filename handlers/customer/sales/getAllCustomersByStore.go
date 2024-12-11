@@ -20,7 +20,7 @@ import (
 // @Produce json
 // @Success 200 {object} sales.CustomerResDto
 // @Router /customer/sales/get-store-customers [get]
-func FetchCustomersBySale(c *fiber.Ctx) error {
+func FetchCustomersByStore(c *fiber.Ctx) error {
 	customerColl := database.GetCollection("customer")
 
 	middlewareData := middleware.GetMiddlewareData(c)

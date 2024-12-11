@@ -94,6 +94,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		salesRes := sales.GetSalesRes{
 			Id:            salesData.Id,
 			Type:          salesData.Type,
+			SaleId:        salesData.SaleId,
 			VpOrderNumber: salesData.VpOrderNumber,
 			TspId:         salesData.User.TspId,
 			Store: &sales.Store{

@@ -23,6 +23,7 @@ type SalesPaginationResponse struct {
 type GetSalesRes struct {
 	Id            primitive.ObjectID `json:"id" bson:"id"`
 	Type          string             `json:"type" bson:"type"`
+	SaleId        string             `json:"saleId" bson:"saleId"`
 	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	TspId         *string            `json:"tspId" bson:"tspId"`
 	Store         *Store             `json:"store" bson:"store"`

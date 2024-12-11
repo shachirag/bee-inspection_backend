@@ -7,6 +7,7 @@ import (
 	"tbvAssistant/entity"
 	"time"
 
+	"github.com/aidarkhanov/nanoid"
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -73,6 +74,13 @@ func AddSales(c *fiber.Ctx) error {
 		})
 	}
 
+	saleId, err := nanoid.Generate(nanoid.DefaultAlphabet, 8)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+			Status:  false,
+			Message: "failed to generate saleId: " + err.Error(),
+		})
+	}
 	var salesDocs []interface{}
 	for _, sale := range data.Sales {
 		newSaleId := primitive.NewObjectID()
@@ -80,6 +88,7 @@ func AddSales(c *fiber.Ctx) error {
 		salesDocs = append(salesDocs, entity.SalesEntity{
 			Id:            newSaleId,
 			Line:          sale.Line,
+			SaleId:        saleId,
 			DisplayedDate: displayedDate,
 			VpOrderNumber: sale.VpOrderNumber,
 			User: entity.User{

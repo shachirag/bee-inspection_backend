@@ -1277,6 +1277,38 @@ const docTemplate = `{
                 }
             }
         },
+        "/customer/sales/get-sales-by-salesId": {
+            "get": {
+                "description": "get sales by saleId",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "get sales by saleId",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "saleId",
+                        "name": "saleId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.GetSalesBySaleIdRes"
+                        }
+                    }
+                }
+            }
+        },
         "/customer/sales/get-store-customers": {
             "get": {
                 "description": "get customers",
@@ -2474,6 +2506,17 @@ const docTemplate = `{
                 }
             }
         },
+        "sales.Carrier": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "sales.CustomerRes": {
             "type": "object",
             "properties": {
@@ -2492,6 +2535,23 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/sales.CustomerRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "sales.GetSalesBySaleIdRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.SalesBySaleIdResponse"
                     }
                 },
                 "message": {
@@ -2564,6 +2624,9 @@ const docTemplate = `{
                 "repName": {
                     "type": "string"
                 },
+                "saleId": {
+                    "type": "string"
+                },
                 "sim": {
                     "type": "string"
                 },
@@ -2577,6 +2640,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "vpOrderNumber": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.ModelSku": {
+            "type": "object",
+            "properties": {
+                "commonName": {
+                    "type": "string"
+                },
+                "id": {
                     "type": "string"
                 }
             }
@@ -2634,6 +2708,20 @@ const docTemplate = `{
                 }
             }
         },
+        "sales.Plan": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "number"
+                }
+            }
+        },
         "sales.PlanReq": {
             "type": "object",
             "properties": {
@@ -2676,6 +2764,17 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "sales.Port": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         },
@@ -2765,6 +2864,56 @@ const docTemplate = `{
                 },
                 "type": {
                     "type": "string"
+                },
+                "vpOrderNumber": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.SalesBySaleIdResponse": {
+            "type": "object",
+            "properties": {
+                "autoPay": {
+                    "type": "boolean"
+                },
+                "carrier": {
+                    "$ref": "#/definitions/sales.Carrier"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "idVerified": {
+                    "type": "boolean"
+                },
+                "imei": {
+                    "type": "string"
+                },
+                "line": {
+                    "type": "string"
+                },
+                "modelSku": {
+                    "$ref": "#/definitions/sales.ModelSku"
+                },
+                "monthly": {
+                    "type": "number"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "pin": {
+                    "type": "string"
+                },
+                "plan": {
+                    "$ref": "#/definitions/sales.Plan"
+                },
+                "port": {
+                    "$ref": "#/definitions/sales.Port"
+                },
+                "sim": {
+                    "type": "string"
+                },
+                "today": {
+                    "type": "number"
                 },
                 "vpOrderNumber": {
                     "type": "string"
