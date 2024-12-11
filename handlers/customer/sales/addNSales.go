@@ -27,8 +27,9 @@ import (
 func AddSales(c *fiber.Ctx) error {
 
 	var (
-		salesColl = database.GetCollection("sale")
-		data      sales.AddSalesReqDto
+		salesColl   = database.GetCollection("sale")
+		data        sales.AddSalesReqDto
+		newSalesIds []primitive.ObjectID
 	)
 
 	err := c.BodyParser(&data)
@@ -64,11 +65,22 @@ func AddSales(c *fiber.Ctx) error {
 		storeName = userData.Store.StoreName
 	}
 
+	displayedDate, err := time.Parse("02-01-2006", data.DisplayDate)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+			Status:  false,
+			Message: "invalid date format: " + err.Error(),
+		})
+	}
+
 	var salesDocs []interface{}
 	for _, sale := range data.Sales {
+		newSaleId := primitive.NewObjectID()
+		newSalesIds = append(newSalesIds, newSaleId)
 		salesDocs = append(salesDocs, entity.SalesEntity{
-			Id:            primitive.NewObjectID(),
+			Id:            newSaleId,
 			Line:          sale.Line,
+			DisplayedDate: displayedDate,
 			VpOrderNumber: sale.VpOrderNumber,
 			User: entity.User{
 				Id:        middlewareData.Id,
@@ -119,6 +131,47 @@ func AddSales(c *fiber.Ctx) error {
 			Status:  false,
 			Message: "Failed to insert sales data: " + err.Error(),
 		})
+	}
+
+	userStoreId := primitive.ObjectID{}
+	if userData.Store != nil {
+		userStoreId = userData.Store.Id
+	}
+
+	if data.Type == "oldCustomer" {
+		if data.OldCustomerId != nil {
+			_, err = database.GetCollection("customer").UpdateOne(ctx,
+				bson.M{"_id": *data.OldCustomerId},
+				bson.M{"$addToSet": bson.M{"salesIds": bson.M{"$each": newSalesIds}}},
+			)
+			if err != nil {
+				return c.Status(500).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "Failed to update customer salesIds: " + err.Error(),
+				})
+			}
+		}
+	} else if data.Type == "newCustomer" {
+		if data.NewCustomer != nil {
+			newCustomer := entity.CustomerEntity{
+				Id:        primitive.NewObjectID(),
+				Name:      data.NewCustomer.Name,
+				Email:     data.NewCustomer.Email,
+				Address:   data.NewCustomer.Address,
+				SaleIds:   newSalesIds,
+				UserId:    middlewareData.Id,
+				StoreId:   userStoreId,
+				CreatedAt: time.Now().UTC(),
+				UpdatedAt: time.Now().UTC(),
+			}
+			_, err = database.GetCollection("customer").InsertOne(ctx, newCustomer)
+			if err != nil {
+				return c.Status(500).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "Failed to create new customer: " + err.Error(),
+				})
+			}
+		}
 	}
 
 	return c.Status(fiber.StatusOK).JSON(sales.AddSalesResDto{

@@ -826,7 +826,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "name": "storeName",
+                        "name": "storeId",
                         "in": "formData"
                     },
                     {
@@ -1277,6 +1277,29 @@ const docTemplate = `{
                 }
             }
         },
+        "/customer/sales/get-store-customers": {
+            "get": {
+                "description": "get customers",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "get customers",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.CustomerResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customer/sales/listing": {
             "get": {
                 "description": "Fetch sales",
@@ -1586,7 +1609,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "name": "storeName",
+                        "name": "storeId",
                         "in": "formData"
                     },
                     {
@@ -1751,6 +1774,29 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/get-all-stores": {
+            "get": {
+                "description": "Fetch stores",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "common apis"
+                ],
+                "summary": "Fetch all stores",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.StoreRes"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -1851,6 +1897,9 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "storeId": {
+                    "type": "string"
+                },
                 "storeName": {
                     "type": "string"
                 },
@@ -1870,6 +1919,17 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "customerAuth.GetStoreRes": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "storeName": {
+                    "type": "string"
                 }
             }
         },
@@ -1975,7 +2035,7 @@ const docTemplate = `{
                 "role": {
                     "type": "string"
                 },
-                "storeName": {
+                "storeId": {
                     "type": "string"
                 },
                 "storeZipCode": {
@@ -2000,6 +2060,23 @@ const docTemplate = `{
                 },
                 "token": {
                     "type": "string"
+                }
+            }
+        },
+        "customerAuth.StoreRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/customerAuth.GetStoreRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
                 }
             }
         },
@@ -2175,7 +2252,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "store": {
-                    "type": "string"
+                    "$ref": "#/definitions/tbvAssistant_dto_admin_incidents.Store"
                 },
                 "submittedBy": {
                     "type": "string"
@@ -2245,6 +2322,9 @@ const docTemplate = `{
         "incident.UserDetails": {
             "type": "object",
             "properties": {
+                "StoreId": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -2310,8 +2390,8 @@ const docTemplate = `{
                 "role": {
                     "type": "string"
                 },
-                "storeName": {
-                    "type": "string"
+                "store": {
+                    "$ref": "#/definitions/tbvAssistant_dto_admin_incidents.Store"
                 },
                 "tspId": {
                     "type": "string"
@@ -2324,11 +2404,23 @@ const docTemplate = `{
         "sales.AddSalesReqDto": {
             "type": "object",
             "properties": {
+                "displayDate": {
+                    "type": "string"
+                },
+                "newCustomer": {
+                    "$ref": "#/definitions/sales.NewCustomer"
+                },
+                "oldCustomerId": {
+                    "type": "string"
+                },
                 "sales": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/sales.Sales"
                     }
+                },
+                "type": {
+                    "type": "string"
                 }
             }
         },
@@ -2372,6 +2464,34 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/sales.CareersRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "sales.CustomerRes": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "sales.CustomerResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.CustomerRes"
                     }
                 },
                 "message": {
@@ -2447,8 +2567,8 @@ const docTemplate = `{
                 "sim": {
                     "type": "string"
                 },
-                "storeName": {
-                    "type": "string"
+                "store": {
+                    "$ref": "#/definitions/sales.Store"
                 },
                 "tspId": {
                     "type": "string"
@@ -2497,6 +2617,20 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "sales.NewCustomer": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         },
@@ -2657,6 +2791,17 @@ const docTemplate = `{
                 },
                 "totalPages": {
                     "type": "integer"
+                }
+            }
+        },
+        "sales.Store": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "storeName": {
+                    "type": "string"
                 }
             }
         },
@@ -3330,6 +3475,9 @@ const docTemplate = `{
         "tbvAssistant_dto_admin_incidents.GetIncidentsRes": {
             "type": "object",
             "properties": {
+                "StoreId": {
+                    "type": "string"
+                },
                 "brand": {
                     "type": "string"
                 },
@@ -3369,7 +3517,7 @@ const docTemplate = `{
                 "sim": {
                     "type": "string"
                 },
-                "store": {
+                "storeName": {
                     "type": "string"
                 },
                 "submittedBy": {
@@ -3412,6 +3560,17 @@ const docTemplate = `{
                 },
                 "totalPages": {
                     "type": "integer"
+                }
+            }
+        },
+        "tbvAssistant_dto_admin_incidents.Store": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "storeName": {
+                    "type": "string"
                 }
             }
         },
@@ -3472,7 +3631,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "store": {
-                    "type": "string"
+                    "$ref": "#/definitions/tbvAssistant_dto_customer_incident.Store"
                 },
                 "submittedBy": {
                     "type": "string"
@@ -3514,6 +3673,17 @@ const docTemplate = `{
                 },
                 "totalPages": {
                     "type": "integer"
+                }
+            }
+        },
+        "tbvAssistant_dto_customer_incident.Store": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "storeName": {
+                    "type": "string"
                 }
             }
         },
@@ -3584,7 +3754,7 @@ const docTemplate = `{
                 "sheets": {
                     "type": "string"
                 },
-                "storeName": {
+                "storeId": {
                     "type": "string"
                 },
                 "storeZipCode": {
@@ -3701,8 +3871,8 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
-                "storeName": {
-                    "type": "string"
+                "store": {
+                    "$ref": "#/definitions/websiteUsers.Store"
                 },
                 "tspId": {
                     "type": "string"
@@ -3747,6 +3917,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "sheetName": {
+                    "type": "string"
+                }
+            }
+        },
+        "websiteUsers.Store": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "storeName": {
                     "type": "string"
                 }
             }

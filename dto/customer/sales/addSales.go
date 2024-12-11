@@ -3,7 +3,17 @@ package sales
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type AddSalesReqDto struct {
-	Sales []Sales `json:"sales" bson:"sales"`
+	Type          string              `json:"type" bson:"type"`
+	OldCustomerId *primitive.ObjectID `json:"oldCustomerId" bson:"oldCustomerId"`
+	DisplayDate   string              `json:"displayDate" bson:"displayDate"`
+	NewCustomer   *NewCustomer        `json:"newCustomer" bson:"newCustomer"`
+	Sales         []Sales             `json:"sales" bson:"sales"`
+}
+
+type NewCustomer struct {
+	Name    string `json:"name" bson:"name"`
+	Email   string `json:"email" bson:"email"`
+	Address string `json:"address" bson:"address"`
 }
 
 type Sales struct {

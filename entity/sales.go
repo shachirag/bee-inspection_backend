@@ -13,6 +13,7 @@ type SalesEntity struct {
 	User          User               `json:"user" bson:"user"`
 	Plan          Plan               `json:"plan" bson:"plan"`
 	Number        string             `json:"number" bson:"number"`
+	DisplayedDate time.Time          `json:"displayedDate" bson:"displayedDate"`
 	ModelSku      ModelSku           `json:"modelSku" bson:"modelSku"`
 	Imei          string             `json:"imei" bson:"imei"`
 	Sim           string             `json:"sim" bson:"sim"`

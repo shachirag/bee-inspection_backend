@@ -87,8 +87,8 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		var storeId primitive.ObjectID
 		var storeName string
 		if salesData.User.Store != nil {
-			storeId=salesData.User.Store.Id
-			storeName=salesData.User.Store.StoreName
+			storeId = salesData.User.Store.Id
+			storeName = salesData.User.Store.StoreName
 		}
 
 		salesRes := sales.GetSalesRes{

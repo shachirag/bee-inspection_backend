@@ -121,10 +121,29 @@ func AddPermission(c *fiber.Ctx) error {
 		update["$unset"] = bson.M{"permissions.calculator.sheets": ""}
 	}
 
+	var store entity.StoreEntity
+	if data.StoreId != nil {
+		storeColl := database.GetCollection("store")
+		err = storeColl.FindOne(ctx, bson.M{"_id": data.StoreId}).Decode(&store)
+		if err != nil {
+			if err == mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusNotFound).JSON(websiteUsers.AddUserResDto{
+					Status:  false,
+					Message: "store not found",
+				})
+			}
+			return c.Status(fiber.StatusInternalServerError).JSON(websiteUsers.AddUserResDto{
+				Status:  false,
+				Message: "Failed to fetch store from MongoDB: " + err.Error(),
+			})
+		}
+	}
+
 	if user.Role != "admin" {
 		update["$set"].(bson.M)["position"] = data.Position
 		update["$set"].(bson.M)["positionShortName"] = data.PositionShortName
-		update["$set"].(bson.M)["storeName"] = data.StoreName
+		update["$set"].(bson.M)["store.id"] = store.Id
+		update["$set"].(bson.M)["store.storeName"] = store.StoreName
 		update["$set"].(bson.M)["zipCode"] = data.ZipCode
 		update["$set"].(bson.M)["tspId"] = data.TspId
 		update["$set"].(bson.M)["salesPermissions"] = data.SalesPermissions

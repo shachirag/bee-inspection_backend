@@ -8,6 +8,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
@@ -23,8 +25,30 @@ func FetchCustomersBySale(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	customerFilter := bson.M{"userId": middlewareData.Id}
+	var userData entity.UserEntity
 
+	userColl := database.GetCollection("user")
+
+	err := userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(sales.CustomerResDto{
+				Status:  false,
+				Message: "user not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.CustomerResDto{
+			Status:  false,
+			Message: "Failed to fetch user from MongoDB: " + err.Error(),
+		})
+	}
+
+	var storeId primitive.ObjectID
+	if userData.Store != nil {
+		storeId = userData.Store.Id
+	}
+
+	customerFilter := bson.M{"storeId": storeId}
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 	cursor, err := customerColl.Find(ctx, customerFilter, sortOptions)
 	if err != nil {
