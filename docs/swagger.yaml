@@ -461,6 +461,13 @@ definitions:
       status:
         type: boolean
     type: object
+  sales.DeleteSaleResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   sales.GetSalesBySaleIdRes:
     properties:
       data:
@@ -2230,6 +2237,32 @@ paths:
           schema:
             $ref: '#/definitions/sales.AddSalesResDto'
       summary: add sales
+      tags:
+      - customer
+  /customer/sales/delete-sale:
+    delete:
+      consumes:
+      - application/json
+      description: Delete sale
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: saleId
+        in: query
+        name: saleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.DeleteSaleResDto'
+      summary: Delete sale
       tags:
       - customer
   /customer/sales/get-carriers:

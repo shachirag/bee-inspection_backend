@@ -1153,6 +1153,45 @@ const docTemplate = `{
                 }
             }
         },
+        "/customer/sales/delete-sale": {
+            "delete": {
+                "description": "Delete sale",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "Delete sale",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "saleId",
+                        "name": "saleId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.DeleteSaleResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customer/sales/get-carriers": {
             "get": {
                 "description": "get careers",
@@ -2537,6 +2576,17 @@ const docTemplate = `{
                         "$ref": "#/definitions/sales.CustomerRes"
                     }
                 },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "sales.DeleteSaleResDto": {
+            "type": "object",
+            "properties": {
                 "message": {
                     "type": "string"
                 },
