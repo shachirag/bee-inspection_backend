@@ -3,6 +3,7 @@ package sales
 import (
 	"math"
 	"strconv"
+	"strings"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/dto/middleware"
@@ -16,22 +17,48 @@ import (
 )
 
 // @Summary Fetch sales
-// @Description Fetch sales
+// @Description Fetch sales with filters, sorting, and pagination
 // @Tags customer
 // @Accept application/json
 //
-//	@Param Authorization header	string true	"Authentication header"
-//
-// @Param page query int false "Page no. to fetch the products for 1"
-// @Param perPage query int false "Limit of products to fetch is 15"
-// @Param storeName query string false "storeName"
+// @Param Authorization header string true "Authentication header"
+// @Param page query int false "Page number to fetch, default is 1"
+// @Param perPage query int false "Number of records per page, default is 15"
+// @Param sortBy query string false "Field to sort by (e.g., 'createdAt', 'storeName', etc.), default is 'createdAt'"
+// @Param sortOrder query string false "Sort order ('ascending' or 'descending'), default is 'ascending'"
+// @Param storeName query string false "Filter by store name (case insensitive), can include multiple values separated by commas"
+// @Param number query string false "Filter by number, can include multiple values separated by commas"
+// @Param vpOrderNumber query string false "Filter by VP order number, can include multiple values separated by commas"
+// @Param repName query string false "Filter by representative name, can include multiple values separated by commas"
+// @Param modelSku query string false "Filter by model SKU common name, can include multiple values separated by commas"
+// @Param imei query string false "Filter by IMEI, can include multiple values separated by commas"
+// @Param planValue query string false "Filter by plan value, can include multiple values separated by commas"
+// @Param firstPayment query string false "Filter by first payment amount, can include multiple values separated by commas"
+// @Param portName query string false "Filter by port name, can include multiple values separated by commas"
+// @Param carrierName query string false "Filter by carrier name, can include multiple values separated by commas"
+// @Param sim query string false "Filter by SIM, can include multiple values separated by commas"
+// @Param idVerified query string false "Filter by ID verification status, can include multiple values separated by commas"
+// @Param type query string false "Filter by type, can include multiple values separated by commas"
 // @Produce json
 // @Success 200 {object} sales.GetSalesPaginationRes
+// @Failure 404 {object} sales.GetSalesPaginationRes "Sales not found"
+// @Failure 500 {object} sales.GetSalesPaginationRes "Internal server error"
 // @Router /customer/sales/listing [get]
 func FetcSalesWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "15"))
 	storeName := c.Query("storeName", "")
+	sortBy := c.Query("sortBy", "createdAt")
+	sortOrder := c.Query("sortOrder", "ascending")
+
+	var sortDirection int
+	if sortOrder == "ascending" {
+		sortDirection = 1
+	} else if sortOrder == "descending" {
+		sortDirection = -1
+	} else {
+		sortDirection = 1
+	}
 
 	salesColl := database.GetCollection("sale")
 
@@ -46,12 +73,75 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		filter["user.storeName"] = primitive.Regex{Pattern: storeName, Options: "i"}
 	}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	filterableFields := map[string]string{
+		"number":        "number",
+		"vpOrderNumber": "vpOrderNumber",
+		"repName":       "user.firstName",
+		"modelSku":      "modelSku.commonName",
+		"imei":          "imei",
+		"planValue":     "plan.value",
+		"firstPayment":  "monthly",
+		"portName":      "port.name",
+		"carrierName":   "career.name",
+		"sim":           "sim",
+		"idVerified":    "idVerify",
+		"type":          "type",
+	}
+
+	for key, mongoKey := range filterableFields {
+		if queryValue := c.Query(key, ""); queryValue != "" {
+			values := strings.Split(queryValue, ",")
+			filter[mongoKey] = bson.M{"$in": values}
+		}
+	}
+
+	sortOptions := bson.M{}
+
+	switch sortBy {
+	case "storeName":
+		sortOptions["user.storeName"] = sortDirection
+	case "createdAt":
+		sortOptions["createdAt"] = sortDirection
+	case "updatedAt":
+		sortOptions["updatedAt"] = sortDirection
+	case "number":
+		sortOptions["number"] = sortDirection
+	case "vpOrderNumber":
+		sortOptions["vpOrderNumber"] = sortDirection
+	case "status":
+		sortOptions["status"] = sortDirection
+	case "repName":
+		sortOptions["user.firstName"] = sortDirection
+	case "saleId":
+		sortOptions["saleId"] = sortDirection
+	case "line":
+		sortOptions["line"] = sortDirection
+	case "modelSku":
+		sortOptions["modelSku.commonName"] = sortDirection
+	case "imei":
+		sortOptions["imei"] = sortDirection
+	case "planValue":
+		sortOptions["plan.value"] = sortDirection
+	case "firstPayment":
+		sortOptions["monthly"] = sortDirection
+	case "portName":
+		sortOptions["port.name"] = sortDirection
+	case "carrierName":
+		sortOptions["career.name"] = sortDirection
+	case "sim":
+		sortOptions["sim"] = sortDirection
+	case "idVerified":
+		sortOptions["idVerify"] = sortDirection
+	case "type":
+		sortOptions["type"] = sortDirection
+	default:
+		sortOptions["createdAt"] = sortDirection
+	}
 
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
 
-	cursor, err := salesColl.Find(ctx, filter, findOptions, sortOptions)
+	cursor, err := salesColl.Find(ctx, filter, findOptions, options.Find().SetSort(sortOptions))
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(sales.GetSalesPaginationRes{
@@ -94,7 +184,6 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		salesRes := sales.GetSalesRes{
 			Id:            salesData.Id,
 			Type:          salesData.Type,
-			SaleId:        salesData.SaleId,
 			VpOrderNumber: salesData.VpOrderNumber,
 			TspId:         salesData.User.TspId,
 			Store: &sales.Store{
@@ -116,6 +205,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			Plan:         salesData.Plan.Name,
 			PlanValue:    salesData.Plan.Value,
 			FirstPayment: salesData.Monthly,
+			SaleId:       salesData.SaleId,
 		}
 
 		response.SalesRes = append(response.SalesRes, salesRes)

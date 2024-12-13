@@ -43,6 +43,8 @@ func AddSales(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	customerId := primitive.NewObjectID()
+
 	var userData entity.UserEntity
 	userColl := database.GetCollection("user")
 	err = userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
@@ -91,6 +93,7 @@ func AddSales(c *fiber.Ctx) error {
 			SaleId:        saleId,
 			DisplayedDate: displayedDate,
 			VpOrderNumber: sale.VpOrderNumber,
+			CustomerId:    customerId,
 			User: entity.User{
 				Id:        middlewareData.Id,
 				FirstName: userData.FirstName,
@@ -163,7 +166,7 @@ func AddSales(c *fiber.Ctx) error {
 	} else if data.Type == "newCustomer" {
 		if data.NewCustomer != nil {
 			newCustomer := entity.CustomerEntity{
-				Id:        primitive.NewObjectID(),
+				Id:        customerId,
 				Name:      data.NewCustomer.Name,
 				Email:     data.NewCustomer.Email,
 				Address:   data.NewCustomer.Address,

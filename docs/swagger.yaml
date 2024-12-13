@@ -493,8 +493,10 @@ definitions:
       autoPay:
         type: boolean
       carrier:
+        description: done
         type: string
       dateTime:
+        description: done
         type: string
       firstPayment:
         type: number
@@ -505,32 +507,44 @@ definitions:
       imei:
         type: string
       line:
+        description: done
         type: string
       modelSku:
+        description: done
         type: string
       number:
+        description: done
         type: string
       plan:
+        description: done
         type: string
       planValue:
+        description: done
         type: number
       port:
+        description: done
         type: string
       repId:
         type: string
       repName:
+        description: done
         type: string
       saleId:
         type: string
       sim:
         type: string
       store:
-        $ref: '#/definitions/sales.Store'
+        allOf:
+        - $ref: '#/definitions/sales.Store'
+        description: done
       tspId:
+        description: done
         type: string
       type:
+        description: done
         type: string
       vpOrderNumber:
+        description: done
         type: string
     type: object
   sales.ModelSku:
@@ -650,6 +664,8 @@ definitions:
         type: boolean
       carrier:
         $ref: '#/definitions/sales.CareerReq'
+      id:
+        type: string
       idVerify:
         type: boolean
       imei:
@@ -2239,6 +2255,31 @@ paths:
       summary: add sales
       tags:
       - customer
+  /customer/sales/all-sales-listing:
+    get:
+      consumes:
+      - application/json
+      description: Fetch sales
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: type (e.g., storeName, plan, carrier, etc.)
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.GetSalesPaginationRes'
+      summary: Fetch sales
+      tags:
+      - customer
   /customer/sales/delete-sale:
     delete:
       consumes:
@@ -2385,30 +2426,104 @@ paths:
     get:
       consumes:
       - application/json
-      description: Fetch sales
+      description: Fetch sales with filters, sorting, and pagination
       parameters:
       - description: Authentication header
         in: header
         name: Authorization
         required: true
         type: string
-      - description: Page no. to fetch the products for 1
+      - description: Page number to fetch, default is 1
         in: query
         name: page
         type: integer
-      - description: Limit of products to fetch is 15
+      - description: Number of records per page, default is 15
         in: query
         name: perPage
         type: integer
-      - description: storeName
+      - description: Field to sort by (e.g., 'createdAt', 'storeName', etc.), default
+          is 'createdAt'
+        in: query
+        name: sortBy
+        type: string
+      - description: Sort order ('ascending' or 'descending'), default is 'ascending'
+        in: query
+        name: sortOrder
+        type: string
+      - description: Filter by store name (case insensitive), can include multiple
+          values separated by commas
         in: query
         name: storeName
+        type: string
+      - description: Filter by number, can include multiple values separated by commas
+        in: query
+        name: number
+        type: string
+      - description: Filter by VP order number, can include multiple values separated
+          by commas
+        in: query
+        name: vpOrderNumber
+        type: string
+      - description: Filter by representative name, can include multiple values separated
+          by commas
+        in: query
+        name: repName
+        type: string
+      - description: Filter by model SKU common name, can include multiple values
+          separated by commas
+        in: query
+        name: modelSku
+        type: string
+      - description: Filter by IMEI, can include multiple values separated by commas
+        in: query
+        name: imei
+        type: string
+      - description: Filter by plan value, can include multiple values separated by
+          commas
+        in: query
+        name: planValue
+        type: string
+      - description: Filter by first payment amount, can include multiple values separated
+          by commas
+        in: query
+        name: firstPayment
+        type: string
+      - description: Filter by port name, can include multiple values separated by
+          commas
+        in: query
+        name: portName
+        type: string
+      - description: Filter by carrier name, can include multiple values separated
+          by commas
+        in: query
+        name: carrierName
+        type: string
+      - description: Filter by SIM, can include multiple values separated by commas
+        in: query
+        name: sim
+        type: string
+      - description: Filter by ID verification status, can include multiple values
+          separated by commas
+        in: query
+        name: idVerified
+        type: string
+      - description: Filter by type, can include multiple values separated by commas
+        in: query
+        name: type
         type: string
       produces:
       - application/json
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/sales.GetSalesPaginationRes'
+        "404":
+          description: Sales not found
+          schema:
+            $ref: '#/definitions/sales.GetSalesPaginationRes'
+        "500":
+          description: Internal server error
           schema:
             $ref: '#/definitions/sales.GetSalesPaginationRes'
       summary: Fetch sales

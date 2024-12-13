@@ -22,26 +22,26 @@ type SalesPaginationResponse struct {
 
 type GetSalesRes struct {
 	Id            primitive.ObjectID `json:"id" bson:"id"`
-	Type          string             `json:"type" bson:"type"`
-	SaleId        string             `json:"saleId" bson:"saleId"`
-	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`
-	TspId         *string            `json:"tspId" bson:"tspId"`
-	Store         *Store             `json:"store" bson:"store"`
-	RepName       string             `json:"repName" bson:"repName"`
+	Type          string             `json:"type" bson:"type"`                   //done
+	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"` //done
+	TspId         *string            `json:"tspId" bson:"tspId"`                 //done
+	Store         *Store             `json:"store" bson:"store"`                 //done
+	RepName       string             `json:"repName" bson:"repName"`             //done
 	RepId         string             `json:"repId" bson:"repId"`
-	DateTime      time.Time          `json:"dateTime" bson:"dateTime"`
-	Number        string             `json:"number" bson:"number"`
-	ModelSku      string             `json:"modelSku" bson:"modelSku"`
+	DateTime      time.Time          `json:"dateTime" bson:"dateTime"` //done
+	Number        string             `json:"number" bson:"number"`     //done
+	ModelSku      string             `json:"modelSku" bson:"modelSku"` //done
 	Imei          string             `json:"imei" bson:"imei"`
 	Sim           string             `json:"sim" bson:"sim"`
 	IdVerified    bool               `json:"idVerified" bson:"idVerified"`
 	AutoPay       bool               `json:"autoPay" bson:"autoPay"`
-	Carrier       string             `json:"carrier" bson:"carrier"`
-	Port          string             `json:"port" bson:"port"`
-	Line          string             `json:"line" bson:"line"`
-	Plan          string             `json:"plan" bson:"plan"`
-	PlanValue     float64            `json:"planValue" bson:"planValue"`
+	Carrier       string             `json:"carrier" bson:"carrier"`     //done
+	Port          string             `json:"port" bson:"port"`           //done
+	Line          string             `json:"line" bson:"line"`           //done
+	Plan          string             `json:"plan" bson:"plan"`           //done
+	PlanValue     float64            `json:"planValue" bson:"planValue"` //done
 	FirstPayment  float64            `json:"firstPayment" bson:"firstPayment"`
+	SaleId        string             `json:"saleId" bson:"saleId"`
 }
 
 type Store struct {

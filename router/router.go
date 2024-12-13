@@ -21,6 +21,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	// app.Get("/addIsDeleted", scripts.AddIsDeletedInSaleCollection)
 	// app.Get("/script", scripts.AddDatesinSalentryCollOnlyForPlanAndPort)
 	app.Get("/get-all-stores", auth.FetchAllStores)
+	// app.Get("/get-all-sales", sales.GetAllSalesWithoutPagination)
 
 	/* ---------- HEALTH ---------- */
 	// app.Get("/get-data", incidentsHandlers.UpdatePermissionsForSalesMembers)
@@ -66,6 +67,8 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerSales.Get("/get-plans", sales.FetchPlans)
 	customerSales.Post("/add-sales", sales.AddSales)
 	customerSales.Get("/listing", sales.FetcSalesWithPagination)
+	customerSales.Get("/get-all-sales", sales.GetAllSalesWithCustomResponse)
+	customerSales.Put("/update-sale", sales.EditSales)
 
 	admin := app.Group("/admin")
 	admin.Get("/get-sheets-data", websiteUsersHandlers.FetchSheetsData)

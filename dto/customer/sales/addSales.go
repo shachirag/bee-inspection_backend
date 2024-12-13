@@ -10,29 +10,33 @@ type AddSalesReqDto struct {
 	Sales         []Sales             `json:"sales" bson:"sales"`
 }
 
-type NewCustomer struct {
-	Name    string `json:"name" bson:"name"`
-	Email   string `json:"email" bson:"email"`
-	Address string `json:"address" bson:"address"`
+type EditSalesReqDto struct {
+	DisplayDate   string              `json:"displayDate" bson:"displayDate"`
+	OldCustomerId *primitive.ObjectID `json:"oldCustomerId" bson:"oldCustomerId"`
+	NewCustomer   *NewCustomer        `json:"newCustomer" bson:"newCustomer"`
+	RemoveSale    []string            `json:"removeSale" bson:"removeSale"`
+	Sales         []Sales             `json:"sales" bson:"sales"`
+	Type          string              `json:"type" bson:"type"`
 }
 
 type Sales struct {
-	Line          string      `json:"line" bson:"line"`
-	VpOrderNumber string      `json:"vpOrderNumber" bson:"vpOrderNumber"`
-	Plan          PlanReq     `json:"plan" bson:"plan"`
-	Number        string      `json:"number" bson:"number"`
-	ModelSku      ModelSkuReq `json:"modelSku" bson:"modelSku"`
-	Imei          string      `json:"imei" bson:"imei"`
-	Sim           string      `json:"sim" bson:"sim"`
-	Career        CareerReq   `json:"carrier" bson:"carrier"`
-	Port          PortReq     `json:"port" bson:"port"`
-	IdVerify      bool        `json:"idVerify" bson:"idVerify"`
-	Autopay       bool        `json:"autopay" bson:"autopay"`
-	Today         float64     `json:"today" bson:"today"`
-	Monthly       float64     `json:"monthly" bson:"monthly"`
-	Pins          *string     `json:"pins,omitempty" bson:"pins,omitempty"`
-	Notes         *string     `json:"notes,omitempty" bson:"notes,omitempty"`
-	Type          string      `json:"type" bson:"type"`
+	Id            *primitive.ObjectID `json:"id" bson:"_id"`
+	Line          string              `json:"line" bson:"line"`
+	VpOrderNumber string              `json:"vpOrderNumber" bson:"vpOrderNumber"`
+	Plan          PlanReq             `json:"plan" bson:"plan"`
+	Number        string              `json:"number" bson:"number"`
+	ModelSku      ModelSkuReq         `json:"modelSku" bson:"modelSku"`
+	Imei          string              `json:"imei" bson:"imei"`
+	Sim           string              `json:"sim" bson:"sim"`
+	Career        CareerReq           `json:"carrier" bson:"carrier"`
+	Port          PortReq             `json:"port" bson:"port"`
+	IdVerify      bool                `json:"idVerify" bson:"idVerify"`
+	Autopay       bool                `json:"autopay" bson:"autopay"`
+	Today         float64             `json:"today" bson:"today"`
+	Monthly       float64             `json:"monthly" bson:"monthly"`
+	Pins          *string             `json:"pins,omitempty" bson:"pins,omitempty"`
+	Notes         *string             `json:"notes,omitempty" bson:"notes,omitempty"`
+	Type          string              `json:"type" bson:"type"`
 }
 
 type PlanReq struct {
@@ -59,4 +63,10 @@ type PortReq struct {
 type AddSalesResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
+}
+
+type NewCustomer struct {
+	Name    string `json:"name" bson:"name"`
+	Email   string `json:"email" bson:"email"`
+	Address string `json:"address" bson:"address"`
 }

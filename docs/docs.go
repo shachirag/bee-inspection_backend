@@ -1153,6 +1153,44 @@ const docTemplate = `{
                 }
             }
         },
+        "/customer/sales/all-sales-listing": {
+            "get": {
+                "description": "Fetch sales",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "Fetch sales",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "type (e.g., storeName, plan, carrier, etc.)",
+                        "name": "type",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.GetSalesPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
         "/customer/sales/delete-sale": {
             "delete": {
                 "description": "Delete sale",
@@ -1373,7 +1411,7 @@ const docTemplate = `{
         },
         "/customer/sales/listing": {
             "get": {
-                "description": "Fetch sales",
+                "description": "Fetch sales with filters, sorting, and pagination",
                 "consumes": [
                     "application/json"
                 ],
@@ -1394,26 +1432,122 @@ const docTemplate = `{
                     },
                     {
                         "type": "integer",
-                        "description": "Page no. to fetch the products for 1",
+                        "description": "Page number to fetch, default is 1",
                         "name": "page",
                         "in": "query"
                     },
                     {
                         "type": "integer",
-                        "description": "Limit of products to fetch is 15",
+                        "description": "Number of records per page, default is 15",
                         "name": "perPage",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "description": "storeName",
+                        "description": "Field to sort by (e.g., 'createdAt', 'storeName', etc.), default is 'createdAt'",
+                        "name": "sortBy",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sort order ('ascending' or 'descending'), default is 'ascending'",
+                        "name": "sortOrder",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by store name (case insensitive), can include multiple values separated by commas",
                         "name": "storeName",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by number, can include multiple values separated by commas",
+                        "name": "number",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by VP order number, can include multiple values separated by commas",
+                        "name": "vpOrderNumber",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by representative name, can include multiple values separated by commas",
+                        "name": "repName",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by model SKU common name, can include multiple values separated by commas",
+                        "name": "modelSku",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by IMEI, can include multiple values separated by commas",
+                        "name": "imei",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by plan value, can include multiple values separated by commas",
+                        "name": "planValue",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by first payment amount, can include multiple values separated by commas",
+                        "name": "firstPayment",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by port name, can include multiple values separated by commas",
+                        "name": "portName",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by carrier name, can include multiple values separated by commas",
+                        "name": "carrierName",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by SIM, can include multiple values separated by commas",
+                        "name": "sim",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by ID verification status, can include multiple values separated by commas",
+                        "name": "idVerified",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by type, can include multiple values separated by commas",
+                        "name": "type",
                         "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.GetSalesPaginationRes"
+                        }
+                    },
+                    "404": {
+                        "description": "Sales not found",
+                        "schema": {
+                            "$ref": "#/definitions/sales.GetSalesPaginationRes"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
                         "schema": {
                             "$ref": "#/definitions/sales.GetSalesPaginationRes"
                         }
@@ -2633,9 +2767,11 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "carrier": {
+                    "description": "done",
                     "type": "string"
                 },
                 "dateTime": {
+                    "description": "done",
                     "type": "string"
                 },
                 "firstPayment": {
@@ -2651,27 +2787,34 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "line": {
+                    "description": "done",
                     "type": "string"
                 },
                 "modelSku": {
+                    "description": "done",
                     "type": "string"
                 },
                 "number": {
+                    "description": "done",
                     "type": "string"
                 },
                 "plan": {
+                    "description": "done",
                     "type": "string"
                 },
                 "planValue": {
+                    "description": "done",
                     "type": "number"
                 },
                 "port": {
+                    "description": "done",
                     "type": "string"
                 },
                 "repId": {
                     "type": "string"
                 },
                 "repName": {
+                    "description": "done",
                     "type": "string"
                 },
                 "saleId": {
@@ -2681,15 +2824,23 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "store": {
-                    "$ref": "#/definitions/sales.Store"
+                    "description": "done",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/sales.Store"
+                        }
+                    ]
                 },
                 "tspId": {
+                    "description": "done",
                     "type": "string"
                 },
                 "type": {
+                    "description": "done",
                     "type": "string"
                 },
                 "vpOrderNumber": {
+                    "description": "done",
                     "type": "string"
                 }
             }
@@ -2875,6 +3026,9 @@ const docTemplate = `{
                 },
                 "carrier": {
                     "$ref": "#/definitions/sales.CareerReq"
+                },
+                "id": {
+                    "type": "string"
                 },
                 "idVerify": {
                     "type": "boolean"
