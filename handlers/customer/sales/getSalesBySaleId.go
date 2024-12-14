@@ -1,12 +1,14 @@
 package sales
 
 import (
+	"fmt"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/entity"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
@@ -53,33 +55,56 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 		}
 		allSales = append(allSales, sales.SalesBySaleIdResponse{
 			Id:            sale.Id,
+			CustomerId:    sale.CustomerId,
 			Line:          sale.Line,
 			VpOrderNumber: sale.VpOrderNumber,
-			ModelSku: sales.ModelSku{
-				Id:         sale.ModelSku.Id,
-				CommonName: sale.ModelSku.CommonName,
+			ModelSku: sales.ModelSkuReq{
+				Id:   sale.ModelSku.Id,
+				Name: sale.ModelSku.CommonName,
 			},
-			Imei:       sale.Imei,
-			Sim:        sale.Sim,
-			IdVerified: sale.IdVerify,
-			AutoPay:    sale.Autopay,
+			DisplayDate: sale.DisplayedDate,
+			Imei:        sale.Imei,
+			Sim:         sale.Sim,
+			IdVerify:    sale.IdVerify,
+			Autopay:     sale.Autopay,
 			Carrier: sales.Carrier{
 				Id:   sale.Career.Id,
 				Name: sale.Career.Name,
 			},
-			Port: sales.Port{
+			Port: sales.PortReq{
 				Id:   sale.Port.Id,
 				Name: sale.Port.Name,
 			},
-			Plan: sales.Plan{
+			Plan: sales.PlanReq{
 				Id:    sale.Plan.Id,
 				Name:  sale.Plan.Name,
 				Value: sale.Plan.Value,
 			},
 			Monthly: sale.Monthly,
 			Today:   sale.Today,
-			Pin:     pins,
-			Notes:   notes,
+			Type:    sale.Type,
+			Pins:    &pins,
+			Notes:   &notes,
+			Number:  sale.Number,
+		})
+	}
+
+	var customerData entity.CustomerEntity
+	customerColl := database.GetCollection("customer")
+
+	fmt.Println(salesData[0].CustomerId)
+
+	err = customerColl.FindOne(ctx, bson.M{"_id": salesData[0].CustomerId}).Decode(&customerData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(sales.GetSalesBySaleIdRes{
+				Status:  false,
+				Message: "Customer not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesBySaleIdRes{
+			Status:  false,
+			Message: "Failed to fetch customer from MongoDB: " + err.Error(),
 		})
 	}
 
@@ -87,14 +112,26 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusOK).JSON(sales.GetSalesBySaleIdRes{
 			Status:  true,
 			Message: "No sale found",
-			Data:    []sales.SalesBySaleIdResponse{},
+			CustomerData: sales.CustomerNewRes{
+				Id:      customerData.Id,
+				Name:    customerData.Name,
+				Email:   customerData.Email,
+				Address: customerData.Address,
+			},
+			Data: []sales.SalesBySaleIdResponse{},
 		})
 	}
 
 	response := sales.GetSalesBySaleIdRes{
 		Status:  true,
 		Message: "Sales fetched successfully",
-		Data:    allSales,
+		CustomerData: sales.CustomerNewRes{
+			Id:      customerData.Id,
+			Name:    customerData.Name,
+			Email:   customerData.Email,
+			Address: customerData.Address,
+		},
+		Data: allSales,
 	}
 
 	return c.Status(fiber.StatusOK).JSON(response)

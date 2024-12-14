@@ -20,12 +20,13 @@ type EditSalesReqDto struct {
 }
 
 type EditSalesChiragReqDto struct {
-	Type            string               `json:"type" bson:"type"`
-	OldCustomerId   *primitive.ObjectID  `json:"oldCustomerId" bson:"oldCustomerId"`
-	NewCustomer     *NewCustomer         `json:"newCustomer" bson:"newCustomer"`
-	DisplayDate     string               `json:"displayDate" bson:"displayDate"`
-	Sales           []Sales              `json:"sales" bson:"sales"`
-	RemoveSaleByIds []primitive.ObjectID `json:"removeSaleByIds" bson:"removeSaleByIds"`
+	Type          string              `json:"type" bson:"type"`
+	OldCustomerId *primitive.ObjectID `json:"oldCustomerId" bson:"oldCustomerId"`
+	NewCustomer   *NewCustomer        `json:"newCustomer" bson:"newCustomer"`
+	DisplayDate   string              `json:"displayDate" bson:"displayDate"`
+	Sales         []Sales             `json:"sales" bson:"sales"`
+	RemoveSale    []string            `json:"removeSale" bson:"removeSale"`
+	// RemoveSaleByIds []primitive.ObjectID `json:"removeSaleByIds" bson:"removeSaleByIds"`
 }
 
 type Sales struct {

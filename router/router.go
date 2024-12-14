@@ -69,6 +69,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerSales.Get("/listing", sales.FetcSalesWithPagination)
 	customerSales.Get("/get-all-sales", sales.GetAllSalesWithCustomResponse)
 	customerSales.Put("/update-sale", sales.EditSales)
+	customerSales.Delete("/delete-sale", sales.DeleteSale)
 
 	admin := app.Group("/admin")
 	admin.Get("/get-sheets-data", websiteUsersHandlers.FetchSheetsData)

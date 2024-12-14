@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
+	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"time"
 
@@ -17,8 +18,10 @@ import (
 func EditSales(c *fiber.Ctx) error {
 	var (
 		salesColl = database.GetCollection("sale")
-		data      sales.EditSalesReqDto
+		data      sales.EditSalesChiragReqDto
 	)
+
+	middlewareData := middleware.GetMiddlewareData(c)
 
 	saleId := c.Query("saleId")
 	if saleId == "" {
@@ -42,6 +45,29 @@ func EditSales(c *fiber.Ctx) error {
 			Status:  false,
 			Message: "Invalid display date format: " + err.Error(),
 		})
+	}
+
+	var userData entity.UserEntity
+	userColl := database.GetCollection("user")
+	err = userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "user not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+			Status:  false,
+			Message: "Failed to fetch user from MongoDB: " + err.Error(),
+		})
+	}
+
+	var storeId primitive.ObjectID
+	var storeName string
+	if userData.Store != nil {
+		storeId = userData.Store.Id
+		storeName = userData.Store.StoreName
 	}
 
 	objectIds := []primitive.ObjectID{}
@@ -86,6 +112,28 @@ func EditSales(c *fiber.Ctx) error {
 		})
 	}
 
+	if data.NewCustomer != nil {
+		id := primitive.NewObjectID()
+		newCustomer := entity.CustomerEntity{
+			Id:        id,
+			Name:      data.NewCustomer.Name,
+			Email:     data.NewCustomer.Email,
+			Address:   data.NewCustomer.Address,
+			CreatedAt: time.Now().UTC(),
+			UserId:    middlewareData.Id,
+			StoreId:   storeId,
+			UpdatedAt: time.Now().UTC(),
+		}
+
+		_, err = database.GetCollection("customer").InsertOne(ctx, newCustomer)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "Failed to create new customer: " + err.Error(),
+			})
+		}
+	}
+
 	var existingSales []entity.SalesEntity
 	if err := cursor.All(c.Context(), &existingSales); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
@@ -114,7 +162,16 @@ func EditSales(c *fiber.Ctx) error {
 			DisplayedDate: displayedDate,
 			VpOrderNumber: sale.VpOrderNumber,
 			CustomerId:    existingSales[0].CustomerId,
-			User:          existingSales[0].User,
+			User: entity.User{
+				Id:        middlewareData.Id,
+				FirstName: userData.FirstName,
+				LastName:  userData.LastName,
+				Store: &entity.Store{
+					Id:        storeId,
+					StoreName: storeName,
+				},
+				TspId: userData.TspId,
+			},
 			Plan: entity.Plan{
 				Id:    sale.Plan.Id,
 				Name:  sale.Plan.Name,

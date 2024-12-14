@@ -1399,6 +1399,14 @@ const docTemplate = `{
                     "customer"
                 ],
                 "summary": "get customers",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "search by name",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2690,6 +2698,23 @@ const docTemplate = `{
                 }
             }
         },
+        "sales.CustomerNewRes": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "sales.CustomerRes": {
             "type": "object",
             "properties": {
@@ -2732,6 +2757,9 @@ const docTemplate = `{
         "sales.GetSalesBySaleIdRes": {
             "type": "object",
             "properties": {
+                "customerData": {
+                    "$ref": "#/definitions/sales.CustomerNewRes"
+                },
                 "data": {
                     "type": "array",
                     "items": {
@@ -2845,17 +2873,6 @@ const docTemplate = `{
                 }
             }
         },
-        "sales.ModelSku": {
-            "type": "object",
-            "properties": {
-                "commonName": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                }
-            }
-        },
         "sales.ModelSkuReq": {
             "type": "object",
             "properties": {
@@ -2909,20 +2926,6 @@ const docTemplate = `{
                 }
             }
         },
-        "sales.Plan": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "value": {
-                    "type": "number"
-                }
-            }
-        },
         "sales.PlanReq": {
             "type": "object",
             "properties": {
@@ -2965,17 +2968,6 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
-                }
-            }
-        },
-        "sales.Port": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
                 }
             }
         },
@@ -3077,16 +3069,22 @@ const docTemplate = `{
         "sales.SalesBySaleIdResponse": {
             "type": "object",
             "properties": {
-                "autoPay": {
+                "autopay": {
                     "type": "boolean"
                 },
                 "carrier": {
                     "$ref": "#/definitions/sales.Carrier"
                 },
+                "customerId": {
+                    "type": "string"
+                },
+                "displayedDate": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
-                "idVerified": {
+                "idVerify": {
                     "type": "boolean"
                 },
                 "imei": {
@@ -3096,7 +3094,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "modelSku": {
-                    "$ref": "#/definitions/sales.ModelSku"
+                    "$ref": "#/definitions/sales.ModelSkuReq"
                 },
                 "monthly": {
                     "type": "number"
@@ -3104,20 +3102,26 @@ const docTemplate = `{
                 "notes": {
                     "type": "string"
                 },
-                "pin": {
+                "number": {
+                    "type": "string"
+                },
+                "pins": {
                     "type": "string"
                 },
                 "plan": {
-                    "$ref": "#/definitions/sales.Plan"
+                    "$ref": "#/definitions/sales.PlanReq"
                 },
                 "port": {
-                    "$ref": "#/definitions/sales.Port"
+                    "$ref": "#/definitions/sales.PortReq"
                 },
                 "sim": {
                     "type": "string"
                 },
                 "today": {
                     "type": "number"
+                },
+                "type": {
+                    "type": "string"
                 },
                 "vpOrderNumber": {
                     "type": "string"

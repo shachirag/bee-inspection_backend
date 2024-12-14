@@ -18,10 +18,13 @@ import (
 // @Tags customer
 // @Accept application/json
 // @Produce json
+// @Param search query string false "search by name"
 // @Success 200 {object} sales.CustomerResDto
 // @Router /customer/sales/get-store-customers [get]
 func FetchCustomersByStore(c *fiber.Ctx) error {
 	customerColl := database.GetCollection("customer")
+
+	search := c.Query("search", "")
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
@@ -47,8 +50,12 @@ func FetchCustomersByStore(c *fiber.Ctx) error {
 	if userData.Store != nil {
 		storeId = userData.Store.Id
 	}
-
 	customerFilter := bson.M{"storeId": storeId}
+
+	if search != "" {
+		customerFilter["name"] = bson.M{"$regex": search, "$options": "i"}
+	}
+
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 	cursor, err := customerColl.Find(ctx, customerFilter, sortOptions)
 	if err != nil {

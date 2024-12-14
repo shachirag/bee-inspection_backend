@@ -1,31 +1,38 @@
 package sales
 
 import (
+	"time"
+
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 type GetSalesBySaleIdRes struct {
-	Status  bool                    `json:"status"`
-	Message string                  `json:"message"`
-	Data    []SalesBySaleIdResponse `json:"data"`
+	Status       bool                    `json:"status"`
+	Message      string                  `json:"message"`
+	CustomerData CustomerNewRes          `json:"customerData"`
+	Data         []SalesBySaleIdResponse `json:"data"`
 }
 
 type SalesBySaleIdResponse struct {
-	Id            primitive.ObjectID `json:"id" bson:"id"`
+	Id            primitive.ObjectID `json:"id" bson:"_id"`
+	CustomerId    primitive.ObjectID `json:"customerId" bson:"customerId"`
+	Carrier       Carrier            `json:"carrier" bson:"carrier"`
+	DisplayDate   time.Time          `json:"displayedDate" bson:"displayedDate"`
 	Line          string             `json:"line" bson:"line"`
 	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`
-	ModelSku      ModelSku           `json:"modelSku" bson:"modelSku"`
+	Plan          PlanReq            `json:"plan" bson:"plan"`
+	Number        string             `json:"number" bson:"number"`
+	ModelSku      ModelSkuReq        `json:"modelSku" bson:"modelSku"`
 	Imei          string             `json:"imei" bson:"imei"`
 	Sim           string             `json:"sim" bson:"sim"`
-	IdVerified    bool               `json:"idVerified" bson:"idVerified"`
-	AutoPay       bool               `json:"autoPay" bson:"autoPay"`
-	Carrier       Carrier            `json:"carrier" bson:"carrier"`
-	Port          Port               `json:"port" bson:"port"`
-	Plan          Plan               `json:"plan" bson:"plan"`
-	Monthly       float64            `json:"monthly" bson:"monthly"`
-	Pin           string             `json:"pin" bson:"pin"`
-	Notes         string             `json:"notes" bson:"notes"`
+	Port          PortReq            `json:"port" bson:"port"`
+	IdVerify      bool               `json:"idVerify" bson:"idVerify"`
+	Autopay       bool               `json:"autopay" bson:"autopay"`
 	Today         float64            `json:"today" bson:"today"`
+	Monthly       float64            `json:"monthly" bson:"monthly"`
+	Pins          *string            `json:"pins,omitempty" bson:"pins,omitempty"`
+	Notes         *string            `json:"notes,omitempty" bson:"notes,omitempty"`
+	Type          string             `json:"type" bson:"type"`
 }
 
 type Plan struct {
@@ -47,4 +54,11 @@ type Carrier struct {
 type Port struct {
 	Id   primitive.ObjectID `json:"id" bson:"id"`
 	Name string             `json:"name" bson:"name"`
+}
+
+type CustomerNewRes struct {
+	Id      primitive.ObjectID `json:"id" bson:"id"`
+	Name    string             `json:"name" bson:"name"`
+	Email   string             `json:"email" bson:"email"`
+	Address string             `json:"address" bson:"address"`
 }

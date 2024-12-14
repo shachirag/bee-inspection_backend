@@ -50,6 +50,18 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	storeName := c.Query("storeName", "")
 	sortBy := c.Query("sortBy", "createdAt")
 	sortOrder := c.Query("sortOrder", "ascending")
+	number := c.Query("number", "")
+	vpOrderNumber := c.Query("vpOrderNumber", "")
+	repName := c.Query("repName", "")
+	modelSku := c.Query("modelSku", "")
+	imei := c.Query("imei", "")
+	planValue := c.Query("planValue", "")
+	firstPayment := c.Query("firstPayment", "")
+	portName := c.Query("portName", "")
+	carrierName := c.Query("carrierName", "")
+	sim := c.Query("sim", "")
+	idVerified := c.Query("idVerified", "")
+	typ := c.Query("type", "")
 
 	var sortDirection int
 	if sortOrder == "ascending" {
@@ -60,93 +72,82 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		sortDirection = 1
 	}
 
+	// MongoDB sales collection
 	salesColl := database.GetCollection("sale")
 
+	// Get middleware data (user info)
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	// Base filter for user ID and deleted status
 	filter := bson.M{
 		"user.id":   middlewareData.Id,
 		"isDeleted": false,
 	}
 
+	// Creating an $or condition for the filters
+	var orConditions []bson.M
+
 	if storeName != "" {
-		filter["user.storeName"] = primitive.Regex{Pattern: storeName, Options: "i"}
+		orConditions = append(orConditions, bson.M{"user.storeName": bson.M{"$regex": storeName, "$options": "i"}})
+	}
+	if number != "" {
+		orConditions = append(orConditions, bson.M{"number": bson.M{"$in": strings.Split(number, ",")}})
+	}
+	if vpOrderNumber != "" {
+		orConditions = append(orConditions, bson.M{"vpOrderNumber": bson.M{"$in": strings.Split(vpOrderNumber, ",")}})
+	}
+	if repName != "" {
+		orConditions = append(orConditions, bson.M{"user.firstName": bson.M{"$regex": repName, "$options": "i"}}, bson.M{"user.lastName": bson.M{"$regex": repName, "$options": "i"}})
+	}
+	if modelSku != "" {
+		orConditions = append(orConditions, bson.M{"modelSku.commonName": bson.M{"$in": strings.Split(modelSku, ",")}})
+	}
+	if imei != "" {
+		orConditions = append(orConditions, bson.M{"imei": bson.M{"$in": strings.Split(imei, ",")}})
+	}
+	if planValue != "" {
+		orConditions = append(orConditions, bson.M{"plan.value": bson.M{"$in": strings.Split(planValue, ",")}})
+	}
+	if firstPayment != "" {
+		orConditions = append(orConditions, bson.M{"monthly": bson.M{"$in": strings.Split(firstPayment, ",")}})
+	}
+	if portName != "" {
+		orConditions = append(orConditions, bson.M{"port.name": bson.M{"$in": strings.Split(portName, ",")}})
+	}
+	if carrierName != "" {
+		orConditions = append(orConditions, bson.M{"career.name": bson.M{"$in": strings.Split(carrierName, ",")}})
+	}
+	if sim != "" {
+		orConditions = append(orConditions, bson.M{"sim": bson.M{"$in": strings.Split(sim, ",")}})
+	}
+	if idVerified != "" {
+		orConditions = append(orConditions, bson.M{"idVerify": bson.M{"$in": strings.Split(idVerified, ",")}})
+	}
+	if typ != "" {
+		orConditions = append(orConditions, bson.M{"type": bson.M{"$in": strings.Split(typ, ",")}})
 	}
 
-	filterableFields := map[string]string{
-		"number":        "number",
-		"vpOrderNumber": "vpOrderNumber",
-		"repName":       "user.firstName",
-		"modelSku":      "modelSku.commonName",
-		"imei":          "imei",
-		"planValue":     "plan.value",
-		"firstPayment":  "monthly",
-		"portName":      "port.name",
-		"carrierName":   "career.name",
-		"sim":           "sim",
-		"idVerified":    "idVerify",
-		"type":          "type",
+	// Apply $or if any filters exist
+	if len(orConditions) > 0 {
+		filter["$or"] = orConditions
 	}
 
-	for key, mongoKey := range filterableFields {
-		if queryValue := c.Query(key, ""); queryValue != "" {
-			values := strings.Split(queryValue, ",")
-			filter[mongoKey] = bson.M{"$in": values}
-		}
-	}
+	// Define sorting
+	sortOptions := bson.D{{Key: sortBy, Value: sortDirection}}
 
-	sortOptions := bson.M{}
+	// Set options for MongoDB query
+	options := options.Find().
+		SetSkip(int64((page - 1) * limit)).
+		SetLimit(int64(limit)).
+		SetSort(sortOptions)
 
-	switch sortBy {
-	case "storeName":
-		sortOptions["user.storeName"] = sortDirection
-	case "createdAt":
-		sortOptions["createdAt"] = sortDirection
-	case "updatedAt":
-		sortOptions["updatedAt"] = sortDirection
-	case "number":
-		sortOptions["number"] = sortDirection
-	case "vpOrderNumber":
-		sortOptions["vpOrderNumber"] = sortDirection
-	case "status":
-		sortOptions["status"] = sortDirection
-	case "repName":
-		sortOptions["user.firstName"] = sortDirection
-	case "saleId":
-		sortOptions["saleId"] = sortDirection
-	case "line":
-		sortOptions["line"] = sortDirection
-	case "modelSku":
-		sortOptions["modelSku.commonName"] = sortDirection
-	case "imei":
-		sortOptions["imei"] = sortDirection
-	case "planValue":
-		sortOptions["plan.value"] = sortDirection
-	case "firstPayment":
-		sortOptions["monthly"] = sortDirection
-	case "portName":
-		sortOptions["port.name"] = sortDirection
-	case "carrierName":
-		sortOptions["career.name"] = sortDirection
-	case "sim":
-		sortOptions["sim"] = sortDirection
-	case "idVerified":
-		sortOptions["idVerify"] = sortDirection
-	case "type":
-		sortOptions["type"] = sortDirection
-	default:
-		sortOptions["createdAt"] = sortDirection
-	}
-
-	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
-
-	cursor, err := salesColl.Find(ctx, filter, findOptions, options.Find().SetSort(sortOptions))
+	// Fetch data from the collection
+	cursor, err := salesColl.Find(c.Context(), filter, options)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(sales.GetSalesPaginationRes{
 				Status:  false,
-				Message: "sales not found",
+				Message: "Sales not found",
 			})
 		}
 		return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesPaginationRes{
@@ -154,8 +155,9 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			Message: "Failed to fetch sales from MongoDB: " + err.Error(),
 		})
 	}
-	defer cursor.Close(ctx)
+	defer cursor.Close(c.Context())
 
+	// Prepare response structure
 	response := sales.SalesPaginationResponse{
 		Total:       0,
 		PerPage:     limit,
@@ -164,7 +166,8 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		SalesRes:    []sales.GetSalesRes{},
 	}
 
-	for cursor.Next(ctx) {
+	// Loop through the cursor and format the result
+	for cursor.Next(c.Context()) {
 		var salesData entity.SalesEntity
 		err := cursor.Decode(&salesData)
 		if err != nil {
@@ -209,10 +212,10 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 
 		response.SalesRes = append(response.SalesRes, salesRes)
-
 	}
 
-	totalCount, err := salesColl.CountDocuments(ctx, filter)
+	// Get the total count of matching documents
+	totalCount, err := salesColl.CountDocuments(c.Context(), filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesPaginationRes{
 			Status:  false,
@@ -220,12 +223,14 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
+	// Calculate total pages
 	response.Total = int(totalCount)
 	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
 
+	// Final response
 	finalResponse := sales.GetSalesPaginationRes{
 		Status:  true,
-		Message: "Sales fetched data",
+		Message: "Sales fetched successfully",
 		Data:    response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)

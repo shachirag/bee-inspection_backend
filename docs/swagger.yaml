@@ -443,6 +443,17 @@ definitions:
       name:
         type: string
     type: object
+  sales.CustomerNewRes:
+    properties:
+      address:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
   sales.CustomerRes:
     properties:
       id:
@@ -470,6 +481,8 @@ definitions:
     type: object
   sales.GetSalesBySaleIdRes:
     properties:
+      customerData:
+        $ref: '#/definitions/sales.CustomerNewRes'
       data:
         items:
           $ref: '#/definitions/sales.SalesBySaleIdResponse'
@@ -547,13 +560,6 @@ definitions:
         description: done
         type: string
     type: object
-  sales.ModelSku:
-    properties:
-      commonName:
-        type: string
-      id:
-        type: string
-    type: object
   sales.ModelSkuReq:
     properties:
       id:
@@ -588,15 +594,6 @@ definitions:
       name:
         type: string
     type: object
-  sales.Plan:
-    properties:
-      id:
-        type: string
-      name:
-        type: string
-      value:
-        type: number
-    type: object
   sales.PlanReq:
     properties:
       id:
@@ -625,13 +622,6 @@ definitions:
         type: string
       status:
         type: boolean
-    type: object
-  sales.Port:
-    properties:
-      id:
-        type: string
-      name:
-        type: string
     type: object
   sales.PortReq:
     properties:
@@ -697,34 +687,42 @@ definitions:
     type: object
   sales.SalesBySaleIdResponse:
     properties:
-      autoPay:
+      autopay:
         type: boolean
       carrier:
         $ref: '#/definitions/sales.Carrier'
+      customerId:
+        type: string
+      displayedDate:
+        type: string
       id:
         type: string
-      idVerified:
+      idVerify:
         type: boolean
       imei:
         type: string
       line:
         type: string
       modelSku:
-        $ref: '#/definitions/sales.ModelSku'
+        $ref: '#/definitions/sales.ModelSkuReq'
       monthly:
         type: number
       notes:
         type: string
-      pin:
+      number:
+        type: string
+      pins:
         type: string
       plan:
-        $ref: '#/definitions/sales.Plan'
+        $ref: '#/definitions/sales.PlanReq'
       port:
-        $ref: '#/definitions/sales.Port'
+        $ref: '#/definitions/sales.PortReq'
       sim:
         type: string
       today:
         type: number
+      type:
+        type: string
       vpOrderNumber:
         type: string
     type: object
@@ -2412,6 +2410,11 @@ paths:
       consumes:
       - application/json
       description: get customers
+      parameters:
+      - description: search by name
+        in: query
+        name: search
+        type: string
       produces:
       - application/json
       responses:
