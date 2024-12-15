@@ -72,64 +72,60 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		sortDirection = 1
 	}
 
-	// MongoDB sales collection
 	salesColl := database.GetCollection("sale")
 
-	// Get middleware data (user info)
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	// Base filter for user ID and deleted status
 	filter := bson.M{
 		"user.id":   middlewareData.Id,
 		"isDeleted": false,
 	}
 
-	// Creating an $or condition for the filters
-	var orConditions []bson.M
+	var multipleFilter []bson.M
 
 	if storeName != "" {
-		orConditions = append(orConditions, bson.M{"user.storeName": bson.M{"$regex": storeName, "$options": "i"}})
+		multipleFilter = append(multipleFilter, bson.M{"user.storeName": bson.M{"$regex": storeName, "$options": "i"}})
 	}
 	if number != "" {
-		orConditions = append(orConditions, bson.M{"number": bson.M{"$in": strings.Split(number, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"number": bson.M{"$in": strings.Split(number, ",")}})
 	}
 	if vpOrderNumber != "" {
-		orConditions = append(orConditions, bson.M{"vpOrderNumber": bson.M{"$in": strings.Split(vpOrderNumber, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"vpOrderNumber": bson.M{"$in": strings.Split(vpOrderNumber, ",")}})
 	}
 	if repName != "" {
-		orConditions = append(orConditions, bson.M{"user.firstName": bson.M{"$regex": repName, "$options": "i"}}, bson.M{"user.lastName": bson.M{"$regex": repName, "$options": "i"}})
+		multipleFilter = append(multipleFilter, bson.M{"user.firstName": bson.M{"$regex": repName, "$options": "i"}}, bson.M{"user.lastName": bson.M{"$regex": repName, "$options": "i"}})
 	}
 	if modelSku != "" {
-		orConditions = append(orConditions, bson.M{"modelSku.commonName": bson.M{"$in": strings.Split(modelSku, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": bson.M{"$in": strings.Split(modelSku, ",")}})
 	}
 	if imei != "" {
-		orConditions = append(orConditions, bson.M{"imei": bson.M{"$in": strings.Split(imei, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"imei": bson.M{"$in": strings.Split(imei, ",")}})
 	}
 	if planValue != "" {
-		orConditions = append(orConditions, bson.M{"plan.value": bson.M{"$in": strings.Split(planValue, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"plan.value": bson.M{"$in": strings.Split(planValue, ",")}})
 	}
 	if firstPayment != "" {
-		orConditions = append(orConditions, bson.M{"monthly": bson.M{"$in": strings.Split(firstPayment, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"monthly": bson.M{"$in": strings.Split(firstPayment, ",")}})
 	}
 	if portName != "" {
-		orConditions = append(orConditions, bson.M{"port.name": bson.M{"$in": strings.Split(portName, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"port.name": bson.M{"$in": strings.Split(portName, ",")}})
 	}
 	if carrierName != "" {
-		orConditions = append(orConditions, bson.M{"career.name": bson.M{"$in": strings.Split(carrierName, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"career.name": bson.M{"$in": strings.Split(carrierName, ",")}})
 	}
 	if sim != "" {
-		orConditions = append(orConditions, bson.M{"sim": bson.M{"$in": strings.Split(sim, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"sim": bson.M{"$in": strings.Split(sim, ",")}})
 	}
 	if idVerified != "" {
-		orConditions = append(orConditions, bson.M{"idVerify": bson.M{"$in": strings.Split(idVerified, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"idVerify": bson.M{"$in": strings.Split(idVerified, ",")}})
 	}
 	if typ != "" {
-		orConditions = append(orConditions, bson.M{"type": bson.M{"$in": strings.Split(typ, ",")}})
+		multipleFilter = append(multipleFilter, bson.M{"type": bson.M{"$in": strings.Split(typ, ",")}})
 	}
 
-	// Apply $or if any filters exist
-	if len(orConditions) > 0 {
-		filter["$or"] = orConditions
+	// Apply independent filters using $or
+	if len(multipleFilter) > 0 {
+		filter["$or"] = multipleFilter
 	}
 
 	// Define sorting

@@ -18,7 +18,7 @@ type SalesBySaleIdResponse struct {
 	CustomerId    primitive.ObjectID `json:"customerId" bson:"customerId"`
 	Carrier       Carrier            `json:"carrier" bson:"carrier"`
 	DisplayDate   time.Time          `json:"displayedDate" bson:"displayedDate"`
-	Line          string             `json:"line" bson:"line"`
+	Line          string             `json:"lineNumber" bson:"lineNumber"`
 	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	Plan          PlanReq            `json:"plan" bson:"plan"`
 	Number        string             `json:"number" bson:"number"`

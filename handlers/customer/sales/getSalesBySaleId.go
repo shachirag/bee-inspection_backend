@@ -89,12 +89,14 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 		})
 	}
 
+	fmt.Print(allSales,"============")
+
 	var customerData entity.CustomerEntity
 	customerColl := database.GetCollection("customer")
 
-	fmt.Println(salesData[0].CustomerId)
+	fmt.Println("==",allSales[0].CustomerId)
 
-	err = customerColl.FindOne(ctx, bson.M{"_id": salesData[0].CustomerId}).Decode(&customerData)
+	err = customerColl.FindOne(ctx, bson.M{"_id": allSales[0].CustomerId}).Decode(&customerData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(sales.GetSalesBySaleIdRes{

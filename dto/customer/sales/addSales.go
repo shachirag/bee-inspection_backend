@@ -26,12 +26,11 @@ type EditSalesChiragReqDto struct {
 	DisplayDate   string              `json:"displayDate" bson:"displayDate"`
 	Sales         []Sales             `json:"sales" bson:"sales"`
 	RemoveSale    []string            `json:"removeSale" bson:"removeSale"`
-	// RemoveSaleByIds []primitive.ObjectID `json:"removeSaleByIds" bson:"removeSaleByIds"`
 }
 
 type Sales struct {
 	Id            *primitive.ObjectID `json:"id" bson:"_id"`
-	Line          string              `json:"line" bson:"line"`
+	Line          string              `json:"lineNumber" bson:"lineNumber"`
 	VpOrderNumber string              `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	Plan          PlanReq             `json:"plan" bson:"plan"`
 	Number        string              `json:"number" bson:"number"`

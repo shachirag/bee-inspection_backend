@@ -31,6 +31,7 @@ func AddSales(c *fiber.Ctx) error {
 		salesColl   = database.GetCollection("sale")
 		data        sales.AddSalesReqDto
 		newSalesIds []primitive.ObjectID
+		customerId  primitive.ObjectID
 	)
 
 	err := c.BodyParser(&data)
@@ -43,7 +44,7 @@ func AddSales(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	customerId := primitive.NewObjectID()
+	// customerId := primitive.NewObjectID()
 
 	var userData entity.UserEntity
 	userColl := database.GetCollection("user")
@@ -87,13 +88,18 @@ func AddSales(c *fiber.Ctx) error {
 	for _, sale := range data.Sales {
 		newSaleId := primitive.NewObjectID()
 		newSalesIds = append(newSalesIds, newSaleId)
+		assignedCustomerId := customerId
+		if data.OldCustomerId != nil {
+			assignedCustomerId = *data.OldCustomerId
+		}
+
 		salesDocs = append(salesDocs, entity.SalesEntity{
 			Id:            newSaleId,
 			Line:          sale.Line,
 			SaleId:        saleId,
 			DisplayedDate: displayedDate,
 			VpOrderNumber: sale.VpOrderNumber,
-			CustomerId:    customerId,
+			CustomerId:    assignedCustomerId,
 			User: entity.User{
 				Id:        middlewareData.Id,
 				FirstName: userData.FirstName,
@@ -137,14 +143,6 @@ func AddSales(c *fiber.Ctx) error {
 		})
 	}
 
-	_, err = salesColl.InsertMany(ctx, salesDocs)
-	if err != nil {
-		return c.Status(500).JSON(sales.AddSalesResDto{
-			Status:  false,
-			Message: "Failed to insert sales data: " + err.Error(),
-		})
-	}
-
 	userStoreId := primitive.ObjectID{}
 	if userData.Store != nil {
 		userStoreId = userData.Store.Id
@@ -184,6 +182,14 @@ func AddSales(c *fiber.Ctx) error {
 				})
 			}
 		}
+	}
+
+	_, err = salesColl.InsertMany(ctx, salesDocs)
+	if err != nil {
+		return c.Status(500).JSON(sales.AddSalesResDto{
+			Status:  false,
+			Message: "Failed to insert sales data: " + err.Error(),
+		})
 	}
 
 	return c.Status(fiber.StatusOK).JSON(sales.AddSalesResDto{
