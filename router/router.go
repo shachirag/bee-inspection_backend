@@ -10,6 +10,7 @@ import (
 	auth "tbvAssistant/handlers/customer/auth"
 	incidentHandlers "tbvAssistant/handlers/customer/incident"
 	"tbvAssistant/handlers/customer/sales"
+	"tbvAssistant/handlers/scripts"
 	"tbvAssistant/middlewares"
 
 	"github.com/gofiber/fiber/v2"
@@ -19,7 +20,9 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
 	// app.Get("/addIsDeleted", scripts.AddIsDeletedInSaleCollection)
-	// app.Get("/script", scripts.AddDatesinSalentryCollOnlyForPlanAndPort)
+	// app.Get("/get-unique-stores", scripts.GetUniqueStores)
+	app.Get("/add-storeId-in-user", scripts.AddStoreIdInUserCollection)
+	app.Get("/add-stores", scripts.AddStoresInStoreCollection)
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	// app.Get("/get-all-sales", sales.GetAllSalesWithoutPagination)
 
