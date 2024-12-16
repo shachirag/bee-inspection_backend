@@ -88,7 +88,21 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 		modelSkuProductId := strings.TrimSpace(row[4])
 		modelSkuKitt := strings.TrimSpace(row[5])
 		modelSkuType := strings.TrimSpace(row[6])
+
+		if len(row) <= 4 || row[4] == "" {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Start date is mandatory and missing in row %d", i+1),
+			})
+		}
 		modelSkuStartDate := strings.TrimSpace(row[7])
+
+		if len(row) <= 5 || row[5] == "" {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("End date is mandatory and missing in row %d", i+1),
+			})
+		}
 		modelSkuEndDate := strings.TrimSpace(row[8])
 
 		if modelSkuCommonName == "" || modelSkuName == "" || sku == "" || modelSkuUpc == "" || modelSkuProductId == "" || modelSkuKitt == "" || modelSkuType == "" || modelSkuStartDate == "" || modelSkuEndDate == "" {

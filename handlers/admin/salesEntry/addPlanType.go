@@ -37,7 +37,10 @@ func AddPlanTypes(c *fiber.Ctx) error {
 
 	filter := bson.M{
 		"_id":       "planTypes",
-		"planTypes": bson.M{"$in": []string{data.PlanType}}, 
+		"planTypes": bson.M{
+			"$regex":   "^" + data.PlanType + "$",
+			"$options": "i",
+		},
 	}
 
 	count, err := planTypeColl.CountDocuments(ctx, filter)

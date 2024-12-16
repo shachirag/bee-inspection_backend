@@ -660,7 +660,7 @@ definitions:
         type: boolean
       imei:
         type: string
-      line:
+      lineNumber:
         type: string
       modelSku:
         $ref: '#/definitions/sales.ModelSkuReq'
@@ -701,7 +701,7 @@ definitions:
         type: boolean
       imei:
         type: string
-      line:
+      lineNumber:
         type: string
       modelSku:
         $ref: '#/definitions/sales.ModelSkuReq'
@@ -1684,6 +1684,33 @@ paths:
       summary: add sales entry
       tags:
       - admin
+  /admin/salesEntry/add-kitt:
+    post:
+      consumes:
+      - application/json
+      description: add kitt
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add kitt
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/salesentry.AddKittReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/salesentry.AddKittResDto'
+      summary: add kitt
+      tags:
+      - admin
   /admin/salesEntry/add-modelSkus-from-excel:
     post:
       consumes:
@@ -2279,7 +2306,7 @@ paths:
       tags:
       - customer
   /customer/sales/delete-sale:
-    delete:
+    post:
       consumes:
       - application/json
       description: Delete sale

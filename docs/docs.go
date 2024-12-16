@@ -289,6 +289,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/salesEntry/add-kitt": {
+            "post": {
+                "description": "add kitt",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "add kitt",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add kitt",
+                        "name": "admin",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddKittReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/salesentry.AddKittResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/salesEntry/add-modelSkus-from-excel": {
             "post": {
                 "description": "add AddModelSkuFromExcelData",
@@ -1192,7 +1233,7 @@ const docTemplate = `{
             }
         },
         "/customer/sales/delete-sale": {
-            "delete": {
+            "post": {
                 "description": "Delete sale",
                 "consumes": [
                     "application/json"
@@ -3028,7 +3069,7 @@ const docTemplate = `{
                 "imei": {
                     "type": "string"
                 },
-                "line": {
+                "lineNumber": {
                     "type": "string"
                 },
                 "modelSku": {
@@ -3090,7 +3131,7 @@ const docTemplate = `{
                 "imei": {
                     "type": "string"
                 },
-                "line": {
+                "lineNumber": {
                     "type": "string"
                 },
                 "modelSku": {

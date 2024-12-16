@@ -19,7 +19,7 @@ import (
 // @Param admin body salesentry.AddKittReqDto true "add kitt"
 // @Produce json
 // @Success 200 {object} salesentry.AddKittResDto
-// @Router /admin/salesEntry/add-portTypes [post]
+// @Router /admin/salesEntry/add-kitt [post]
 func AddKitt(c *fiber.Ctx) error {
 
 	var (
@@ -36,10 +36,13 @@ func AddKitt(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"_id":  "kitt",
-		"kitt": bson.M{"$in": []string{data.KittType}},
+		"_id": "kitt",
+		"kitt": bson.M{
+			"$regex": "^" + data.KittType + "$", 
+			"$options": "i", 
+		},
 	}
-
+	
 	count, err := kittColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(500).JSON(salesentry.AddPlanTypeResDto{

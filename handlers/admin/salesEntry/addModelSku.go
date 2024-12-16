@@ -36,8 +36,11 @@ func AddModelSku(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"_id":           "modelSkuTypes",
-		"modelSkuTypes": bson.M{"$in": []string{data.ModelSkuTypes}},
+		"_id": "modelSkuTypes",
+		"modelSkuTypes": bson.M{
+			"$regex":   "^" + data.ModelSkuTypes + "$",
+			"$options": "i",
+		},
 	}
 
 	count, err := modelSkuColl.CountDocuments(ctx, filter)

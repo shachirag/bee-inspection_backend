@@ -105,7 +105,7 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 	decrementStep := int32(1)
 	currentSerialNumber := smallestSerialNumber - decrementStep
 
-	for _, row := range rows[1:] {
+	for rowIndex, row := range rows[1:] {
 		if len(row) < 5 {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
@@ -117,7 +117,21 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		planCode := row[1]
 		planValue := row[2]
 		planType := row[3]
+
+		if len(row) <= 4 || row[4] == "" {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("Start date is mandatory and missing in row %d", rowIndex+1),
+			})
+		}
 		planStartDate := row[4]
+
+		if len(row) <= 5 || row[5] == "" {
+			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+				Status:  false,
+				Message: fmt.Sprintf("End date is mandatory and missing in row %d", rowIndex+1),
+			})
+		}
 		planEndDate := row[5]
 
 		planValueFloat, err := strconv.ParseFloat(planValue, 64)
@@ -162,6 +176,8 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 				Message: "Failed to check existing plans: " + err.Error(),
 			})
 		}
+
+		fmt.Println(conflictCount)
 
 		if conflictCount > 0 {
 			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{

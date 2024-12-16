@@ -36,8 +36,11 @@ func AddPortTypes(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"_id":       "portTypes",
-		"portTypes": bson.M{"$in": []string{data.PortType}},
+		"_id": "portTypes",
+		"portTypes": bson.M{
+			"$regex":   "^" + data.PortType + "$",
+			"$options": "i",
+		},
 	}
 
 	count, err := portTypeColl.CountDocuments(ctx, filter)
