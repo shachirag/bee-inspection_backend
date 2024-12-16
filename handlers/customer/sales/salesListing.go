@@ -83,55 +83,98 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 	var multipleFilter []bson.M
 
+	// https://a65kvsczmw.us-east-2.awsapprunner.com/customer/sales/listing?page=1&perPage=10&dateTime=12/11/2024 05:01 PM,12/14/2024 05:45 PM&storeName=New store
+
 	if storeName != "" {
-		multipleFilter = append(multipleFilter, bson.M{"user.storeName": bson.M{"$regex": storeName, "$options": "i"}})
-	}
-	if number != "" {
-		multipleFilter = append(multipleFilter, bson.M{"number": bson.M{"$in": strings.Split(number, ",")}})
-	}
-	if vpOrderNumber != "" {
-		multipleFilter = append(multipleFilter, bson.M{"vpOrderNumber": bson.M{"$in": strings.Split(vpOrderNumber, ",")}})
-	}
-	if repName != "" {
-		multipleFilter = append(multipleFilter, bson.M{"user.firstName": bson.M{"$regex": repName, "$options": "i"}}, bson.M{"user.lastName": bson.M{"$regex": repName, "$options": "i"}})
-	}
-	if modelSku != "" {
-		multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": bson.M{"$in": strings.Split(modelSku, ",")}})
-	}
-	if imei != "" {
-		multipleFilter = append(multipleFilter, bson.M{"imei": bson.M{"$in": strings.Split(imei, ",")}})
-	}
-	if planValue != "" {
-		multipleFilter = append(multipleFilter, bson.M{"plan.value": bson.M{"$in": strings.Split(planValue, ",")}})
-	}
-	if firstPayment != "" {
-		multipleFilter = append(multipleFilter, bson.M{"monthly": bson.M{"$in": strings.Split(firstPayment, ",")}})
-	}
-	if portName != "" {
-		multipleFilter = append(multipleFilter, bson.M{"port.name": bson.M{"$in": strings.Split(portName, ",")}})
-	}
-	if carrierName != "" {
-		multipleFilter = append(multipleFilter, bson.M{"career.name": bson.M{"$in": strings.Split(carrierName, ",")}})
-	}
-	if sim != "" {
-		multipleFilter = append(multipleFilter, bson.M{"sim": bson.M{"$in": strings.Split(sim, ",")}})
-	}
-	if idVerified != "" {
-		multipleFilter = append(multipleFilter, bson.M{"idVerify": bson.M{"$in": strings.Split(idVerified, ",")}})
-	}
-	if typ != "" {
-		multipleFilter = append(multipleFilter, bson.M{"type": bson.M{"$in": strings.Split(typ, ",")}})
+		storeNames := strings.Split(storeName, ",")
+		var regexFilters []bson.M
+		for _, name := range storeNames {
+			regexFilters = append(regexFilters, bson.M{"user.stroe.storeName": bson.M{"$regex": name, "$options": "i"}})
+		}
+		if len(regexFilters) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"$or": regexFilters})
+		}
 	}
 
-	// Apply independent filters using $or
+	if number != "" {
+		numbers := strings.Split(number, ",")
+		for _, num := range numbers {
+			multipleFilter = append(multipleFilter, bson.M{"number": bson.M{"$regex": num, "$options": "i"}})
+		}
+	}
+	if vpOrderNumber != "" {
+		vpOrderNumbers := strings.Split(vpOrderNumber, ",")
+		for _, num := range vpOrderNumbers {
+			multipleFilter = append(multipleFilter, bson.M{"vpOrderNumber": bson.M{"$regex": num, "$options": "i"}})
+		}
+	}
+	if repName != "" {
+		multipleFilter = append(multipleFilter, bson.M{"$or": []bson.M{
+			{"user.firstName": bson.M{"$regex": repName, "$options": "i"}},
+			{"user.lastName": bson.M{"$regex": repName, "$options": "i"}},
+		}})
+	}
+	if modelSku != "" {
+		modelSkus := strings.Split(modelSku, ",")
+		for _, sku := range modelSkus {
+			multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": bson.M{"$regex": sku, "$options": "i"}})
+		}
+	}
+	if imei != "" {
+		imeis := strings.Split(imei, ",")
+		for _, i := range imeis {
+			multipleFilter = append(multipleFilter, bson.M{"imei": bson.M{"$regex": i, "$options": "i"}})
+		}
+	}
+	if planValue != "" {
+		plans := strings.Split(planValue, ",")
+		for _, plan := range plans {
+			multipleFilter = append(multipleFilter, bson.M{"plan.name": bson.M{"$regex": plan, "$options": "i"}})
+		}
+	}
+	if firstPayment != "" {
+		payments := strings.Split(firstPayment, ",")
+		for _, payment := range payments {
+			multipleFilter = append(multipleFilter, bson.M{"monthly": bson.M{"$regex": payment, "$options": "i"}})
+		}
+	}
+	if portName != "" {
+		ports := strings.Split(portName, ",")
+		for _, port := range ports {
+			multipleFilter = append(multipleFilter, bson.M{"port.name": bson.M{"$regex": port, "$options": "i"}})
+		}
+	}
+	if carrierName != "" {
+		carriers := strings.Split(carrierName, ",")
+		for _, carrier := range carriers {
+			multipleFilter = append(multipleFilter, bson.M{"career.name": bson.M{"$regex": carrier, "$options": "i"}})
+		}
+	}
+	if sim != "" {
+		sims := strings.Split(sim, ",")
+		for _, s := range sims {
+			multipleFilter = append(multipleFilter, bson.M{"sim": bson.M{"$regex": s, "$options": "i"}})
+		}
+	}
+	if idVerified != "" {
+		ids := strings.Split(idVerified, ",")
+		for _, id := range ids {
+			multipleFilter = append(multipleFilter, bson.M{"idVerify": bson.M{"$regex": id, "$options": "i"}})
+		}
+	}
+	if typ != "" {
+		types := strings.Split(typ, ",")
+		for _, t := range types {
+			multipleFilter = append(multipleFilter, bson.M{"type": bson.M{"$regex": t, "$options": "i"}})
+		}
+	}
+
 	if len(multipleFilter) > 0 {
 		filter["$or"] = multipleFilter
 	}
 
-	// Define sorting
 	sortOptions := bson.D{{Key: sortBy, Value: sortDirection}}
 
-	// Set options for MongoDB query
 	options := options.Find().
 		SetSkip(int64((page - 1) * limit)).
 		SetLimit(int64(limit)).
