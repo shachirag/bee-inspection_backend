@@ -1,5 +1,5 @@
 trigger:
-  - chiragSaleWork
+  - new-feedback-changes
 pool:
   vmImage: ubuntu-latest
 
@@ -43,7 +43,3 @@ steps:
     sourceImageTag: $(Build.BuildId)
     pushTag: $(Build.BuildId)
     repositoryName: $(AWS_ECR_REPOSITORY_NAME_DEV)
-
-
-
-
