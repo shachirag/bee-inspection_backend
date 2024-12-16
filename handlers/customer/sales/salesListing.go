@@ -89,7 +89,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		storeNames := strings.Split(storeName, ",")
 		var regexFilters []bson.M
 		for _, name := range storeNames {
-			regexFilters = append(regexFilters, bson.M{"user.stroe.storeName": bson.M{"$regex": name, "$options": "i"}})
+			regexFilters = append(regexFilters, bson.M{"user.store.storeName": bson.M{"$regex": name, "$options": "i"}})
 		}
 		if len(regexFilters) > 0 {
 			multipleFilter = append(multipleFilter, bson.M{"$or": regexFilters})
@@ -147,7 +147,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if carrierName != "" {
 		carriers := strings.Split(carrierName, ",")
 		for _, carrier := range carriers {
-			multipleFilter = append(multipleFilter, bson.M{"career.name": bson.M{"$regex": carrier, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"carrier.name": bson.M{"$regex": carrier, "$options": "i"}})
 		}
 	}
 	if sim != "" {
