@@ -56,7 +56,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdminProfile.Put("/update-customer", jwt, auth.UpdateCustomer)
 
 	incident := customer.Group("/incidents")
-	// incident.Use(jwt, middlewares.Data)
+	incident.Use(jwt, middlewares.Data)
 	incident.Post("/add-incident", incidentHandlers.AddIncident)
 	incident.Get("/get-incidents", incidentHandlers.FetchIncidentsWithPagination)
 
