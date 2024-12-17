@@ -28,9 +28,18 @@ type SignupVerifyOtpReqDto struct {
 	EnteredOTP        string              `json:"otp" bson:"otp"`
 }
 
+type AddStoreReqDto struct {
+	StoreName string `json:"storeName" bson:"storeName"`
+}
+
 type SignupVerifyOtpResDto struct {
 	Status   bool           `json:"status"`
 	Message  string         `json:"message"`
 	Token    string         `json:"token"`
 	Customer CustomerResDto `json:"data"`
+}
+
+type AddStoreResDto struct {
+	Status   bool           `json:"status"`
+	Message  string         `json:"message"`
 }

@@ -20,6 +20,40 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/add-store": {
+            "post": {
+                "description": "add store",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer authorization"
+                ],
+                "summary": "add store",
+                "parameters": [
+                    {
+                        "description": "add store",
+                        "name": "customer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.AddStoreReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.AddStoreResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/get-sheets-data": {
             "get": {
                 "description": "Fetch sheets data",
@@ -2042,6 +2076,14 @@ const docTemplate = `{
                     "common apis"
                 ],
                 "summary": "Fetch all stores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "storeName",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2054,6 +2096,25 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "customerAuth.AddStoreReqDto": {
+            "type": "object",
+            "properties": {
+                "storeName": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.AddStoreResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "customerAuth.Calculator": {
             "type": "object",
             "properties": {

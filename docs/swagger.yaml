@@ -1,4 +1,16 @@
 definitions:
+  customerAuth.AddStoreReqDto:
+    properties:
+      storeName:
+        type: string
+    type: object
+  customerAuth.AddStoreResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   customerAuth.Calculator:
     properties:
       calculator:
@@ -1514,6 +1526,28 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
+  /add-store:
+    post:
+      consumes:
+      - application/json
+      description: add store
+      parameters:
+      - description: add store
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.AddStoreReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.AddStoreResDto'
+      summary: add store
+      tags:
+      - customer authorization
   /admin/get-sheets-data:
     get:
       consumes:
@@ -2847,6 +2881,11 @@ paths:
       consumes:
       - application/json
       description: Fetch stores
+      parameters:
+      - description: storeName
+        in: query
+        name: search
+        type: string
       produces:
       - application/json
       responses:

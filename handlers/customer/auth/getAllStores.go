@@ -7,6 +7,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
@@ -14,6 +15,7 @@ import (
 // @Description Fetch stores
 // @Tags common apis
 // @Accept application/json
+// @Param search query string false "storeName"
 // @Produce json
 // @Success 200 {object} customerAuth.StoreRes
 // @Router /get-all-stores [get]
@@ -21,6 +23,12 @@ func FetchAllStores(c *fiber.Ctx) error {
 	storeColl := database.GetCollection("store")
 
 	filter := bson.M{}
+
+	search := c.Query("search", "")
+
+	if search != "" {
+		filter["storeName"] = primitive.Regex{Pattern: search, Options: "i"}
+	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 

@@ -13,8 +13,7 @@ import (
 )
 
 func AddStoresInStoreCollection(c *fiber.Ctx) error {
-	storeNames := []string{
-		 }
+	storeNames := []string{}
 
 	storeColl := database.GetCollection("store")
 
@@ -32,8 +31,8 @@ func AddStoresInStoreCollection(c *fiber.Ctx) error {
 		store := entity.StoreEntity{
 			Id:        primitive.NewObjectID(),
 			StoreName: storeName,
-			CreatedAt: time.Now(),
-			UpdatedAt: time.Now(),
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
 		}
 		storesToInsert = append(storesToInsert, store)
 	}

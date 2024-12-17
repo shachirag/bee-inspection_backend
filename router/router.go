@@ -24,6 +24,8 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	app.Get("/add-storeId-in-user", scripts.AddStoreIdInUserCollection)
 	app.Get("/add-stores", scripts.AddStoresInStoreCollection)
 	app.Get("/get-all-stores", auth.FetchAllStores)
+	app.Post("/add-store", auth.AddStore)
+
 	// app.Get("/get-all-sales", sales.GetAllSalesWithoutPagination)
 
 	/* ---------- HEALTH ---------- */
