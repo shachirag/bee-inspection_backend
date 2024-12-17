@@ -31,7 +31,7 @@ func AddSales(c *fiber.Ctx) error {
 		salesColl   = database.GetCollection("sale")
 		data        sales.AddSalesReqDto
 		newSalesIds []primitive.ObjectID
-		customerId  primitive.ObjectID
+		// customerId  primitive.ObjectID
 	)
 
 	err := c.BodyParser(&data)
@@ -44,7 +44,7 @@ func AddSales(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	// customerId := primitive.NewObjectID()
+	customerId := primitive.NewObjectID()
 
 	var userData entity.UserEntity
 	userColl := database.GetCollection("user")
