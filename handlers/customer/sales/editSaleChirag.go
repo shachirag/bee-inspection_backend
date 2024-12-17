@@ -1,7 +1,6 @@
 package sales
 
 import (
-	"encoding/json"
 	"fmt"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
@@ -88,6 +87,24 @@ func EditSalesChirag(c *fiber.Ctx) error {
 		customerId = *data.OldCustomerId
 	} else if data.NewCustomer != nil {
 		id := primitive.NewObjectID()
+		var existingCustomer entity.CustomerEntity
+		err := database.GetCollection("customer").FindOne(ctx, bson.M{
+			"email":   data.NewCustomer.Email,
+			"storeId": storeId,
+		}).Decode(&existingCustomer)
+
+		if err == nil {
+			return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "Customer with this email already exists in this store.",
+			})
+		}
+		if err != mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "Failed to check customer existence: " + err.Error(),
+			})
+		}
 		newCustomer := entity.CustomerEntity{
 			Id:        id,
 			Name:      data.NewCustomer.Name,
@@ -200,14 +217,12 @@ func EditSalesChirag(c *fiber.Ctx) error {
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
 		if len(data.RemoveSale) > 0 {
-			fmt.Println("112")
 			var bulkOperations []mongo.WriteModel
 
 			for _, saleID := range data.RemoveSale {
 				filter := bson.M{"_id": saleID}
 				update := bson.M{"$set": bson.M{"isDeleted": true}}
-				abc, _ := json.Marshal(filter)
-				fmt.Println(string(abc))
+
 				bulkOperations = append(bulkOperations, mongo.NewUpdateOneModel().
 					SetFilter(filter).
 					SetUpdate(update))

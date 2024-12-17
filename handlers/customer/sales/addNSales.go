@@ -163,6 +163,24 @@ func AddSales(c *fiber.Ctx) error {
 		}
 	} else if data.Type == "newCustomer" {
 		if data.NewCustomer != nil {
+			var existingCustomer entity.CustomerEntity
+			err := database.GetCollection("customer").FindOne(ctx, bson.M{
+				"email":   data.NewCustomer.Email,
+				"storeId": userStoreId,
+			}).Decode(&existingCustomer)
+
+			if err == nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "Customer with this email already exists in this store.",
+				})
+			}
+			if err != mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "Failed to check customer existence: " + err.Error(),
+				})
+			}
 			newCustomer := entity.CustomerEntity{
 				Id:        customerId,
 				Name:      data.NewCustomer.Name,

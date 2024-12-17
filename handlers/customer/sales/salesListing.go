@@ -39,8 +39,9 @@ import (
 // @Param portName query string false "Filter by port name, can include multiple values separated by commas"
 // @Param carrierName query string false "Filter by carrier name, can include multiple values separated by commas"
 // @Param sim query string false "Filter by SIM, can include multiple values separated by commas"
+// @Param sim query string false "Filter by SIM, can include multiple values separated by commas"
 // @Param idVerified query string false "Filter by ID verification status, can include multiple values separated by commas"
-// @Param type query string false "Filter by type, can include multiple values separated by commas"
+// @Param dateTime query string false "Filter by date time using this filter 01/02/2006"
 // @Produce json
 // @Success 200 {object} sales.GetSalesPaginationRes
 // @Failure 404 {object} sales.GetSalesPaginationRes "Sales not found"
@@ -65,10 +66,9 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	idVerified := c.Query("idVerified", "")
 	autoPay := c.Query("autoPay", "")
 	typ := c.Query("type", "")
-	// tspId := c.Query("tspId")
-	createdAtFilter := c.Query("dateTime", "")
+	dateTime := c.Query("dateTime", "")
+	tspId := c.Query("tspId", "")
 	lineNumber := c.Query("lineNumber")
-	
 
 	var sortDirection int
 	if sortOrder == "ascending" {
@@ -110,10 +110,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 	}
 	if repName != "" {
-		multipleFilter = append(multipleFilter, bson.M{"$or": []bson.M{
-			{"user.firstName": bson.M{"$regex": repName, "$options": "i"}},
-			{"user.lastName": bson.M{"$regex": repName, "$options": "i"}},
-		}})
+		multipleFilter = append(multipleFilter, bson.M{"user.firstName": bson.M{"$regex": repName, "$options": "i"}})
 	}
 	if modelSku != "" {
 		modelSkus := strings.Split(modelSku, ",")
@@ -133,6 +130,21 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			multipleFilter = append(multipleFilter, bson.M{"plan.name": bson.M{"$regex": plan, "$options": "i"}})
 		}
 	}
+	var startOfDay, endOfDay time.Time
+	if dateTime != "" {
+		parsedDate, err := parseDate(dateTime)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+				Status:  false,
+				Message: "Invalid date format. Please use MM/DD/YYYY.",
+			})
+		}
+
+		startOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+		endOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+		filter["createdAt"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+	}
+
 	if firstPayment != "" {
 		payments := strings.Split(firstPayment, ",")
 		for _, payment := range payments {
@@ -181,12 +193,12 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			multipleFilter = append(multipleFilter, bson.M{"type": bson.M{"$regex": t, "$options": "i"}})
 		}
 	}
-	// if tspId != "" {
-	// 	tspIds := strings.Split(tspId, ",")
-	// 	for _, tsp := range tspIds {
-	// 		multipleFilter = append(multipleFilter, bson.M{"type": bson.M{"$regex": tsp, "$options": "i"}})
-	// 	}
-	// }
+	if tspId != "" {
+		tspIds := strings.Split(tspId, ",")
+		for _, tsp := range tspIds {
+			multipleFilter = append(multipleFilter, bson.M{"user.tspId": bson.M{"$regex": tsp, "$options": "i"}})
+		}
+	}
 
 	if len(multipleFilter) > 0 {
 		filter["$or"] = multipleFilter

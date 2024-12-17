@@ -2593,14 +2593,18 @@ paths:
         in: query
         name: sim
         type: string
+      - description: Filter by SIM, can include multiple values separated by commas
+        in: query
+        name: sim
+        type: string
       - description: Filter by ID verification status, can include multiple values
           separated by commas
         in: query
         name: idVerified
         type: string
-      - description: Filter by type, can include multiple values separated by commas
+      - description: Filter by date time using this filter 01/02/2006
         in: query
-        name: type
+        name: dateTime
         type: string
       produces:
       - application/json

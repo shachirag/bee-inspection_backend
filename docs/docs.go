@@ -1605,14 +1605,20 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "Filter by SIM, can include multiple values separated by commas",
+                        "name": "sim",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "Filter by ID verification status, can include multiple values separated by commas",
                         "name": "idVerified",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "description": "Filter by type, can include multiple values separated by commas",
-                        "name": "type",
+                        "description": "Filter by date time using this filter 01/02/2006",
+                        "name": "dateTime",
                         "in": "query"
                     }
                 ],
