@@ -18,7 +18,7 @@ import (
 func EditSales(c *fiber.Ctx) error {
 	var (
 		salesColl = database.GetCollection("sale")
-		data      sales.EditSalesChiragReqDto
+		data      sales.EditSalesReqDto
 	)
 
 	middlewareData := middleware.GetMiddlewareData(c)

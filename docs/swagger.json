@@ -2086,6 +2086,65 @@
                     }
                 }
             }
+        },
+        "/sales/edit": {
+            "put": {
+                "description": "Edit or add sales data including updating existing sales and adding new ones. Also handles customer creation if needed.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Sales"
+                ],
+                "summary": "Edit or add sales data for Chirag",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sale ID",
+                        "name": "saleId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "description": "Sales Data",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/sales.EditSalesChiragReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sales updated or added successfully",
+                        "schema": {
+                            "$ref": "#/definitions/sales.AddSalesResDto"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request or missing parameters",
+                        "schema": {
+                            "$ref": "#/definitions/sales.AddSalesResDto"
+                        }
+                    },
+                    "404": {
+                        "description": "User or Customer not found",
+                        "schema": {
+                            "$ref": "#/definitions/sales.AddSalesResDto"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/sales.AddSalesResDto"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -2846,6 +2905,35 @@
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "sales.EditSalesChiragReqDto": {
+            "type": "object",
+            "properties": {
+                "displayDate": {
+                    "type": "string"
+                },
+                "newCustomer": {
+                    "$ref": "#/definitions/sales.NewCustomer"
+                },
+                "oldCustomerId": {
+                    "type": "string"
+                },
+                "removeSale": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "sales": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.Sales"
+                    }
+                },
+                "type": {
+                    "type": "string"
                 }
             }
         },

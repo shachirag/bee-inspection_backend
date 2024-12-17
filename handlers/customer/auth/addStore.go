@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -31,6 +32,28 @@ func AddStore(c *fiber.Ctx) error {
 		return c.Status(500).JSON(customerAuth.AddStoreResDto{
 			Status:  false,
 			Message: err.Error(),
+		})
+	}
+
+	filter := bson.M{
+		"storeName": bson.M{
+			"$regex":   "^" + data.StoreName + "$",
+			"$options": "i",
+		},
+	}
+
+	count, err := storeColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(500).JSON(customerAuth.AddStoreResDto{
+			Status:  false,
+			Message: "Failed to query existing store: " + err.Error(),
+		})
+	}
+
+	if count > 0 {
+		return c.Status(fiber.StatusConflict).JSON(customerAuth.AddStoreResDto{
+			Status:  false,
+			Message: "This Store already exists",
 		})
 	}
 

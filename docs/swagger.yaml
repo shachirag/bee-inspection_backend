@@ -491,6 +491,25 @@ definitions:
       status:
         type: boolean
     type: object
+  sales.EditSalesChiragReqDto:
+    properties:
+      displayDate:
+        type: string
+      newCustomer:
+        $ref: '#/definitions/sales.NewCustomer'
+      oldCustomerId:
+        type: string
+      removeSale:
+        items:
+          type: string
+        type: array
+      sales:
+        items:
+          $ref: '#/definitions/sales.Sales'
+        type: array
+      type:
+        type: string
+    type: object
   sales.GetSalesBySaleIdRes:
     properties:
       customerData:
@@ -2896,4 +2915,44 @@ paths:
       summary: Fetch all stores
       tags:
       - common apis
+  /sales/edit:
+    put:
+      consumes:
+      - application/json
+      description: Edit or add sales data including updating existing sales and adding
+        new ones. Also handles customer creation if needed.
+      parameters:
+      - description: Sale ID
+        in: query
+        name: saleId
+        required: true
+        type: string
+      - description: Sales Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/sales.EditSalesChiragReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Sales updated or added successfully
+          schema:
+            $ref: '#/definitions/sales.AddSalesResDto'
+        "400":
+          description: Invalid request or missing parameters
+          schema:
+            $ref: '#/definitions/sales.AddSalesResDto'
+        "404":
+          description: User or Customer not found
+          schema:
+            $ref: '#/definitions/sales.AddSalesResDto'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/sales.AddSalesResDto'
+      summary: Edit or add sales data for Chirag
+      tags:
+      - Sales
 swagger: "2.0"

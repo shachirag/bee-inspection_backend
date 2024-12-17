@@ -152,7 +152,7 @@ func AddSales(c *fiber.Ctx) error {
 		if data.OldCustomerId != nil {
 			_, err = database.GetCollection("customer").UpdateOne(ctx,
 				bson.M{"_id": *data.OldCustomerId},
-				bson.M{"$addToSet": bson.M{"salesIds": bson.M{"$each": newSalesIds}}},
+				bson.M{"$addToSet": bson.M{"saleIds": bson.M{"$each": newSalesIds}}},
 			)
 			if err != nil {
 				return c.Status(500).JSON(sales.AddSalesResDto{
