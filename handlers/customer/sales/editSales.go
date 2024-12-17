@@ -2,7 +2,6 @@ package sales
 
 import (
 	"context"
-	"fmt"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/dto/middleware"
@@ -83,7 +82,7 @@ func EditSales(c *fiber.Ctx) error {
 	}
 
 	if len(data.RemoveSale) > 0 {
-		fmt.Println("line 48 updating")
+		// fmt.Println("line 48 updating")
 
 		filter := bson.M{"_id": bson.M{"$in": objectIds}, "saleId": saleId}
 		update := bson.M{
@@ -92,7 +91,7 @@ func EditSales(c *fiber.Ctx) error {
 				"updatedAt": time.Now().UTC(),
 			},
 		}
-		fmt.Println("line 57 updated successfully")
+		// fmt.Println("line 57 updated successfully")
 
 		_, err := salesColl.UpdateMany(c.Context(), filter, update)
 		if err != nil {
@@ -144,7 +143,7 @@ func EditSales(c *fiber.Ctx) error {
 
 	saleData := []entity.SalesEntity{}
 
-	fmt.Println(data.Sales, "====")
+	// fmt.Println(data.Sales, "====")
 
 	for _, sale := range data.Sales {
 		var objectId primitive.ObjectID
@@ -153,7 +152,7 @@ func EditSales(c *fiber.Ctx) error {
 		} else {
 			objectId = *sale.Id
 		}
-		fmt.Println(objectId)
+		// fmt.Println(objectId)
 
 		saleData = append(saleData, entity.SalesEntity{
 			Id:            objectId,
@@ -206,7 +205,7 @@ func EditSales(c *fiber.Ctx) error {
 
 	}
 
-	fmt.Println(saleData)
+	// fmt.Println(saleData)
 
 	models := []mongo.WriteModel{}
 	for _, sale := range saleData {

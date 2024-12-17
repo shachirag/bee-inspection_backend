@@ -1,7 +1,6 @@
 package sales
 
 import (
-	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -110,7 +109,10 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 	}
 	if repName != "" {
-		multipleFilter = append(multipleFilter, bson.M{"user.firstName": bson.M{"$regex": repName, "$options": "i"}})
+		repNames := strings.Split(repName, ",")
+		for _, repId := range repNames {
+			multipleFilter = append(multipleFilter, bson.M{"user.id": repId})
+		}
 	}
 	if modelSku != "" {
 		modelSkus := strings.Split(modelSku, ",")
@@ -147,8 +149,14 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 	if firstPayment != "" {
 		payments := strings.Split(firstPayment, ",")
+		var paymentFloats []float64
 		for _, payment := range payments {
-			multipleFilter = append(multipleFilter, bson.M{"monthly": bson.M{"$regex": payment, "$options": "i"}})
+			if floatVal, err := strconv.ParseFloat(payment, 64); err == nil {
+				paymentFloats = append(paymentFloats, floatVal)
+			}
+		}
+		if len(paymentFloats) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"monthly": bson.M{"$in": paymentFloats}})
 		}
 	}
 	if portName != "" {
@@ -172,19 +180,27 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if idVerified != "" {
 		ids := strings.Split(idVerified, ",")
 		for _, id := range ids {
-			multipleFilter = append(multipleFilter, bson.M{"idVerify": bson.M{"$regex": id, "$options": "i"}})
+			boolValue, err := strconv.ParseBool(id)
+			if err == nil { // Parse successful
+				multipleFilter = append(multipleFilter, bson.M{"idVerify": boolValue})
+			}
 		}
 	}
+
 	if autoPay != "" {
 		autoPays := strings.Split(autoPay, ",")
 		for _, autoPay := range autoPays {
-			multipleFilter = append(multipleFilter, bson.M{"autoPay": bson.M{"$regex": autoPay, "$options": "i"}})
+			boolValue, err := strconv.ParseBool(autoPay)
+			if err == nil { // Parse successful
+				multipleFilter = append(multipleFilter, bson.M{"autoPay": boolValue})
+			}
 		}
 	}
+
 	if lineNumber != "" {
 		lineNumbers := strings.Split(lineNumber, ",")
 		for _, lines := range lineNumbers {
-			multipleFilter = append(multipleFilter, bson.M{"autoPay": bson.M{"$regex": lines, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"line": bson.M{"$regex": lines, "$options": "i"}})
 		}
 	}
 	if typ != "" {
@@ -284,7 +300,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		response.SalesRes = append(response.SalesRes, salesRes)
 	}
 
-	fmt.Println("=====================================", response.SalesRes)
+	// fmt.Println("=====================================", response.SalesRes)
 
 	// Get the total count of matching documents
 	totalCount, err := salesColl.CountDocuments(c.Context(), filter)

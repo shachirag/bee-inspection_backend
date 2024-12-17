@@ -2,7 +2,6 @@ package incidentsHandlers
 
 import (
 	"context"
-	"fmt"
 	"math"
 	"strconv"
 	"tbvAssistant/database"
@@ -238,7 +237,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	fmt.Println("241")
+	// fmt.Println("241")
 	for i, _ := range response.IncidentsRes {
 		if i < len(userIds) {
 			user, exists := userDetails[userIds[i]]

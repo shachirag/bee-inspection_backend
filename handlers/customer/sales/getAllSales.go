@@ -77,7 +77,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	lineNumbersMap := make(map[string]struct{})
 	vpOrdersMap := make(map[string]struct{})
 	tspIdMap := make(map[string]struct{})
-	repNameMap := make(map[string]struct{})
+	repNameMap := make(map[string]string)
 	numberMap := make(map[string]struct{})
 	imeiMap := make(map[string]struct{})
 	simMap := make(map[string]struct{})
@@ -121,7 +121,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 		autoPayMap[salesData.Autopay] = struct{}{}
 		idVeriffMap[salesData.IdVerify] = struct{}{}
 		firstPaymentMap[salesData.Monthly] = struct{}{}
-		repNameMap[salesData.User.FirstName+" "+salesData.User.LastName] = struct{}{}
+		repNameMap[salesData.User.Id] = salesData.User.FirstName + " " + salesData.User.LastName
 	}
 
 	customResponse := GetSalesCustomResponse{}
@@ -169,7 +169,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 				Name: salesType,
 			})
 		}
-	case "lineNumber":
+	case "line":
 		for line := range lineNumbersMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
 				Name: line,
@@ -188,8 +188,16 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 			})
 		}
 	case "repName":
-		for repName := range repNameMap {
+		for id, repName := range repNameMap {
+			objId, err := primitive.ObjectIDFromHex(id)
+			if err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+					"status":  false,
+					"message": err.Error(),
+				})
+			}
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
+				Id:   objId,
 				Name: repName,
 			})
 		}
