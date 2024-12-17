@@ -41,6 +41,7 @@ type EditModelSkuReqDto struct {
 }
 
 type EditSalesEntryResDto struct {
-	Status  bool   `json:"status"`
-	Message string `json:"message"`
+	Status  bool     `json:"status"`
+	Message string   `json:"message"`
+	Errors  []string `json:"errors"`
 }

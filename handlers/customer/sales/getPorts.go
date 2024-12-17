@@ -28,7 +28,7 @@ func FetchPorts(c *fiber.Ctx) error {
 	portsFilter := bson.M{
 		"type":           "Port",
 		"isDeleted":      false,
-		"port.startDate": bson.M{"$lte": currentTime},
+		// "port.startDate": bson.M{"$lte": currentTime},
 		"port.endDate":   bson.M{"$gte": currentTime},
 	}
 

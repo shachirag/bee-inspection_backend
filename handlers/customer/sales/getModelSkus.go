@@ -28,7 +28,7 @@ func FetchModelSkus(c *fiber.Ctx) error {
 	modelSkuFilter := bson.M{
 		"type":               "Model/SKU",
 		"isDeleted":          false,
-		"modelSku.startDate": bson.M{"$lte": currentTime},
+		// "modelSku.startDate": bson.M{"$lte": currentTime},
 		"modelSku.endDate":   bson.M{"$gte": currentTime},
 	}
 

@@ -105,12 +105,12 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 	decrementStep := int32(1)
 	currentSerialNumber := smallestSerialNumber - decrementStep
 
+	var errorMessages []string
+
 	for rowIndex, row := range rows[1:] {
 		if len(row) < 5 {
-			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Invalid data in row (missing columns): %v", row),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf("Invalid data in row %d: missing required columns", rowIndex+2))
+			continue
 		}
 
 		planName := row[0]
@@ -119,43 +119,33 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		planType := row[3]
 
 		if len(row) <= 4 || row[4] == "" {
-			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Start date is mandatory and missing in row %d", rowIndex+1),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf("Start date is mandatory and missing in row %d", rowIndex+2))
+			continue
 		}
 		planStartDate := row[4]
 
 		if len(row) <= 5 || row[5] == "" {
-			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("End date is mandatory and missing in row %d", rowIndex+1),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf("End date is mandatory and missing in row %d", rowIndex+2))
+			continue
 		}
 		planEndDate := row[5]
 
 		planValueFloat, err := strconv.ParseFloat(planValue, 64)
 		if err != nil {
-			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Invalid plan value format in row: %v", err),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf("Invalid plan value format in row %d: %v", rowIndex+2, err))
+			continue
 		}
 
 		startDate, err := time.Parse("01-02-2006", planStartDate)
 		if err != nil {
-			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Invalid start date format in row: %v", err),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf("Invalid start date format in row %d: %v", rowIndex+2, err))
+			continue
 		}
 
 		endDate, err := time.Parse("01-02-2006", planEndDate)
 		if err != nil {
-			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Invalid start date format in row: %v", err),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf("Invalid end date format in row %d: %v", rowIndex+2, err))
+			continue
 		}
 
 		filter := bson.M{
@@ -167,36 +157,30 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 				{"plan.startDate": bson.M{"$lte": startDate}, "plan.endDate": bson.M{"$gte": endDate}},
 				{"plan.startDate": bson.M{"$gte": startDate}, "plan.endDate": bson.M{"$lte": endDate}},
 			},
+			"isDeleted": false,
 		}
 
 		conflictCount, err := salesEntryCollection.CountDocuments(ctx, filter)
 		if err != nil {
-			return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
-				Status:  false,
-				Message: "Failed to check existing plans: " + err.Error(),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf("Failed to check conflicts in row %d: %v", rowIndex+2, err))
+			continue
 		}
 
-		fmt.Println(conflictCount)
-
 		if conflictCount > 0 {
-			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
-				Status: false,
-				Message: fmt.Sprintf(
-					"A plan with the name '%s' and code '%s' already exists in the date range from '%s' to '%s'.",
-					planName,
-					planCode,
-					startDate,
-					endDate,
-				),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf(
+				"A plan with the name '%s' and code '%s' already exists in the date range from '%s' to '%s' (row %d).",
+				planName,
+				planCode,
+				startDate.Format("02-01-2006"),
+				endDate.Format("02-01-2006"),
+				rowIndex+2,
+			))
+			continue
 		}
 
 		if err := checkAndUpdateMiscCollection(planType); err != nil {
-			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Failed to update misc collection for plan type '%s': %v", planType, err),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf("Failed to update misc collection in row %d: %v", rowIndex+2, err))
+			continue
 		}
 
 		document := entity.SalesEntryEntity{
@@ -218,19 +202,26 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 
 		_, err = salesEntryCollection.InsertOne(ctx, document)
 		if err != nil {
-			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Failed to insert plan '%s' into database: %v", planName, err),
-			})
+			errorMessages = append(errorMessages, fmt.Sprintf("Failed to insert plan '%s' into database (row %d): %v", planName, rowIndex+2, err))
+			continue
 		}
 
 		currentSerialNumber -= decrementStep
+	}
+
+	if len(errorMessages) > 0 {
+		return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
+			Status:  false,
+			Message: "Some rows failed to process",
+			Errors:  errorMessages,
+		})
 	}
 
 	return c.Status(fiber.StatusOK).JSON(salesentry.AddPlanFromExcelResDto{
 		Status:  true,
 		Message: "Plans added successfully",
 	})
+
 }
 
 func checkAndUpdateMiscCollection(planType string) error {

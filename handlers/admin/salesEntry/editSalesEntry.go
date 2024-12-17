@@ -108,6 +108,7 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 			"plan.endDate":   bson.M{"$gte": startDate},
 			"plan.name":      data.Plan.Name,
 			"plan.code":      data.Plan.Code,
+			"isDeleted":      false,
 		}
 
 		conflictCount, err := salesEntryColl.CountDocuments(ctx, conflictFilter)
@@ -165,6 +166,7 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 				{"modelSku.startDate": bson.M{"$lte": startDate}, "modelSku.endDate": bson.M{"$gte": endDate}},
 				{"modelSku.startDate": bson.M{"$gte": startDate}, "modelSku.endDate": bson.M{"$lte": endDate}},
 			},
+			"isDeleted": false,
 		}
 
 		conflictCount, err := salesEntryColl.CountDocuments(ctx, filter)
@@ -205,6 +207,7 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 		if data.Career.PlanDropDown != salesEntry.Career.PlanDropDown {
 			existingFilter := bson.M{
 				"carrier.planDropDown": data.Career.PlanDropDown,
+				"isDeleted":            false,
 			}
 			var existingSalesEntry entity.SalesEntryEntity
 			err = database.GetCollection("salesEntry").FindOne(ctx, existingFilter).Decode(&existingSalesEntry)
@@ -251,6 +254,7 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 				{"port.startDate": bson.M{"$lte": startDate}, "port.endDate": bson.M{"$gte": endDate}},
 				{"port.startDate": bson.M{"$gte": startDate}, "port.endDate": bson.M{"$lte": endDate}},
 			},
+			"isDeleted": false,
 		}
 
 		conflictCount, err := salesEntryColl.CountDocuments(ctx, filter)

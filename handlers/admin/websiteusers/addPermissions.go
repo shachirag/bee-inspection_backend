@@ -147,7 +147,6 @@ func AddPermission(c *fiber.Ctx) error {
 		update["$set"].(bson.M)["zipCode"] = data.ZipCode
 		update["$set"].(bson.M)["tspId"] = data.TspId
 		update["$set"].(bson.M)["salesPermissions"] = data.SalesPermissions
-
 	}
 
 	updateRes, err := customerColl.UpdateOne(ctx, filter, update)

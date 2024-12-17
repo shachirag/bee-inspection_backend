@@ -52,7 +52,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 
 	switch data.Type {
 	case "Plan", "Carrier", "Port":
-		filter := bson.M{"type": data.Type}
+		filter := bson.M{"type": data.Type, "isDeleted": false}
 		var serialNumber int32
 		options := options.FindOne().SetSort(bson.D{{Key: "serialNumber", Value: 1}})
 		var existingEntry entity.SalesEntryEntity
@@ -103,6 +103,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 					{"plan.startDate": bson.M{"$lte": startDate}, "plan.endDate": bson.M{"$gte": endDate}},
 					{"plan.startDate": bson.M{"$gte": startDate}, "plan.endDate": bson.M{"$lte": endDate}},
 				},
+				"isDeleted": false,
 			}
 
 			conflictCount, err := salesEntryColl.CountDocuments(ctx, filter)
@@ -159,6 +160,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 					{"modelSku.startDate": bson.M{"$lte": startDate}, "modelSku.endDate": bson.M{"$gte": endDate}},
 					{"modelSku.startDate": bson.M{"$gte": startDate}, "modelSku.endDate": bson.M{"$lte": endDate}},
 				},
+				"isDeleted": false,
 			}
 
 			conflictCount, err := salesEntryColl.CountDocuments(ctx, filter)
@@ -196,7 +198,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 	case "Carrier":
 		if data.Career != nil {
 
-			filter := bson.M{"carrier.planDropDown": data.Career.PlanDropDown}
+			filter := bson.M{"carrier.planDropDown": data.Career.PlanDropDown, "isDeleted": false}
 			count, err := salesEntryColl.CountDocuments(ctx, filter)
 			if err != nil {
 				return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
@@ -240,6 +242,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 					{"port.startDate": bson.M{"$lte": startDate}, "port.endDate": bson.M{"$gte": endDate}},
 					{"port.startDate": bson.M{"$gte": startDate}, "port.endDate": bson.M{"$lte": endDate}},
 				},
+				"isDeleted": false,
 			}
 
 			conflictCount, err := salesEntryColl.CountDocuments(ctx, filter)

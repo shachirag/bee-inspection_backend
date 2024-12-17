@@ -774,6 +774,10 @@ definitions:
     type: object
   salesentry.AddPlanFromExcelResDto:
     properties:
+      errors:
+        items:
+          type: string
+        type: array
       message:
         type: string
       status:
@@ -912,6 +916,10 @@ definitions:
     type: object
   salesentry.EditSalesEntryResDto:
     properties:
+      errors:
+        items:
+          type: string
+        type: array
       message:
         type: string
       status:

@@ -30,7 +30,7 @@ func FetchPlans(c *fiber.Ctx) error {
 	planFilter := bson.M{
 		"type":               "Plan",
 		"isDeleted":          false,
-		"plan.startDate": bson.M{"$lte": currentTime},
+		// "plan.startDate": bson.M{"$lte": currentTime},
 		"plan.endDate":   bson.M{"$gte": currentTime},
 	}
 

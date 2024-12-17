@@ -72,9 +72,9 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 	}
 
 	var documents []interface{}
-
+	var conflictRows []string
 	for i, row := range rows[1:] {
-		if len(row) < 7 {
+		if len(row) < 9 {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
 				Message: fmt.Sprintf("Invalid Excel format: Missing required columns or data"),
@@ -90,26 +90,20 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 		modelSkuType := strings.TrimSpace(row[6])
 
 		if len(row) <= 4 || row[4] == "" {
-			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Start date is mandatory and missing in row %d", i+1),
-			})
+			conflictRows = append(conflictRows, fmt.Sprintf("Start date is mandatory and missing in row %d", i+1))
+			continue
 		}
 		modelSkuStartDate := strings.TrimSpace(row[7])
 
 		if len(row) <= 5 || row[5] == "" {
-			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("End date is mandatory and missing in row %d", i+1),
-			})
+			conflictRows = append(conflictRows, fmt.Sprintf("End date is mandatory and missing in row %d", i+1))
+			continue
 		}
 		modelSkuEndDate := strings.TrimSpace(row[8])
 
 		if modelSkuCommonName == "" || modelSkuName == "" || sku == "" || modelSkuUpc == "" || modelSkuProductId == "" || modelSkuKitt == "" || modelSkuType == "" || modelSkuStartDate == "" || modelSkuEndDate == "" {
-			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
-				Status:  false,
-				Message: fmt.Sprintf("Missing required data in row %d: %v", i+2, row),
-			})
+			conflictRows = append(conflictRows, fmt.Sprintf("Missing required data in row %d: %v", i+2, row))
+			continue
 		}
 
 		startDate, err := time.Parse("01-02-2006", modelSkuStartDate)
@@ -137,6 +131,7 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 				{"modelSku.startDate": bson.M{"$lte": startDate}, "modelSku.endDate": bson.M{"$gte": endDate}},
 				{"modelSku.startDate": bson.M{"$gte": startDate}, "modelSku.endDate": bson.M{"$lte": endDate}},
 			},
+			"isDeleted": false,
 		}
 
 		conflictCount, err := database.GetCollection("salesEntry").CountDocuments(ctx, filter)
@@ -148,16 +143,14 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 		}
 
 		if conflictCount > 0 {
-			return c.Status(400).JSON(salesentry.AddSalesEntryResDto{
-				Status: false,
-				Message: fmt.Sprintf(
-					"A Model/Sku with the sku '%s' and upc '%s' already exists in the date range from '%s' to '%s'.",
-					sku,
-					modelSkuUpc,
-					startDate,
-					endDate,
-				),
-			})
+			conflictRows = append(conflictRows, fmt.Sprintf(
+				"A Model/Sku with the sku '%s' and upc '%s' already exists in the date range from '%s' to '%s'.",
+				sku,
+				modelSkuUpc,
+				startDate.Format("02-01-2006"),
+				endDate.Format("02-01-2006"),
+			))
+			continue
 		}
 
 		if err := checkAndUpdateeKittMiscCollection(modelSkuKitt); err != nil {
@@ -214,6 +207,14 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 		}
 
 		return nil, nil
+	}
+
+	if len(conflictRows) > 0 {
+		return c.Status(400).JSON(salesentry.EditSalesEntryResDto{
+			Status:  false,
+			Message: "Conflicts found in the uploaded Excel file",
+			Errors:  conflictRows,
+		})
 	}
 
 	_, err = session.WithTransaction(ctx, callback)

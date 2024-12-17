@@ -3244,6 +3244,12 @@ const docTemplate = `{
         "salesentry.AddPlanFromExcelResDto": {
             "type": "object",
             "properties": {
+                "errors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "message": {
                     "type": "string"
                 },
@@ -3459,6 +3465,12 @@ const docTemplate = `{
         "salesentry.EditSalesEntryResDto": {
             "type": "object",
             "properties": {
+                "errors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "message": {
                     "type": "string"
                 },
