@@ -1,6 +1,7 @@
 package sales
 
 import (
+	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -8,6 +9,7 @@ import (
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -57,11 +59,16 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	imei := c.Query("imei", "")
 	planValue := c.Query("planValue", "")
 	firstPayment := c.Query("firstPayment", "")
-	portName := c.Query("portName", "")
-	carrierName := c.Query("carrierName", "")
+	portName := c.Query("port", "")
+	carrierName := c.Query("carrier", "")
 	sim := c.Query("sim", "")
 	idVerified := c.Query("idVerified", "")
+	autoPay := c.Query("autoPay", "")
 	typ := c.Query("type", "")
+	// tspId := c.Query("tspId")
+	createdAtFilter := c.Query("dateTime", "")
+	lineNumber := c.Query("lineNumber")
+	
 
 	var sortDirection int
 	if sortOrder == "ascending" {
@@ -83,16 +90,10 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 	var multipleFilter []bson.M
 
-	// https://a65kvsczmw.us-east-2.awsapprunner.com/customer/sales/listing?page=1&perPage=10&dateTime=12/11/2024 05:01 PM,12/14/2024 05:45 PM&storeName=New store
-
 	if storeName != "" {
 		storeNames := strings.Split(storeName, ",")
-		var regexFilters []bson.M
-		for _, name := range storeNames {
-			regexFilters = append(regexFilters, bson.M{"user.store.storeName": bson.M{"$regex": name, "$options": "i"}})
-		}
-		if len(regexFilters) > 0 {
-			multipleFilter = append(multipleFilter, bson.M{"$or": regexFilters})
+		for _, num := range storeNames {
+			multipleFilter = append(multipleFilter, bson.M{"user.store.storeName": bson.M{"$regex": num, "$options": "i"}})
 		}
 	}
 
@@ -162,12 +163,30 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			multipleFilter = append(multipleFilter, bson.M{"idVerify": bson.M{"$regex": id, "$options": "i"}})
 		}
 	}
+	if autoPay != "" {
+		autoPays := strings.Split(autoPay, ",")
+		for _, autoPay := range autoPays {
+			multipleFilter = append(multipleFilter, bson.M{"autoPay": bson.M{"$regex": autoPay, "$options": "i"}})
+		}
+	}
+	if lineNumber != "" {
+		lineNumbers := strings.Split(lineNumber, ",")
+		for _, lines := range lineNumbers {
+			multipleFilter = append(multipleFilter, bson.M{"autoPay": bson.M{"$regex": lines, "$options": "i"}})
+		}
+	}
 	if typ != "" {
 		types := strings.Split(typ, ",")
 		for _, t := range types {
 			multipleFilter = append(multipleFilter, bson.M{"type": bson.M{"$regex": t, "$options": "i"}})
 		}
 	}
+	// if tspId != "" {
+	// 	tspIds := strings.Split(tspId, ",")
+	// 	for _, tsp := range tspIds {
+	// 		multipleFilter = append(multipleFilter, bson.M{"type": bson.M{"$regex": tsp, "$options": "i"}})
+	// 	}
+	// }
 
 	if len(multipleFilter) > 0 {
 		filter["$or"] = multipleFilter
@@ -253,6 +272,8 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		response.SalesRes = append(response.SalesRes, salesRes)
 	}
 
+	fmt.Println("=====================================", response.SalesRes)
+
 	// Get the total count of matching documents
 	totalCount, err := salesColl.CountDocuments(c.Context(), filter)
 	if err != nil {
@@ -273,4 +294,9 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		Data:    response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)
+}
+
+func parseDate(dateStr string) (time.Time, error) {
+	const layout = "01/02/2006"
+	return time.Parse(layout, dateStr)
 }
