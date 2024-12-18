@@ -220,15 +220,55 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		filter["$or"] = multipleFilter
 	}
 
-	sortOptions := bson.D{{Key: sortBy, Value: sortDirection}}
+	sortField := "createdAt"
+	if sortBy == "repName" {
+		sortField = "user.firstName"
+	} else if sortBy == "storeName" {
+		sortField = "user.store.storeName"
+	} else if sortBy == "number" {
+		sortField = "number"
+	} else if sortBy == "vpOrderNumber" {
+		sortField = "vpOrderNumber"
+	} else if sortBy == "modelSku" {
+		sortField = "modelSku.name"
+	} else if sortBy == "imei" {
+		sortField = "imei"
+	} else if sortBy == "plan" {
+		sortField = "plan.name"
+	} else if sortBy == "firstPayment" {
+		sortField = "monthly"
+	} else if sortBy == "port" {
+		sortField = "port.name"
+	} else if sortBy == "carrier" {
+		sortField = "carrier.name"
+	} else if sortBy == "sim" {
+		sortField = "sim"
+	} else if sortBy == "idVerified" {
+		sortField = "idVerified"
+	} else if sortBy == "autoPay" {
+		sortField = "autoPay"
+	} else if sortBy == "type" {
+		sortField = "type"
+	} else if sortBy == "tspId" {
+		sortField = "user.tspId"
+	} else if sortBy == "line" {
+		sortField = "line"
+	} else if sortBy == "dateTime" {
+		sortField = "createdAt"
+	}
 
-	options := options.Find().
-		SetSkip(int64((page - 1) * limit)).
-		SetLimit(int64(limit)).
-		SetSort(sortOptions)
+	sortOptions := bson.D{{Key: sortField, Value: sortDirection}}
 
-	// Fetch data from the collection
-	cursor, err := salesColl.Find(c.Context(), filter, options)
+	findOptions := options.Find()
+	findOptions.SetSort(sortOptions)
+	findOptions.SetSkip(int64((page - 1) * limit))
+	findOptions.SetLimit(int64(limit))
+	findOptions.SetCollation(&options.Collation{
+		Locale:   "en",
+		Strength: 2,
+	})
+
+	cursor, err := salesColl.Find(c.Context(), filter, findOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(sales.GetSalesPaginationRes{
