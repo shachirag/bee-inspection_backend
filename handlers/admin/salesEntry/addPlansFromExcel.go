@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
 	"tbvAssistant/entity"
@@ -113,40 +114,44 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			continue
 		}
 
-		planName := row[0]
-		planCode := row[1]
-		planValue := row[2]
-		planType := row[3]
+		planName := strings.TrimSpace(row[0])
+		planCode := strings.TrimSpace(row[1])
+		planValue := strings.TrimSpace(row[2])
+		planType := strings.TrimSpace(row[3])
 
 		if len(row) <= 4 || row[4] == "" {
-			errorMessages = append(errorMessages, fmt.Sprintf("Start date is mandatory and missing in row %d", rowIndex+2))
+			errorMessages = append(errorMessages, fmt.Sprintf("Start date is mandatory and missing in row %d", rowIndex+1))
 			continue
 		}
-		planStartDate := row[4]
+		planStartDate := strings.TrimSpace(row[4])
 
 		if len(row) <= 5 || row[5] == "" {
-			errorMessages = append(errorMessages, fmt.Sprintf("End date is mandatory and missing in row %d", rowIndex+2))
+			errorMessages = append(errorMessages, fmt.Sprintf("End date is mandatory and missing in row %d", rowIndex+1))
 			continue
 		}
-		planEndDate := row[5]
+		planEndDate := strings.TrimSpace(row[5])
 
-		planValueFloat, err := strconv.ParseFloat(planValue, 64)
-		if err != nil {
-			errorMessages = append(errorMessages, fmt.Sprintf("Invalid plan value format in row %d: %v", rowIndex+2, err))
-			continue
-		}
-
-		startDate, err := time.Parse("01-02-2006", planStartDate)
+		startDate, err := time.Parse("01/02/2006", planStartDate)
+		fmt.Println(startDate)
 		if err != nil {
 			errorMessages = append(errorMessages, fmt.Sprintf("Invalid start date format in row %d: %v", rowIndex+2, err))
 			continue
 		}
+		fmt.Println(planEndDate)
 
-		endDate, err := time.Parse("01-02-2006", planEndDate)
+		endDate, err := time.Parse("01/02/2006", planEndDate)
+		fmt.Println(endDate)
 		if err != nil {
-			errorMessages = append(errorMessages, fmt.Sprintf("Invalid end date format in row %d: %v", rowIndex+2, err))
+			errorMessages = append(errorMessages, fmt.Sprintf("Invalid end date format in row %d: %v", rowIndex+1, err))
 			continue
 		}
+
+		planValueFloat, err := strconv.ParseFloat(planValue, 64)
+		if err != nil {
+			errorMessages = append(errorMessages, fmt.Sprintf("Invalid plan value format in row %d: %v", rowIndex+1, err))
+			continue
+		}
+		fmt.Println(planStartDate)
 
 		filter := bson.M{
 			"plan.name": planName,
@@ -229,8 +234,12 @@ func checkAndUpdateMiscCollection(planType string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
+	filter := bson.M{
+		"_id":       "planTypes",
+		"planTypes": planType,
+	}
 	var result entity.PlanEntity
-	err := miscCollection.FindOne(ctx, bson.M{"_id": "planTypes"}).Decode(&result)
+	err := miscCollection.FindOne(ctx, filter).Decode(&result)
 	if err == nil {
 		return nil
 	}

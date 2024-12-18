@@ -106,7 +106,8 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 			continue
 		}
 
-		startDate, err := time.Parse("01-02-2006", modelSkuStartDate)
+		startDate, err := time.Parse("01/02/2006", modelSkuStartDate)
+		fmt.Println(startDate)
 		if err != nil {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
@@ -114,7 +115,9 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 			})
 		}
 
-		endDate, err := time.Parse("01-02-2006", modelSkuEndDate)
+		endDate, err := time.Parse("01/02/2006", modelSkuEndDate)
+		fmt.Println(startDate)
+
 		if err != nil {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
@@ -153,14 +156,14 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 			continue
 		}
 
-		if err := checkAndUpdateeKittMiscCollection(modelSkuKitt); err != nil {
+		if err := checkAndUpdateKittMiscCollection(modelSkuKitt); err != nil {
 			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
-				Message: "Failed to update modelSkuTypes in misc collection: " + err.Error(),
+				Message: "Failed to update kitt in misc collection: " + err.Error(),
 			})
 		}
 
-		if err := checkAndUpdateeKittMiscCollection(modelSkuType); err != nil {
+		if err := checkAndUpdateeModelSkuTypesMiscCollection(modelSkuType); err != nil {
 			return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
 				Message: "Failed to update modelSkuTypes in misc collection: " + err.Error(),
@@ -231,13 +234,18 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 	})
 }
 
-func checkAndUpdateeKittMiscCollection(modelSkuType string) error {
+func checkAndUpdateeModelSkuTypesMiscCollection(modelSkuType string) error {
 	miscCollection := database.GetCollection("misc")
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	var result entity.ModelSkuEntity
-	err := miscCollection.FindOne(ctx, bson.M{"_id": "modelSkuTypes"}).Decode(&result)
+	filter := bson.M{
+		"_id":           "modelSkuTypes",
+		"modelSkuTypes": modelSkuType,
+	}
+
+	var result entity.ModelSkuTypesEntity
+	err := miscCollection.FindOne(ctx, filter).Decode(&result)
 
 	if err == nil {
 		return nil
@@ -246,7 +254,6 @@ func checkAndUpdateeKittMiscCollection(modelSkuType string) error {
 	if err != mongo.ErrNoDocuments {
 		return fmt.Errorf("failed to query misc collection: %w", err)
 	}
-
 	_, err = miscCollection.UpdateOne(ctx, bson.M{"_id": "modelSkuTypes"}, bson.M{"$addToSet": bson.M{"modelSkuTypes": modelSkuType}})
 	if err != nil {
 		return fmt.Errorf("failed to add new model sku type to misc collection: %w", err)
@@ -255,13 +262,18 @@ func checkAndUpdateeKittMiscCollection(modelSkuType string) error {
 	return nil
 }
 
-func checkAndUpdateModelSkusTypesMiscCollection(kitt string) error {
+func checkAndUpdateKittMiscCollection(kitt string) error {
 	miscCollection := database.GetCollection("misc")
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	var result entity.ModelSkuEntity
-	err := miscCollection.FindOne(ctx, bson.M{"_id": "kitt"}).Decode(&result)
+	filter := bson.M{
+		"_id":  "kitt",
+		"kitt": kitt,
+	}
+
+	var result entity.KittEntity
+	err := miscCollection.FindOne(ctx, filter).Decode(&result)
 
 	if err == nil {
 		return nil

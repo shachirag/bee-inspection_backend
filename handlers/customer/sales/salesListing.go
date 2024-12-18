@@ -57,7 +57,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	repName := c.Query("repName", "")
 	modelSku := c.Query("modelSku", "")
 	imei := c.Query("imei", "")
-	planValue := c.Query("planValue", "")
+	planValue := c.Query("plan", "")
 	firstPayment := c.Query("firstPayment", "")
 	portName := c.Query("port", "")
 	carrierName := c.Query("carrier", "")
@@ -67,7 +67,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	typ := c.Query("type", "")
 	dateTime := c.Query("dateTime", "")
 	tspId := c.Query("tspId", "")
-	lineNumber := c.Query("lineNumber")
+	lineNumber := c.Query("line")
 
 	var sortDirection int
 	if sortOrder == "ascending" {
@@ -92,20 +92,20 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if storeName != "" {
 		storeNames := strings.Split(storeName, ",")
 		for _, num := range storeNames {
-			multipleFilter = append(multipleFilter, bson.M{"user.store.storeName": bson.M{"$regex": num, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"user.store.storeName": num})
 		}
 	}
 
 	if number != "" {
 		numbers := strings.Split(number, ",")
 		for _, num := range numbers {
-			multipleFilter = append(multipleFilter, bson.M{"number": bson.M{"$regex": num, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"number": num})
 		}
 	}
 	if vpOrderNumber != "" {
 		vpOrderNumbers := strings.Split(vpOrderNumber, ",")
 		for _, num := range vpOrderNumbers {
-			multipleFilter = append(multipleFilter, bson.M{"vpOrderNumber": bson.M{"$regex": num, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"vpOrderNumber": num})
 		}
 	}
 	if repName != "" {
@@ -117,19 +117,19 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if modelSku != "" {
 		modelSkus := strings.Split(modelSku, ",")
 		for _, sku := range modelSkus {
-			multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": bson.M{"$regex": sku, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": sku})
 		}
 	}
 	if imei != "" {
 		imeis := strings.Split(imei, ",")
 		for _, i := range imeis {
-			multipleFilter = append(multipleFilter, bson.M{"imei": bson.M{"$regex": i, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"imei": i})
 		}
 	}
 	if planValue != "" {
 		plans := strings.Split(planValue, ",")
 		for _, plan := range plans {
-			multipleFilter = append(multipleFilter, bson.M{"plan.name": bson.M{"$regex": plan, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"plan.name": plan})
 		}
 	}
 	var startOfDay, endOfDay time.Time
@@ -162,19 +162,19 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if portName != "" {
 		ports := strings.Split(portName, ",")
 		for _, port := range ports {
-			multipleFilter = append(multipleFilter, bson.M{"port.name": bson.M{"$regex": port, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"port.name": port})
 		}
 	}
 	if carrierName != "" {
 		carriers := strings.Split(carrierName, ",")
 		for _, carrier := range carriers {
-			multipleFilter = append(multipleFilter, bson.M{"carrier.name": bson.M{"$regex": carrier, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"carrier.name": carrier})
 		}
 	}
 	if sim != "" {
 		sims := strings.Split(sim, ",")
 		for _, s := range sims {
-			multipleFilter = append(multipleFilter, bson.M{"sim": bson.M{"$regex": s, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"sim": s})
 		}
 	}
 	if idVerified != "" {
@@ -192,7 +192,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		for _, autoPay := range autoPays {
 			boolValue, err := strconv.ParseBool(autoPay)
 			if err == nil { // Parse successful
-				multipleFilter = append(multipleFilter, bson.M{"autoPay": boolValue})
+				multipleFilter = append(multipleFilter, bson.M{"autopay": boolValue})
 			}
 		}
 	}
@@ -200,19 +200,19 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if lineNumber != "" {
 		lineNumbers := strings.Split(lineNumber, ",")
 		for _, lines := range lineNumbers {
-			multipleFilter = append(multipleFilter, bson.M{"line": bson.M{"$regex": lines, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"line": lines})
 		}
 	}
 	if typ != "" {
 		types := strings.Split(typ, ",")
 		for _, t := range types {
-			multipleFilter = append(multipleFilter, bson.M{"type": bson.M{"$regex": t, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"type": t})
 		}
 	}
 	if tspId != "" {
 		tspIds := strings.Split(tspId, ",")
 		for _, tsp := range tspIds {
-			multipleFilter = append(multipleFilter, bson.M{"user.tspId": bson.M{"$regex": tsp, "$options": "i"}})
+			multipleFilter = append(multipleFilter, bson.M{"user.tspId": tsp})
 		}
 	}
 

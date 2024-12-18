@@ -44,7 +44,8 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	middlewareData := middleware.GetMiddlewareData(c)
 
 	filter := bson.M{
-		"user.id": middlewareData.Id,
+		"user.id":   middlewareData.Id,
+		"isDeleted": false,
 	}
 
 	findOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
@@ -202,10 +203,15 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 			})
 		}
 	case "dateTime":
+		uniqueDates := map[string]bool{} 
 		for dateTime := range dateMap {
-			customResponse.Stores = append(customResponse.Stores, StoreResponse{
-				Date: dateTime,
-			})
+			dateKey := dateTime.Format("2006-01-02")
+			if !uniqueDates[dateKey] { 
+				customResponse.Stores = append(customResponse.Stores, StoreResponse{
+					Date: dateTime,
+				})
+				uniqueDates[dateKey] = true
+			}
 		}
 	case "number":
 		for number := range numberMap {
