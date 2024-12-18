@@ -230,7 +230,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	} else if sortBy == "vpOrderNumber" {
 		sortField = "vpOrderNumber"
 	} else if sortBy == "modelSku" {
-		sortField = "modelSku.name"
+		sortField = "modelSku.commonName"
 	} else if sortBy == "imei" {
 		sortField = "imei"
 	} else if sortBy == "plan" {
