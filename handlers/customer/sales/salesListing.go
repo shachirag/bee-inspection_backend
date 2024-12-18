@@ -2,6 +2,7 @@ package sales
 
 import (
 	"math"
+	"sort"
 	"strconv"
 	"strings"
 	"tbvAssistant/database"
@@ -283,7 +284,6 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	}
 	defer cursor.Close(c.Context())
 
-	// Prepare response structure
 	response := sales.SalesPaginationResponse{
 		Total:       0,
 		PerPage:     limit,
@@ -292,7 +292,6 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		SalesRes:    []sales.GetSalesRes{},
 	}
 
-	// Loop through the cursor and format the result
 	for cursor.Next(c.Context()) {
 		var salesData entity.SalesEntity
 		err := cursor.Decode(&salesData)
@@ -340,9 +339,43 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		response.SalesRes = append(response.SalesRes, salesRes)
 	}
 
-	// fmt.Println("=====================================", response.SalesRes)
-
-	// Get the total count of matching documents
+	sort.Slice(response.SalesRes, func(i, j int) bool {
+		numI, errI := strconv.ParseInt(response.SalesRes[i].VpOrderNumber, 10, 64)
+		numJ, errJ := strconv.ParseInt(response.SalesRes[j].VpOrderNumber, 10, 64)
+		if errI != nil || errJ != nil {
+			return false
+		}
+		if sortDirection == 1 {
+			if numI != numJ {
+				return numI < numJ 
+			}
+		} else {
+			if numI != numJ {
+				return numI > numJ 
+			}
+		}
+	
+		imeiI := response.SalesRes[i].Imei
+		imeiJ := response.SalesRes[j].Imei
+		if imeiI != imeiJ {
+			if sortDirection == 1 {
+				return imeiI < imeiJ 
+			}
+			return imeiI > imeiJ 
+		}
+	
+		keyI := response.SalesRes[i].Sim
+		keyJ := response.SalesRes[j].Sim
+		if keyI != keyJ {
+			if sortDirection == 1 {
+				return keyI < keyJ 
+			}
+			return keyI > keyJ 
+		}
+	
+		return false
+	})
+	
 	totalCount, err := salesColl.CountDocuments(c.Context(), filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesPaginationRes{
@@ -351,11 +384,9 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
-	// Calculate total pages
 	response.Total = int(totalCount)
 	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
 
-	// Final response
 	finalResponse := sales.GetSalesPaginationRes{
 		Status:  true,
 		Message: "Sales fetched successfully",
