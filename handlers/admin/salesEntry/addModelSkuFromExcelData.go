@@ -89,13 +89,13 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 		modelSkuKitt := strings.TrimSpace(row[5])
 		modelSkuType := strings.TrimSpace(row[6])
 
-		if len(row) <= 4 || row[4] == "" {
+		if len(row) <= 7 || row[7] == "" {
 			conflictRows = append(conflictRows, fmt.Sprintf("Start date is mandatory and missing in row %d", i+1))
 			continue
 		}
 		modelSkuStartDate := strings.TrimSpace(row[7])
 
-		if len(row) <= 5 || row[5] == "" {
+		if len(row) <= 8 || row[8] == "" {
 			conflictRows = append(conflictRows, fmt.Sprintf("End date is mandatory and missing in row %d", i+1))
 			continue
 		}
@@ -106,8 +106,8 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 			continue
 		}
 
-		startDate, err := time.Parse("01/02/2006", modelSkuStartDate)
-		fmt.Println(startDate)
+		startDate, err := getExcelDate(strings.TrimSpace(row[7]))
+		// fmt.Println(modelSkuStartDate)
 		if err != nil {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
@@ -115,13 +115,11 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 			})
 		}
 
-		endDate, err := time.Parse("01/02/2006", modelSkuEndDate)
-		fmt.Println(startDate)
-
+		endDate, err := getExcelDate(strings.TrimSpace(row[8]))
 		if err != nil {
 			return c.Status(400).JSON(salesentry.AddPlanFromExcelResDto{
 				Status:  false,
-				Message: fmt.Sprintf("Invalid start date format in row: %v", err),
+				Message: fmt.Sprintf("Invalid end date format in row: %v", err),
 			})
 		}
 
@@ -182,8 +180,8 @@ func AddModelSkuFromExcelData(c *fiber.Ctx) error {
 				ProductId:  modelSkuProductId,
 				Kitt:       modelSkuKitt,
 				Type:       modelSkuType,
-				StartDate:  startDate,
-				EndDate:    endDate,
+				StartDate:  *startDate,
+				EndDate:    *endDate,
 			},
 			CreatedAt: time.Now().UTC(),
 			UpdatedAt: time.Now().UTC(),

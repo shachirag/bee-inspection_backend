@@ -106,8 +106,8 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 			"_id":            bson.M{"$ne": id},
 			"plan.startDate": bson.M{"$lte": endDate},
 			"plan.endDate":   bson.M{"$gte": startDate},
-			"plan.name":      data.Plan.Name,
-			"plan.code":      data.Plan.Code,
+			"plan.name":      primitive.Regex{Pattern: data.Plan.Name, Options: "i"},
+			"plan.code":      primitive.Regex{Pattern: data.Plan.Code, Options: "i"},
 			"isDeleted":      false,
 		}
 
@@ -158,8 +158,8 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 		}
 		filter := bson.M{
 			"_id":          bson.M{"$ne": id},
-			"modelSku.sku": data.ModelSku.Sku,
-			"modelSku.upc": data.ModelSku.Upc,
+			"modelSku.sku": primitive.Regex{Pattern: data.ModelSku.Sku, Options: "i"},
+			"modelSku.upc": primitive.Regex{Pattern: data.ModelSku.Upc, Options: "i"},
 			"$or": []bson.M{
 				{"modelSku.startDate": bson.M{"$lte": endDate, "$gte": startDate}},
 				{"modelSku.endDate": bson.M{"$gte": startDate, "$lte": endDate}},
@@ -206,7 +206,7 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 
 		if data.Career.PlanDropDown != salesEntry.Career.PlanDropDown {
 			existingFilter := bson.M{
-				"carrier.planDropDown": data.Career.PlanDropDown,
+				"carrier.planDropDown": primitive.Regex{Pattern: data.Career.PlanDropDown, Options: "i"},
 				"isDeleted":            false,
 			}
 			var existingSalesEntry entity.SalesEntryEntity
@@ -247,7 +247,7 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 		}
 		filter := bson.M{
 			"_id":       bson.M{"$ne": id},
-			"port.name": data.Port.Name,
+			"port.name": primitive.Regex{Pattern: data.Port.Name, Options: "i"},
 			"$or": []bson.M{
 				{"port.startDate": bson.M{"$lte": endDate, "$gte": startDate}},
 				{"port.endDate": bson.M{"$gte": startDate, "$lte": endDate}},

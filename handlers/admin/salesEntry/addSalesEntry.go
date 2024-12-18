@@ -95,8 +95,8 @@ func AddSalesEntry(c *fiber.Ctx) error {
 				})
 			}
 			filter := bson.M{
-				"plan.name": data.Plan.Name,
-				"plan.code": data.Plan.Code,
+				"plan.name": primitive.Regex{Pattern: data.Plan.Name, Options: "i"},
+				"plan.code": primitive.Regex{Pattern: data.Plan.Code, Options: "i"},
 				"$or": []bson.M{
 					{"plan.startDate": bson.M{"$lte": endDate, "$gte": startDate}},
 					{"plan.endDate": bson.M{"$gte": startDate, "$lte": endDate}},
@@ -152,8 +152,8 @@ func AddSalesEntry(c *fiber.Ctx) error {
 				})
 			}
 			filter := bson.M{
-				"modelSku.sku": data.ModelSku.Sku,
-				"modelSku.upc": data.ModelSku.Upc,
+				"modelSku.sku": primitive.Regex{Pattern: data.ModelSku.Sku, Options: "i"},
+				"modelSku.upc": primitive.Regex{Pattern: data.ModelSku.Upc, Options: "i"},
 				"$or": []bson.M{
 					{"modelSku.startDate": bson.M{"$lte": endDate, "$gte": startDate}},
 					{"modelSku.endDate": bson.M{"$gte": startDate, "$lte": endDate}},
@@ -198,7 +198,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 	case "Carrier":
 		if data.Career != nil {
 
-			filter := bson.M{"carrier.planDropDown": data.Career.PlanDropDown, "isDeleted": false}
+			filter := bson.M{"carrier.planDropDown": primitive.Regex{Pattern: data.Career.PlanDropDown, Options: "i"}, "isDeleted": false}
 			count, err := salesEntryColl.CountDocuments(ctx, filter)
 			if err != nil {
 				return c.Status(500).JSON(salesentry.AddSalesEntryResDto{
@@ -235,7 +235,7 @@ func AddSalesEntry(c *fiber.Ctx) error {
 				})
 			}
 			filter := bson.M{
-				"port.name": data.Port.Name,
+				"port.name": primitive.Regex{Pattern: data.Port.Name, Options: "i"},
 				"$or": []bson.M{
 					{"port.startDate": bson.M{"$lte": endDate, "$gte": startDate}},
 					{"port.endDate": bson.M{"$gte": startDate, "$lte": endDate}},

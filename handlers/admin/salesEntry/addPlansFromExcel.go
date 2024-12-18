@@ -2,6 +2,7 @@ package salesEntry
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -123,24 +124,19 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			errorMessages = append(errorMessages, fmt.Sprintf("Start date is mandatory and missing in row %d", rowIndex+1))
 			continue
 		}
-		planStartDate := strings.TrimSpace(row[4])
 
 		if len(row) <= 5 || row[5] == "" {
 			errorMessages = append(errorMessages, fmt.Sprintf("End date is mandatory and missing in row %d", rowIndex+1))
 			continue
 		}
-		planEndDate := strings.TrimSpace(row[5])
 
-		startDate, err := time.Parse("01/02/2006", planStartDate)
-		fmt.Println(startDate)
+		startDate, err := getExcelDate(strings.TrimSpace(row[4]))
 		if err != nil {
 			errorMessages = append(errorMessages, fmt.Sprintf("Invalid start date format in row %d: %v", rowIndex+2, err))
 			continue
 		}
-		fmt.Println(planEndDate)
 
-		endDate, err := time.Parse("01/02/2006", planEndDate)
-		fmt.Println(endDate)
+		endDate, err := getExcelDate(strings.TrimSpace(row[5]))
 		if err != nil {
 			errorMessages = append(errorMessages, fmt.Sprintf("Invalid end date format in row %d: %v", rowIndex+1, err))
 			continue
@@ -151,7 +147,6 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 			errorMessages = append(errorMessages, fmt.Sprintf("Invalid plan value format in row %d: %v", rowIndex+1, err))
 			continue
 		}
-		fmt.Println(planStartDate)
 
 		filter := bson.M{
 			"plan.name": planName,
@@ -198,8 +193,8 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 				Code:      planCode,
 				Value:     planValueFloat,
 				Type:      planType,
-				StartDate: startDate,
-				EndDate:   endDate,
+				StartDate: *startDate,
+				EndDate:   *endDate,
 			},
 			CreatedAt: time.Now().UTC(),
 			UpdatedAt: time.Now().UTC(),
@@ -227,6 +222,25 @@ func AddPlanFromExcelData(c *fiber.Ctx) error {
 		Message: "Plans added successfully",
 	})
 
+}
+
+func getExcelDate(dateStr string) (*time.Time, error) {
+	dateStrFinal := strings.ReplaceAll(strings.TrimSpace(dateStr), "-", "/")
+	dateArr := strings.Split(dateStrFinal, "/")
+	if len(dateArr) != 3 {
+		return nil, errors.New("invalid date format: expected")
+	}
+	yearStr := dateArr[2]
+	if len(yearStr) == 2 {
+		yearStr = "20" + yearStr
+	}
+	dateFinal := dateArr[0] + "/" + dateArr[1] + "/" + yearStr
+	finalDate, err := time.Parse("01/02/2006", dateFinal)
+	if err != nil {
+		return nil, errors.New("failed to parse date: " + err.Error())
+	}
+
+	return &finalDate, nil
 }
 
 func checkAndUpdateMiscCollection(planType string) error {

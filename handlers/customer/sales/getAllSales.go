@@ -115,7 +115,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 		lineNumbersMap[salesData.Line] = struct{}{}
 		vpOrdersMap[salesData.VpOrderNumber] = struct{}{}
 		tspIdMap[*salesData.User.TspId] = struct{}{}
-		dateMap[salesData.CreatedAt] = struct{}{}
+		dateMap[salesData.DisplayedDate] = struct{}{}
 		numberMap[salesData.Number] = struct{}{}
 		imeiMap[salesData.Imei] = struct{}{}
 		simMap[salesData.Sim] = struct{}{}
@@ -203,10 +203,10 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 			})
 		}
 	case "dateTime":
-		uniqueDates := map[string]bool{} 
+		uniqueDates := map[string]bool{}
 		for dateTime := range dateMap {
 			dateKey := dateTime.Format("2006-01-02")
-			if !uniqueDates[dateKey] { 
+			if !uniqueDates[dateKey] {
 				customResponse.Stores = append(customResponse.Stores, StoreResponse{
 					Date: dateTime,
 				})

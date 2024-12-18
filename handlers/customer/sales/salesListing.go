@@ -75,7 +75,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	} else if sortOrder == "descending" {
 		sortDirection = -1
 	} else {
-		sortDirection = 1
+		sortDirection = -1
 	}
 
 	salesColl := database.GetCollection("sale")
@@ -144,7 +144,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 		startOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
 		endOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-		filter["createdAt"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+		filter["displayedDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
 	}
 
 	if firstPayment != "" {
@@ -220,7 +220,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		filter["$or"] = multipleFilter
 	}
 
-	sortField := "createdAt"
+	sortField := "displayedDate"
 	if sortBy == "repName" {
 		sortField = "user.firstName"
 	} else if sortBy == "storeName" {
@@ -254,9 +254,8 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	} else if sortBy == "line" {
 		sortField = "line"
 	} else if sortBy == "dateTime" {
-		sortField = "createdAt"
+		sortField = "displayedDate"
 	}
-
 	sortOptions := bson.D{{Key: sortField, Value: sortDirection}}
 
 	findOptions := options.Find()
@@ -281,7 +280,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			Message: "Failed to fetch sales from MongoDB: " + err.Error(),
 		})
 	}
-	defer cursor.Close(c.Context())
+	defer cursor.Close(ctx)
 
 	response := sales.SalesPaginationResponse{
 		Total:       0,
@@ -291,7 +290,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		SalesRes:    []sales.GetSalesRes{},
 	}
 
-	for cursor.Next(c.Context()) {
+	for cursor.Next(ctx) {
 		var salesData entity.SalesEntity
 		err := cursor.Decode(&salesData)
 		if err != nil {
@@ -319,7 +318,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			},
 			RepName:      salesData.User.FirstName + " " + salesData.User.LastName,
 			RepId:        "",
-			DateTime:     salesData.CreatedAt,
+			DateTime:     salesData.DisplayedDate,
 			Number:       salesData.Number,
 			ModelSku:     salesData.ModelSku.CommonName,
 			Imei:         salesData.Imei,
