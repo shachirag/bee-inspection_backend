@@ -4,11 +4,9 @@ import (
 	"errors"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
-	"tbvAssistant/entity"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -47,7 +45,6 @@ func DeleteSale(c *fiber.Ctx) error {
 	}
 	defer session.EndSession(ctx)
 
-	salesIds := []primitive.ObjectID{}
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
 
 		updateRes, err := saleColl.UpdateMany(sessCtx, filter, update)
@@ -57,33 +54,6 @@ func DeleteSale(c *fiber.Ctx) error {
 
 		if updateRes.MatchedCount == 0 {
 			return nil, errors.New("sale not found")
-		}
-
-		cursor, err := saleColl.Find(sessCtx, filter)
-		if err != nil {
-			return nil, err
-		}
-		defer cursor.Close(ctx)
-
-		var sales []entity.SalesEntity
-		if err := cursor.All(ctx, &sales); err != nil {
-			return nil, err
-		}
-
-		for _, sale := range sales {
-			salesIds = append(salesIds, sale.Id)
-		}
-
-		customerFilter := bson.M{"saleIds": bson.M{"$in": salesIds}}
-		customerUpdate := bson.M{
-			"$pull": bson.M{
-				"saleIds": bson.M{"$in": salesIds},
-			},
-		}
-
-		_, err = database.GetCollection("customer").UpdateMany(sessCtx, customerFilter, customerUpdate)
-		if err != nil {
-			return nil, errors.New("failed to update customer collection")
 		}
 
 		return nil, nil

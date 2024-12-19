@@ -55,7 +55,7 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 		}
 		allSales = append(allSales, sales.SalesBySaleIdResponse{
 			Id:            sale.Id,
-			CustomerId:    sale.CustomerId,
+			CustomerId:    sale.Customer.Id,
 			Line:          sale.Line,
 			VpOrderNumber: sale.VpOrderNumber,
 			ModelSku: sales.ModelSkuReq{
@@ -89,12 +89,12 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 		})
 	}
 
-	fmt.Print(allSales,"============")
+	fmt.Print(allSales, "============")
 
 	var customerData entity.CustomerEntity
 	customerColl := database.GetCollection("customer")
 
-	fmt.Println("==",allSales[0].CustomerId)
+	fmt.Println("==", allSales[0].CustomerId)
 
 	err = customerColl.FindOne(ctx, bson.M{"_id": allSales[0].CustomerId}).Decode(&customerData)
 	if err != nil {

@@ -97,9 +97,8 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 		}
 
 		// Populate stores map
-		if salesData.User.Store != nil {
-			storesMap[salesData.User.Store.Id] = salesData.User.Store.StoreName
-		}
+
+		storesMap[salesData.Store.Id] = salesData.Store.StoreName
 
 		plansMap[salesData.Plan.Id] = struct {
 			Name  string

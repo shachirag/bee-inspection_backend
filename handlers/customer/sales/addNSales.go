@@ -28,10 +28,8 @@ import (
 func AddSales(c *fiber.Ctx) error {
 
 	var (
-		salesColl   = database.GetCollection("sale")
-		data        sales.AddSalesReqDto
-		newSalesIds []primitive.ObjectID
-		// customerId  primitive.ObjectID
+		salesColl = database.GetCollection("sale")
+		data      sales.AddSalesReqDto
 	)
 
 	err := c.BodyParser(&data)
@@ -43,8 +41,6 @@ func AddSales(c *fiber.Ctx) error {
 	}
 
 	middlewareData := middleware.GetMiddlewareData(c)
-
-	customerId := primitive.NewObjectID()
 
 	var userData entity.UserEntity
 	userColl := database.GetCollection("user")
@@ -69,6 +65,65 @@ func AddSales(c *fiber.Ctx) error {
 		storeName = userData.Store.StoreName
 	}
 
+	customerId := primitive.NewObjectID()
+	var customerName string
+	var customerEmail string
+	var assignCustomerId primitive.ObjectID
+	if data.Type == "newCustomer" {
+		if data.NewCustomer != nil {
+			var existingCustomer entity.CustomerEntity
+			err := database.GetCollection("customer").FindOne(ctx, bson.M{
+				"email":   data.NewCustomer.Email,
+				"storeId": storeId,
+			}).Decode(&existingCustomer)
+
+			if err == nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "Customer with this email already exists in this store.",
+				})
+			}
+			if err != mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "Failed to check customer existence: " + err.Error(),
+				})
+			}
+			newCustomer := entity.CustomerEntity{
+				Id:        customerId,
+				Name:      data.NewCustomer.Name,
+				Email:     data.NewCustomer.Email,
+				Address:   data.NewCustomer.Address,
+				UserId:    middlewareData.Id,
+				StoreId:   storeId,
+				CreatedAt: time.Now().UTC(),
+				UpdatedAt: time.Now().UTC(),
+			}
+			_, err = database.GetCollection("customer").InsertOne(ctx, newCustomer)
+			if err != nil {
+				return c.Status(500).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "Failed to create new customer: " + err.Error(),
+				})
+			}
+			customerName = newCustomer.Name
+			customerEmail = newCustomer.Email
+			assignCustomerId = newCustomer.Id
+		}
+	} else if data.OldCustomerId != nil {
+		var existingCustomer entity.CustomerEntity
+		err := database.GetCollection("customer").FindOne(ctx, bson.M{"_id": *data.OldCustomerId}).Decode(&existingCustomer)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "Failed to fetch old customer: " + err.Error(),
+			})
+		}
+		customerName = existingCustomer.Name
+		customerEmail = existingCustomer.Email
+		assignCustomerId = existingCustomer.Id
+	}
+
 	displayedDate, err := time.Parse("02-01-2006", data.DisplayDate)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
@@ -84,31 +139,30 @@ func AddSales(c *fiber.Ctx) error {
 			Message: "failed to generate saleId: " + err.Error(),
 		})
 	}
+
 	var salesDocs []interface{}
 	for _, sale := range data.Sales {
 		newSaleId := primitive.NewObjectID()
-		newSalesIds = append(newSalesIds, newSaleId)
-		assignedCustomerId := customerId
-		if data.OldCustomerId != nil {
-			assignedCustomerId = *data.OldCustomerId
-		}
-
 		salesDocs = append(salesDocs, entity.SalesEntity{
 			Id:            newSaleId,
 			Line:          sale.Line,
 			SaleId:        saleId,
 			DisplayedDate: displayedDate,
 			VpOrderNumber: sale.VpOrderNumber,
-			CustomerId:    assignedCustomerId,
+			Customer: entity.Customer{
+				Id:    assignCustomerId,
+				Name:  customerName,
+				Email: customerEmail,
+			},
 			User: entity.User{
 				Id:        middlewareData.Id,
 				FirstName: userData.FirstName,
 				LastName:  userData.LastName,
-				Store: &entity.Store{
-					Id:        storeId,
-					StoreName: storeName,
-				},
-				TspId: userData.TspId,
+				TspId:     userData.TspId,
+			},
+			Store: entity.Store{
+				Id:        storeId,
+				StoreName: storeName,
 			},
 			Plan: entity.Plan{
 				Id:    sale.Plan.Id,
@@ -141,65 +195,6 @@ func AddSales(c *fiber.Ctx) error {
 			CreatedAt: time.Now().UTC(),
 			UpdatedAt: time.Now().UTC(),
 		})
-	}
-
-	userStoreId := primitive.ObjectID{}
-	if userData.Store != nil {
-		userStoreId = userData.Store.Id
-	}
-
-	if data.Type == "oldCustomer" {
-		if data.OldCustomerId != nil {
-			_, err = database.GetCollection("customer").UpdateOne(ctx,
-				bson.M{"_id": *data.OldCustomerId},
-				bson.M{"$addToSet": bson.M{"saleIds": bson.M{"$each": newSalesIds}}},
-			)
-			if err != nil {
-				return c.Status(500).JSON(sales.AddSalesResDto{
-					Status:  false,
-					Message: "Failed to update customer salesIds: " + err.Error(),
-				})
-			}
-		}
-	} else if data.Type == "newCustomer" {
-		if data.NewCustomer != nil {
-			var existingCustomer entity.CustomerEntity
-			err := database.GetCollection("customer").FindOne(ctx, bson.M{
-				"email":   data.NewCustomer.Email,
-				"storeId": userStoreId,
-			}).Decode(&existingCustomer)
-
-			if err == nil {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
-					Status:  false,
-					Message: "Customer with this email already exists in this store.",
-				})
-			}
-			if err != mongo.ErrNoDocuments {
-				return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
-					Status:  false,
-					Message: "Failed to check customer existence: " + err.Error(),
-				})
-			}
-			newCustomer := entity.CustomerEntity{
-				Id:        customerId,
-				Name:      data.NewCustomer.Name,
-				Email:     data.NewCustomer.Email,
-				Address:   data.NewCustomer.Address,
-				SaleIds:   newSalesIds,
-				UserId:    middlewareData.Id,
-				StoreId:   userStoreId,
-				CreatedAt: time.Now().UTC(),
-				UpdatedAt: time.Now().UTC(),
-			}
-			_, err = database.GetCollection("customer").InsertOne(ctx, newCustomer)
-			if err != nil {
-				return c.Status(500).JSON(sales.AddSalesResDto{
-					Status:  false,
-					Message: "Failed to create new customer: " + err.Error(),
-				})
-			}
-		}
 	}
 
 	_, err = salesColl.InsertMany(ctx, salesDocs)

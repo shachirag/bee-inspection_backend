@@ -162,10 +162,6 @@ func UpdateCustomer(c *fiber.Ctx) error {
 				"$set": bson.M{},
 			}
 
-			if data.StoreId != nil {
-				salesUpdate["$set"].(bson.M)["user.store.id"] = store.Id
-				salesUpdate["$set"].(bson.M)["user.store.storeName"] = store.StoreName
-			}
 			if data.TspId != nil {
 				salesUpdate["$set"].(bson.M)["user.tspId"] = data.TspId
 			}

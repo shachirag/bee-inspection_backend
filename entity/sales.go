@@ -8,7 +8,7 @@ import (
 
 type SalesEntity struct {
 	Id            primitive.ObjectID `json:"id" bson:"_id"`
-	CustomerId    primitive.ObjectID `json:"customerId" bson:"customerId"`
+	Customer      Customer           `json:"customer" bson:"customer"`
 	Line          string             `json:"line" bson:"line"`
 	SaleId        string             `json:"saleId" bson:"saleId"`
 	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`
@@ -29,8 +29,15 @@ type SalesEntity struct {
 	Notes         *string            `json:"notes,omitempty" bson:"notes,omitempty"`
 	Type          string             `json:"type" bson:"type"`
 	IsDeleted     bool               `json:"isDeleted" bson:"isDeleted"`
+	Store         Store              `json:"store" bson:"store"`
 	CreatedAt     time.Time          `json:"createdAt" bson:"createdAt"`
 	UpdatedAt     time.Time          `json:"updatedAt" bson:"updatedAt"`
+}
+
+type Customer struct {
+	Id    primitive.ObjectID `json:"id" bson:"id"`
+	Name  string             `json:"name" bson:"name"`
+	Email string             `json:"email" bson:"email"`
 }
 
 type User struct {
@@ -38,7 +45,6 @@ type User struct {
 	FirstName string  `json:"firstName" bson:"firstName"`
 	LastName  string  `json:"lastName" bson:"lastName"`
 	TspId     *string `json:"tspId" bson:"tspId"`
-	Store     *Store  `json:"store" bson:"store"`
 }
 
 type Plan struct {

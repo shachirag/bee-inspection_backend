@@ -12,7 +12,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -92,7 +91,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if storeName != "" {
 		storeNames := strings.Split(storeName, ",")
 		for _, num := range storeNames {
-			multipleFilter = append(multipleFilter, bson.M{"user.store.storeName": num})
+			multipleFilter = append(multipleFilter, bson.M{"store.storeName": num})
 		}
 	}
 
@@ -224,7 +223,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if sortBy == "repName" {
 		sortField = "user.firstName"
 	} else if sortBy == "storeName" {
-		sortField = "user.store.storeName"
+		sortField = "store.storeName"
 	} else if sortBy == "number" {
 		sortField = "number"
 	} else if sortBy == "vpOrderNumber" {
@@ -300,21 +299,14 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			})
 		}
 
-		var storeId primitive.ObjectID
-		var storeName string
-		if salesData.User.Store != nil {
-			storeId = salesData.User.Store.Id
-			storeName = salesData.User.Store.StoreName
-		}
-
 		salesRes := sales.GetSalesRes{
 			Id:            salesData.Id,
 			Type:          salesData.Type,
 			VpOrderNumber: salesData.VpOrderNumber,
 			TspId:         salesData.User.TspId,
 			Store: &sales.Store{
-				Id:        storeId,
-				StoreName: storeName,
+				Id:        salesData.Store.Id,
+				StoreName: salesData.Store.StoreName,
 			},
 			RepName:      salesData.User.FirstName + " " + salesData.User.LastName,
 			RepId:        "",
