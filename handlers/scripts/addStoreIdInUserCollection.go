@@ -10,7 +10,7 @@ import (
 )
 
 func AddStoreIdInUserCollection(c *fiber.Ctx) error {
-	userColl := database.GetCollection("userTesting")
+	userColl := database.GetCollection("user")
 	storeColl := database.GetCollection("store")
 
 	filter := bson.M{"storeName": bson.M{"$exists": true, "$ne": nil}}

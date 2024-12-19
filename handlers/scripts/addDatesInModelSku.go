@@ -49,14 +49,14 @@ func AddDatesinSalentryCollOnlyForModelSkus(c *fiber.Ctx) error {
 
 	filter := bson.M{
 		"type":         "Model/SKU",
-		"isDeleted":    false,
-		"port.endDate": bson.M{"$exists": false},
+		// "isDeleted":    false,
+		// "port.endDate": bson.M{"$exists": false},
 	}
 
 	update := bson.M{
 		"$set": bson.M{
-			"port.startDate": startDateData,
-			"port.endDate":   endDateData,
+			"modelSku.startDate": startDateData,
+			"modelSku.endDate":   endDateData,
 		},
 	}
 

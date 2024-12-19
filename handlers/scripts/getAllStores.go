@@ -1,16 +1,22 @@
 package scripts
 
 import (
+	"context"
 	"tbvAssistant/database"
+	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/dto/customer/sales"
 	"tbvAssistant/entity"
+	"time"
+
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"context"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 func GetUniqueStores(c *fiber.Ctx) error {
 	userColl := database.GetCollection("user")
+	storeColl := database.GetCollection("store")
+	
 	ctx := context.Background()
 
 	cursor, err := userColl.Find(ctx, bson.M{})
@@ -45,6 +51,29 @@ func GetUniqueStores(c *fiber.Ctx) error {
 
 	for _, store := range uniqueStores {
 		println(store)
+	}
+
+
+
+	var storesToInsert []interface{}
+	for _, storeName := range uniqueStores {
+		store := entity.StoreEntity{
+			Id:        primitive.NewObjectID(),
+			StoreName: storeName,
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
+		}
+		storesToInsert = append(storesToInsert, store)
+	}
+
+	if len(storesToInsert) > 0 {
+		_, err := storeColl.InsertMany(ctx, storesToInsert)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.ChangeCustomerPasswordResDto{
+				Status:  false,
+				Message: "Failed to add stores: " + err.Error(),
+			})
+		}
 	}
 
 	response := sales.CareersResDto{

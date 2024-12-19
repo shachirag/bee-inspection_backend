@@ -41,13 +41,13 @@ func AddDatesinSalentryCollOnlyForPlanAndPort(c *fiber.Ctx) error {
 
 	filter := bson.M{
 		"type":         salesEntryType,
-		"isDeleted":    false,
-		"port.endDate": bson.M{"$exists": false},
+		// "isDeleted":    false,
+		salesEntryType + ".endDate": bson.M{"$exists": false},
 	}
 
 	update := bson.M{
 		"$set": bson.M{
-			"port.endDate": endDateData,
+			salesEntryType+".endDate": endDateData,
 		},
 	}
 
