@@ -8,6 +8,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -53,9 +54,13 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 		if sale.Notes != nil {
 			notes = *sale.Notes
 		}
+		customerId := primitive.ObjectID{}
+		if sale.Customer != nil {
+			customerId = sale.Customer.Id
+		}
 		allSales = append(allSales, sales.SalesBySaleIdResponse{
 			Id:            sale.Id,
-			CustomerId:    sale.Customer.Id,
+			CustomerId:    customerId,
 			Line:          sale.Line,
 			VpOrderNumber: sale.VpOrderNumber,
 			ModelSku: sales.ModelSkuReq{
