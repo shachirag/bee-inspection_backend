@@ -8,7 +8,7 @@ import (
 
 type SalesEntity struct {
 	Id            primitive.ObjectID `json:"id" bson:"_id"`
-	Customer      *Customer          `json:"customer,omitempty" bson:"customer,omitempty"`
+	Customer      Customer           `json:"customer" bson:"customer"`
 	Line          string             `json:"line" bson:"line"`
 	SaleId        string             `json:"saleId" bson:"saleId"`
 	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`

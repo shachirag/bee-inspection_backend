@@ -149,7 +149,7 @@ func AddSales(c *fiber.Ctx) error {
 			SaleId:        saleId,
 			DisplayedDate: displayedDate,
 			VpOrderNumber: sale.VpOrderNumber,
-			Customer: &entity.Customer{
+			Customer: entity.Customer{
 				Id:    assignCustomerId,
 				Name:  customerName,
 				Email: customerEmail,

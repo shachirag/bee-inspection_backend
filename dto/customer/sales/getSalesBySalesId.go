@@ -14,25 +14,25 @@ type GetSalesBySaleIdRes struct {
 }
 
 type SalesBySaleIdResponse struct {
-	Id            primitive.ObjectID `json:"id" bson:"_id"`
+	Id            primitive.ObjectID  `json:"id" bson:"_id"`
 	CustomerId    primitive.ObjectID `json:"customerId" bson:"customerId"`
-	Carrier       Carrier            `json:"carrier" bson:"carrier"`
-	DisplayDate   time.Time          `json:"displayedDate" bson:"displayedDate"`
-	Line          string             `json:"lineNumber" bson:"lineNumber"`
-	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`
-	Plan          PlanReq            `json:"plan" bson:"plan"`
-	Number        string             `json:"number" bson:"number"`
-	ModelSku      ModelSkuReq        `json:"modelSku" bson:"modelSku"`
-	Imei          string             `json:"imei" bson:"imei"`
-	Sim           string             `json:"sim" bson:"sim"`
-	Port          PortReq            `json:"port" bson:"port"`
-	IdVerify      bool               `json:"idVerify" bson:"idVerify"`
-	Autopay       bool               `json:"autopay" bson:"autopay"`
-	Today         float64            `json:"today" bson:"today"`
-	Monthly       float64            `json:"monthly" bson:"monthly"`
-	Pins          *string            `json:"pins,omitempty" bson:"pins,omitempty"`
-	Notes         *string            `json:"notes,omitempty" bson:"notes,omitempty"`
-	Type          string             `json:"type" bson:"type"`
+	Carrier       Carrier             `json:"carrier" bson:"carrier"`
+	DisplayDate   time.Time           `json:"displayedDate" bson:"displayedDate"`
+	Line          string              `json:"lineNumber" bson:"lineNumber"`
+	VpOrderNumber string              `json:"vpOrderNumber" bson:"vpOrderNumber"`
+	Plan          PlanReq             `json:"plan" bson:"plan"`
+	Number        string              `json:"number" bson:"number"`
+	ModelSku      ModelSkuReq         `json:"modelSku" bson:"modelSku"`
+	Imei          string              `json:"imei" bson:"imei"`
+	Sim           string              `json:"sim" bson:"sim"`
+	Port          PortReq             `json:"port" bson:"port"`
+	IdVerify      bool                `json:"idVerify" bson:"idVerify"`
+	Autopay       bool                `json:"autopay" bson:"autopay"`
+	Today         float64             `json:"today" bson:"today"`
+	Monthly       float64             `json:"monthly" bson:"monthly"`
+	Pins          *string             `json:"pins,omitempty" bson:"pins,omitempty"`
+	Notes         *string             `json:"notes,omitempty" bson:"notes,omitempty"`
+	Type          string              `json:"type" bson:"type"`
 }
 
 type Plan struct {
