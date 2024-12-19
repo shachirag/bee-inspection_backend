@@ -82,9 +82,21 @@ func EditSalesChirag(c *fiber.Ctx) error {
 		})
 	}
 
-	var customerId primitive.ObjectID
+	var customerName string
+	var customerEmail string
+	var assignCustomerId primitive.ObjectID
 	if data.OldCustomerId != nil {
-		customerId = *data.OldCustomerId
+		var existingCustomer entity.CustomerEntity
+		err := database.GetCollection("customer").FindOne(ctx, bson.M{"_id": *data.OldCustomerId}).Decode(&existingCustomer)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "Failed to fetch old customer: " + err.Error(),
+			})
+		}
+		customerName = existingCustomer.Name
+		customerEmail = existingCustomer.Email
+		assignCustomerId = existingCustomer.Id
 	} else if data.NewCustomer != nil {
 		id := primitive.NewObjectID()
 		var existingCustomer entity.CustomerEntity
@@ -123,7 +135,9 @@ func EditSalesChirag(c *fiber.Ctx) error {
 				Message: "Failed to create new customer: " + err.Error(),
 			})
 		}
-		customerId = id
+		customerName = newCustomer.Name
+		customerEmail = newCustomer.Email
+		assignCustomerId = newCustomer.Id
 		// fmt.Println(customerId)
 	}
 
@@ -142,13 +156,17 @@ func EditSalesChirag(c *fiber.Ctx) error {
 					Id:        middlewareData.Id,
 					FirstName: userData.FirstName,
 					LastName:  userData.LastName,
-					Store: &entity.Store{
-						Id:        storeId,
-						StoreName: storeName,
-					},
-					TspId: userData.TspId,
+					TspId:     userData.TspId,
 				},
-				CustomerId: customerId,
+				Store: entity.Store{
+					Id:        storeId,
+					StoreName: storeName,
+				},
+				Customer: entity.Customer{
+					Id:    assignCustomerId,
+					Name:  customerName,
+					Email: customerEmail,
+				},
 				Plan: entity.Plan{
 					Id:    sale.Plan.Id,
 					Name:  sale.Plan.Name,
@@ -184,7 +202,6 @@ func EditSalesChirag(c *fiber.Ctx) error {
 						"saleId":              saleId,
 						"displayedDate":       displayedDate,
 						"vpOrderNumber":       sale.VpOrderNumber,
-						"customerId":          customerId,
 						"plan":                sale.Plan,
 						"number":              sale.Number,
 						"modelSku.id":         sale.ModelSku.Id,
@@ -247,43 +264,6 @@ func EditSalesChirag(c *fiber.Ctx) error {
 			if err != nil {
 				return nil, err
 			}
-		}
-
-		var customer entity.CustomerEntity
-		err = database.GetCollection("customer").FindOne(sessCtx, bson.M{"_id": customerId}).Decode(&customer)
-		if err != nil {
-			return nil, err
-		}
-
-		uniqueSaleIds := make(map[primitive.ObjectID]struct{})
-
-		for _, existingId := range customer.SaleIds {
-			uniqueSaleIds[existingId] = struct{}{}
-		}
-
-		for _, sale := range data.Sales {
-			if sale.Id != nil {
-				uniqueSaleIds[*sale.Id] = struct{}{}
-			} else {
-				if len(newSales) > 0 {
-					newSaleIndex := len(uniqueSaleIds) - len(customer.SaleIds)
-					if newSaleIndex >= 0 && newSaleIndex < len(newSales) {
-						newSale := newSales[newSaleIndex].(entity.SalesEntity)
-						uniqueSaleIds[newSale.Id] = struct{}{}
-					}
-				}
-			}
-		}
-
-		saleIds := make([]primitive.ObjectID, 0, len(uniqueSaleIds))
-		for id := range uniqueSaleIds {
-			saleIds = append(saleIds, id)
-		}
-
-		customerColl := database.GetCollection("customer")
-		_, err = customerColl.UpdateOne(sessCtx, bson.M{"_id": customerId}, bson.M{"$set": bson.M{"saleIds": saleIds}})
-		if err != nil {
-			return nil, err
 		}
 
 		return nil, nil
