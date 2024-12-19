@@ -23,7 +23,7 @@ type UserEntity struct {
 	CreatedAt        time.Time   `json:"createdAt" bson:"createdAt"`
 	UpdatedAt        time.Time   `json:"updatedAt" bson:"updatedAt"`
 	Permissions      Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
-	SalesPermissions []string    `json:"salesPermissions,omitempty" bson:"salesPermissions,omitempty"`
+	SalesPermissions []string    `json:"salesPermissions" bson:"salesPermissions"`
 }
 
 type Store struct {

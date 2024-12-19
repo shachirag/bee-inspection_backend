@@ -1,7 +1,6 @@
 package sales
 
 import (
-	"fmt"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/dto/middleware"
@@ -51,7 +50,7 @@ func FetchCustomersByStore(c *fiber.Ctx) error {
 	if userData.Store != nil {
 		storeId = userData.Store.Id
 	}
-	fmt.Println(storeId)
+
 	customerFilter := bson.M{"storeId": storeId}
 
 	if search != "" {

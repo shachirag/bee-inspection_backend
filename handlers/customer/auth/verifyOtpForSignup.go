@@ -151,12 +151,11 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			Id:        store.Id,
 			StoreName: store.StoreName,
 		},
-		ZipCode:          data.ZipCode,
-		TspId:            data.TspId,
-		SalesPermissions: []string{"Add/Edit", "View", "Delete"},
-		Password:         string(hashedPassword),
-		CreatedAt:        time.Now().UTC(),
-		UpdatedAt:        time.Now().UTC(),
+		ZipCode:   data.ZipCode,
+		TspId:     data.TspId,
+		Password:  string(hashedPassword),
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
 	}
 
 	_, err = customerColl.InsertOne(ctx, customer)

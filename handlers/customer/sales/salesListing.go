@@ -12,6 +12,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -81,8 +82,29 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	var user entity.UserEntity
+	userFilter := bson.M{"_id": middlewareData.Id}
+	err := database.GetCollection("user").FindOne(ctx, userFilter).Decode(&user)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(sales.GetSalesPaginationRes{
+				Status:  false,
+				Message: "user not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesPaginationRes{
+			Status:  false,
+			Message: "internal server error ",
+		})
+	}
+
+	storeId := primitive.ObjectID{}
+	if user.Store != nil {
+		storeId = user.Store.Id
+	}
+
 	filter := bson.M{
-		"user.id":   middlewareData.Id,
+		"store.id":  storeId,
 		"isDeleted": false,
 	}
 

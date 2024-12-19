@@ -10,7 +10,6 @@ import (
 	auth "tbvAssistant/handlers/customer/auth"
 	incidentHandlers "tbvAssistant/handlers/customer/incident"
 	"tbvAssistant/handlers/customer/sales"
-	"tbvAssistant/handlers/scripts"
 	"tbvAssistant/middlewares"
 
 	"github.com/gofiber/fiber/v2"

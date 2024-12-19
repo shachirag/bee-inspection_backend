@@ -162,7 +162,7 @@ func EditSalesChirag(c *fiber.Ctx) error {
 					Id:        storeId,
 					StoreName: storeName,
 				},
-				Customer: entity.Customer{
+				Customer: &entity.Customer{
 					Id:    assignCustomerId,
 					Name:  customerName,
 					Email: customerEmail,
