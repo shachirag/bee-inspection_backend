@@ -19,7 +19,6 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
 	app.Get("/get-all-stores", auth.FetchAllStores)
-	app.Post("/add-store", auth.AddStore)
 
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)
@@ -102,4 +101,5 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	websiteUsers.Delete("/delete-user", websiteUsersHandlers.DeleteUser)
 	websiteUsers.Post("/add-permissions", websiteUsersHandlers.AddPermission)
 	websiteUsers.Post("/add-user", websiteUsersHandlers.AddUser)
+	websiteUsers.Post("/add-store", websiteUsersHandlers.AddStore)
 }

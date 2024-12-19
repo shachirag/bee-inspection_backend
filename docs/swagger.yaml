@@ -1545,28 +1545,6 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
-  /add-store:
-    post:
-      consumes:
-      - application/json
-      description: add store
-      parameters:
-      - description: add store
-        in: body
-        name: customer
-        required: true
-        schema:
-          $ref: '#/definitions/customerAuth.AddStoreReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/customerAuth.AddStoreResDto'
-      summary: add store
-      tags:
-      - customer authorization
   /admin/get-sheets-data:
     get:
       consumes:
@@ -2141,6 +2119,28 @@ paths:
       summary: add permissions
       tags:
       - admin
+  /admin/websiteUsers/add-store:
+    post:
+      consumes:
+      - application/json
+      description: add store
+      parameters:
+      - description: add store
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.AddStoreReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.AddStoreResDto'
+      summary: add store
+      tags:
+      - customer authorization
   /admin/websiteUsers/add-user:
     post:
       consumes:

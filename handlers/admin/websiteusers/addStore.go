@@ -1,4 +1,4 @@
-package auth
+package websiteUsersHandlers
 
 import (
 	"tbvAssistant/database"
@@ -18,7 +18,7 @@ import (
 // @Param customer body customerAuth.AddStoreReqDto true "add store"
 // @Produce json
 // @Success 200 {object} customerAuth.AddStoreResDto
-// @Router /add-store [post]
+// @Router /admin/websiteUsers/add-store [post]
 func AddStore(c *fiber.Ctx) error {
 
 	var (

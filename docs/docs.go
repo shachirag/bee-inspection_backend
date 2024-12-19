@@ -20,40 +20,6 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/add-store": {
-            "post": {
-                "description": "add store",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "customer authorization"
-                ],
-                "summary": "add store",
-                "parameters": [
-                    {
-                        "description": "add store",
-                        "name": "customer",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/customerAuth.AddStoreReqDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/customerAuth.AddStoreResDto"
-                        }
-                    }
-                }
-            }
-        },
         "/admin/get-sheets-data": {
             "get": {
                 "description": "Fetch sheets data",
@@ -920,6 +886,40 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/websiteUsers.AddPermissionResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/websiteUsers/add-store": {
+            "post": {
+                "description": "add store",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer authorization"
+                ],
+                "summary": "add store",
+                "parameters": [
+                    {
+                        "description": "add store",
+                        "name": "customer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.AddStoreReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.AddStoreResDto"
                         }
                     }
                 }
