@@ -127,8 +127,8 @@ func UpdateCustomer(c *fiber.Ctx) error {
 	if customer.Role != "admin" {
 		update["$set"].(bson.M)["position"] = data.Position
 		update["$set"].(bson.M)["positionShortName"] = data.PositionShortName
-		// update["$set"].(bson.M)["store.id"] = store.Id
-		// update["$set"].(bson.M)["store.storeName"] = store.StoreName
+		update["$set"].(bson.M)["store.id"] = store.Id
+		update["$set"].(bson.M)["store.storeName"] = store.StoreName
 		update["$set"].(bson.M)["zipCode"] = data.ZipCode
 		update["$set"].(bson.M)["tspId"] = data.TspId
 	}
