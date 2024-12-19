@@ -18,20 +18,12 @@ import (
 func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
-	// app.Get("/addIsDeleted", scripts.AddIsDeletedInSaleCollection)
-	// app.Get("/get-unique-stores", scripts.GetUniqueStores)
-	// app.Get("/add-storeId-in-user", scripts.AddStoreIdInUserCollection)
-	// app.Get("/AddSalesPermssions", scripts.AddSalesPermssions)
-	// app.Get("/get-all-stores", auth.FetchAllStores)
-	// app.Post("/add-store", auth.AddStore)
-
-	// app.Get("/get-all-sales", sales.GetAllSalesWithoutPagination)
+	app.Get("/get-all-stores", auth.FetchAllStores)
+	app.Post("/add-store", auth.AddStore)
 
 	/* ---------- HEALTH ---------- */
-	// app.Get("/get-data", incidentsHandlers.UpdatePermissionsForSalesMembers)
 	app.Get("/health", handlers.HealthCheck)
 	app.Post("/fix-grammer", textHandler.GenerateTextHandler)
-	// app.Get("/update-sheetName", incidentsHandlers.UpdateSheetsName)
 
 	/* ---------- Protected Routes ----- */
 	secret := os.Getenv("JWT_SECRET_KEY")
