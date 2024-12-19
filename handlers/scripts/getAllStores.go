@@ -2,6 +2,7 @@ package scripts
 
 import (
 	"context"
+	"strings"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/dto/customer/sales"
@@ -42,9 +43,9 @@ func GetUniqueStores(c *fiber.Ctx) error {
 	for _, user := range users {
 		if user.StoreName != nil && *user.StoreName != "" {
 			storeName := *user.StoreName
-			if !storeMap[storeName] {
-				storeMap[storeName] = true
-				uniqueStores = append(uniqueStores, storeName)
+			if !storeMap[strings.TrimSpace(strings.ToLower(storeName))] {
+				storeMap[strings.TrimSpace(strings.ToLower(storeName))] = true
+				uniqueStores = append(uniqueStores, strings.TrimSpace(storeName))
 			}
 		}
 	}

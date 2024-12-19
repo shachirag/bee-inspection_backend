@@ -2,6 +2,7 @@ package scripts
 
 import (
 	"fmt"
+	"strings"
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
 	customerAuth "tbvAssistant/dto/customer/auth"
@@ -42,12 +43,12 @@ func AddDatesinSalentryCollOnlyForPlanAndPort(c *fiber.Ctx) error {
 	filter := bson.M{
 		"type":         salesEntryType,
 		// "isDeleted":    false,
-		salesEntryType + ".endDate": bson.M{"$exists": false},
+		strings.ToLower(salesEntryType) + ".endDate": bson.M{"$exists": false},
 	}
 
 	update := bson.M{
 		"$set": bson.M{
-			salesEntryType+".endDate": endDateData,
+			strings.ToLower(salesEntryType)+".endDate": endDateData,
 		},
 	}
 

@@ -18,7 +18,7 @@ func AddSalesPermssions(c *fiber.Ctx) error {
 
 	update := bson.M{
 		"$set": bson.M{
-			"salesPermissions": []string{"Add/Edit", "View"},
+			"salesPermissions": []string{},
 		},
 	}
 

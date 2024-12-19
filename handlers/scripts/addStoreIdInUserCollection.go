@@ -2,11 +2,13 @@ package scripts
 
 import (
 	"log"
+	"strings"
 	"tbvAssistant/database"
 	entity "tbvAssistant/entity"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 func AddStoreIdInUserCollection(c *fiber.Ctx) error {
@@ -36,7 +38,7 @@ func AddStoreIdInUserCollection(c *fiber.Ctx) error {
 			continue
 		}
 
-		storeFilter := bson.M{"storeName": *user.StoreName}
+		storeFilter := bson.M{"storeName": primitive.Regex{Pattern: strings.TrimSpace(*user.StoreName),Options: "i"}}
 		var store entity.StoreEntity
 		err := storeColl.FindOne(ctx, storeFilter).Decode(&store)
 		if err != nil {
