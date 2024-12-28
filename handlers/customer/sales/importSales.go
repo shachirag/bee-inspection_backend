@@ -104,6 +104,8 @@ func ImportSales(c *fiber.Ctx) error {
 
 	var customerFirstName, customerLastName, customerEmail, customerAddress string
 	var previousCustomerFirstName, previousCustomerLastName, previousCustomerEmail, previousCustomerAddress string
+	var previousDisplayedDate time.Time
+
 	saleIdMap := make(map[string]string)
 
 	for i, row := range rows {
@@ -159,7 +161,32 @@ func ImportSales(c *fiber.Ctx) error {
 			customerAddress = previousCustomerAddress
 		}
 
-		displayedDate, _ := getExcelDate(strings.TrimSpace(row[4]))
+		var displayedDate time.Time
+		if isMerged(mergedCells, 4, i) {
+			if row[4] != "" {
+				parsedDate, err := getExcelDate(strings.TrimSpace(row[4]))
+				if err == nil {
+					displayedDate = *parsedDate
+					previousDisplayedDate = displayedDate
+				} else {
+					errorMessages = append(errorMessages, fmt.Sprintf("Invalid date format in row %d", i+1))
+					continue
+				}
+			} else {
+				displayedDate = previousDisplayedDate
+			}
+		} else if row[4] != "" {
+			parsedDate, err := getExcelDate(strings.TrimSpace(row[4]))
+			if err == nil {
+				displayedDate = *parsedDate
+				previousDisplayedDate = displayedDate
+			} else {
+				errorMessages = append(errorMessages, fmt.Sprintf("Invalid date format in row %d", i+1))
+				continue
+			}
+		} else {
+			displayedDate = previousDisplayedDate
+		}
 		lineNumber := row[5]
 		planName := row[6]
 		phoneNumber := row[7]
@@ -290,7 +317,7 @@ func ImportSales(c *fiber.Ctx) error {
 			Id:            primitive.NewObjectID(),
 			Line:          lineNumber,
 			SaleId:        saleId,
-			DisplayedDate: *displayedDate,
+			DisplayedDate: displayedDate,
 			VpOrderNumber: vpOrderNumber,
 			Customer: entity.Customer{
 				Id:        customerID,

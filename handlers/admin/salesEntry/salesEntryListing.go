@@ -71,7 +71,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 
 	var multipleFilter []bson.M
 	if salesEntryType == "Model/SKU" {
-		sortField = "startDate"
+		sortField = "createdAt"
 		if nameFilter != "" {
 			names := strings.Split(nameFilter, ",")
 			for _, num := range names {
@@ -186,7 +186,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			sortField = "modelSku.endDate"
 		}
 	} else if salesEntryType == "Port" {
-		sortField = "startDate"
+		sortField = "createdAt"
 		if nameFilter != "" {
 			names := strings.Split(nameFilter, ",")
 			for _, num := range names {
@@ -254,7 +254,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			sortField = "port.endDate"
 		}
 	} else if salesEntryType == "Plan" {
-		sortField = "startDate"
+		sortField = "createdAt"
 		if nameFilter != "" {
 			names := strings.Split(nameFilter, ",")
 			for _, num := range names {

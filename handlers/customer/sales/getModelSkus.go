@@ -26,18 +26,20 @@ func FetchModelSkus(c *fiber.Ctx) error {
 	currentTime := time.Now().UTC()
 
 	modelSkuFilter := bson.M{
-		"type":               "Model/SKU",
-		"isDeleted":          false,
-		"modelSku.startDate": bson.M{"$lte": currentTime},
-		"modelSku.endDate":   bson.M{"$gte": currentTime},
+		"type":                "Model/SKU",
+		"isDeleted":           false,
+		"modelSku.startDate":  bson.M{"$lte": currentTime},
+		"modelSku.endDate":    bson.M{"$gte": currentTime},
+		"modelSku.commonName": bson.M{"$regex": search, "$options": "i"},
 	}
 
-	if search != "" {
-		modelSkuFilter["$or"] = []bson.M{
-			{"modelSku.name": bson.M{"$regex": search, "$options": "i"}},
-			{"modelSku.sku": bson.M{"$regex": search, "$options": "i"}},
-		}
-	}
+	// if search != "" {
+	// 	modelSkuFilter["$or"] = []bson.M{
+	// 		{"modelSku.name": bson.M{"$regex": search, "$options": "i"}},
+	// 		{"modelSku.commonName": bson.M{"$regex": search, "$options": "i"}},
+	// 		{"modelSku.sku": bson.M{"$regex": search, "$options": "i"}},
+	// 	}
+	// }
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 	cursor, err := salesEntryColl.Find(ctx, modelSkuFilter, sortOptions)
