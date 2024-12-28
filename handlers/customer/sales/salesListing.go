@@ -181,7 +181,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 		startOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
 		endOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-		filter["displayedDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+		multipleFilter = append(multipleFilter, bson.M{"displayedDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 	}
 
 	if firstPayment != "" {

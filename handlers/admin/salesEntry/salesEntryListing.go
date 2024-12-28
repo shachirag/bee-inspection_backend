@@ -96,7 +96,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
 			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
-			filter["modelSku.startDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+			multipleFilter = append(multipleFilter, bson.M{"modelSku.startDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 		}
 		if endDate != "" {
 			parsedDate, err := parseDate(endDate)
@@ -110,7 +110,8 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
 			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
-			filter["modelSku.endDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+			multipleFilter = append(multipleFilter, bson.M{"modelSku.endDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+
 		}
 		if commonName != "" {
 			names := strings.Split(commonName, ",")
@@ -197,7 +198,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
 			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
-			filter["port.startDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+			multipleFilter = append(multipleFilter, bson.M{"port.startDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 		}
 		if endDate != "" {
 			parsedDate, err := parseDate(endDate)
@@ -211,7 +212,8 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
 			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
-			filter["port.endDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+			multipleFilter = append(multipleFilter, bson.M{"port.endDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+
 		}
 		if sortBy == "Name" {
 			sortField = "port.name"
@@ -269,7 +271,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
 			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
-			filter["plan.startDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+			multipleFilter = append(multipleFilter, bson.M{"plan.startDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 		}
 		if endDate != "" {
 			parsedDate, err := parseDate(endDate)
@@ -283,7 +285,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
 			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
-			filter["plan.endDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+			multipleFilter = append(multipleFilter, bson.M{"plan.endDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 		}
 		if sortBy == "Name" {
 			sortField = "plan.name"
