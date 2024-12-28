@@ -171,17 +171,26 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	}
 	var startOfDay, endOfDay time.Time
 	if dateTime != "" {
-		parsedDate, err := parseDate(dateTime)
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-				Status:  false,
-				Message: "Invalid date format. Please use MM/DD/YYYY.",
-			})
-		}
+		dates := strings.Split(dateTime, ",")
+		dateFilters := []bson.M{}
+		for _, date := range dates {
+			trimmedDate := strings.TrimSpace(date)
+			parsedDate, err := parseDate(trimmedDate)
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid date format. Please use MM/DD/YYYY.",
+				})
+			}
 
-		startOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
-		endOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-		multipleFilter = append(multipleFilter, bson.M{"displayedDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+			startOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+			endOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+			dateFilters = append(dateFilters, bson.M{"displayedDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+		}
+		if len(dateFilters) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
+		}
 	}
 
 	if firstPayment != "" {
