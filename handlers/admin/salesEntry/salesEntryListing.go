@@ -85,33 +85,46 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			}
 		}
 		if startDate != "" {
-			parsedDate, err := parseDate(startDate)
-			if err != nil {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-					Status:  false,
-					Message: "Invalid date format. Please use MM/DD/YYYY.",
-				})
+			dates := strings.Split(startDate, ",")
+			dateFilters := []bson.M{}
+			for _, date := range dates {
+				parsedDate, err := parseDate(date)
+				if err != nil {
+					return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+						Status:  false,
+						Message: "Invalid date format. Please use MM/DD/YYYY.",
+					})
+				}
+
+				startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+				endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+				dateFilters = append(dateFilters, bson.M{"modelSku.startDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 			}
-
-			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
-			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-
-			multipleFilter = append(multipleFilter, bson.M{"modelSku.startDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+			if len(dateFilters) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
+			}
 		}
 		if endDate != "" {
-			parsedDate, err := parseDate(endDate)
-			if err != nil {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-					Status:  false,
-					Message: "Invalid date format. Please use MM/DD/YYYY.",
-				})
+			dates := strings.Split(endDate, ",")
+			dateFilters := []bson.M{}
+			for _, date := range dates {
+				parsedDate, err := parseDate(date)
+				if err != nil {
+					return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+						Status:  false,
+						Message: "Invalid date format. Please use MM/DD/YYYY.",
+					})
+				}
+
+				startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+				endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+				dateFilters = append(dateFilters, bson.M{"modelSku.endDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 			}
-
-			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
-			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-
-			multipleFilter = append(multipleFilter, bson.M{"modelSku.endDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
-
+			if len(dateFilters) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
+			}
 		}
 		if commonName != "" {
 			names := strings.Split(commonName, ",")
@@ -187,33 +200,46 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			}
 		}
 		if startDate != "" {
-			parsedDate, err := parseDate(startDate)
-			if err != nil {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-					Status:  false,
-					Message: "Invalid date format. Please use MM/DD/YYYY.",
-				})
+			dates := strings.Split(startDate, ",")
+			dateFilters := []bson.M{}
+			for _, date := range dates {
+				parsedDate, err := parseDate(date)
+				if err != nil {
+					return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+						Status:  false,
+						Message: "Invalid date format. Please use MM/DD/YYYY.",
+					})
+				}
+
+				startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+				endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+				dateFilters = append(dateFilters, bson.M{"port.startDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 			}
-
-			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
-			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-
-			multipleFilter = append(multipleFilter, bson.M{"port.startDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+			if len(dateFilters) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
+			}
 		}
 		if endDate != "" {
-			parsedDate, err := parseDate(endDate)
-			if err != nil {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-					Status:  false,
-					Message: "Invalid date format. Please use MM/DD/YYYY.",
-				})
+			dates := strings.Split(endDate, ",")
+			dateFilters := []bson.M{}
+			for _, date := range dates {
+				parsedDate, err := parseDate(date)
+				if err != nil {
+					return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+						Status:  false,
+						Message: "Invalid date format. Please use MM/DD/YYYY.",
+					})
+				}
+
+				startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+				endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+				dateFilters = append(dateFilters, bson.M{"port.endDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 			}
-
-			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
-			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-
-			multipleFilter = append(multipleFilter, bson.M{"port.endDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
-
+			if len(dateFilters) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
+			}
 		}
 		if sortBy == "Name" {
 			sortField = "port.name"
@@ -260,32 +286,48 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			}
 		}
 		if startDate != "" {
-			parsedDate, err := parseDate(startDate)
-			if err != nil {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-					Status:  false,
-					Message: "Invalid date format. Please use MM/DD/YYYY.",
-				})
+			dates := strings.Split(startDate, ",")
+			dateFilters := []bson.M{}
+			for _, date := range dates {
+				trimmedDate := strings.TrimSpace(date)
+				parsedDate, err := parseDate(trimmedDate)
+				if err != nil {
+					return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+						Status:  false,
+						Message: "Invalid date format. Please use MM/DD/YYYY.",
+					})
+				}
+
+				startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+				endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+				dateFilters = append(dateFilters, bson.M{"plan.startDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 			}
-
-			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
-			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-
-			multipleFilter = append(multipleFilter, bson.M{"plan.startDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+			if len(dateFilters) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
+			}
 		}
+
 		if endDate != "" {
-			parsedDate, err := parseDate(endDate)
-			if err != nil {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-					Status:  false,
-					Message: "Invalid date format. Please use MM/DD/YYYY.",
-				})
+			dates := strings.Split(endDate, ",")
+			dateFilters := []bson.M{}
+			for _, date := range dates {
+				parsedDate, err := parseDate(date)
+				if err != nil {
+					return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+						Status:  false,
+						Message: "Invalid date format. Please use MM/DD/YYYY.",
+					})
+				}
+
+				startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+				endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+				dateFilters = append(dateFilters, bson.M{"plan.endDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
 			}
-
-			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
-			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-
-			multipleFilter = append(multipleFilter, bson.M{"plan.endDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+			if len(dateFilters) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
+			}
 		}
 		if sortBy == "Name" {
 			sortField = "plan.name"
