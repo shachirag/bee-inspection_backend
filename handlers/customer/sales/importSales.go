@@ -104,6 +104,7 @@ func ImportSales(c *fiber.Ctx) error {
 
 	var customerFirstName, customerLastName, customerEmail, customerAddress string
 	var previousCustomerFirstName, previousCustomerLastName, previousCustomerEmail, previousCustomerAddress string
+	saleIdMap := make(map[string]string)
 
 	for i, row := range rows {
 		if i == 0 || len(row) < 21 {
@@ -212,15 +213,30 @@ func ImportSales(c *fiber.Ctx) error {
 			addALine = "newActivation"
 		}
 
-		existingSaleFilter := bson.M{"customer.id": customerID, "type": addALine}
-		var existingSaleDoc entity.SalesEntity
-		err := salesCollection.FindOne(ctx, existingSaleFilter).Decode(&existingSaleDoc)
+		customerEmail = getValueOrPrevious(row[2], &previousCustomerEmail)
 
 		var saleId string
-		if err == nil {
-			saleId = existingSaleDoc.SaleId
+		if existingSaleId, exists := saleIdMap[customerEmail]; exists {
+			// Use the existing saleId from the map
+			saleId = existingSaleId
 		} else {
-			saleId = primitive.NewObjectID().Hex()
+			// Check MongoDB for existing sale
+			existingSaleFilter := bson.M{"customer.id": customerID}
+			var existingSaleDoc entity.SalesEntity
+			err := salesCollection.FindOne(ctx, existingSaleFilter).Decode(&existingSaleDoc)
+			if err == nil {
+				saleId = existingSaleDoc.SaleId
+			} else if err == mongo.ErrNoDocuments {
+				saleId = primitive.NewObjectID().Hex()
+			} else {
+				return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
+					Status:  false,
+					Message: "Failed to fetch saleId: " + err.Error(),
+				})
+			}
+
+			// Store the new saleId in the map
+			saleIdMap[customerEmail] = saleId
 		}
 
 		carrierID, carrierNameData, carrierErr := getCarrierID(salesEntryCollection, carrierName)
@@ -230,7 +246,6 @@ func ImportSales(c *fiber.Ctx) error {
 		planResult, planErr := getPlanID(salesEntryCollection, planName)
 		if planErr != nil {
 			errorMessages = append(errorMessages, fmt.Sprintf("Plan '%s' not found for row %d", planName, i+1))
-			// fmt.Println("Error processing row:", i+1, "Plan name:", planName)
 		}
 		result, _ := planResult.(struct {
 			ID   primitive.ObjectID `bson:"_id"`
@@ -516,4 +531,12 @@ func isInRange(startCell, endCell string, col, row int) bool {
 	endCol, endRow, _ := excelize.CellNameToCoordinates(endCell)
 
 	return (col >= startCol && col <= endCol && row >= startRow && row <= endRow)
+}
+
+func getValueOrPrevious(current string, previous *string) string {
+	if current != "" {
+		*previous = current
+		return current
+	}
+	return *previous
 }
