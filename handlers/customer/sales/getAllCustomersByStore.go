@@ -54,7 +54,10 @@ func FetchCustomersByStore(c *fiber.Ctx) error {
 	customerFilter := bson.M{"storeId": storeId}
 
 	if search != "" {
-		customerFilter["name"] = bson.M{"$regex": search, "$options": "i"}
+		customerFilter["$or"] = []bson.M{
+			{"firstName": bson.M{"$regex": search, "$options": "i"}},
+			{"lastName": bson.M{"$regex": search, "$options": "i"}},
+		}
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
