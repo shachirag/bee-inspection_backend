@@ -23,7 +23,7 @@ type SignupVerifyOtpReqDto struct {
 	PositionShortName *string             `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	StoreId           *primitive.ObjectID `json:"storeId,omitempty" bson:"storeId,omitempty"`
 	ZipCode           *string             `json:"storeZipCode,omitempty" bson:"storeZipCode,omitempty"`
-	TspId             *string             `json:"tspId,omitempty" bson:"tspId,omitempty"`
+	TspId             *int64              `json:"tspId,omitempty" bson:"tspId,omitempty"`
 	Password          string              `json:"password" bson:"password"`
 	EnteredOTP        string              `json:"otp" bson:"otp"`
 }
@@ -40,6 +40,12 @@ type SignupVerifyOtpResDto struct {
 }
 
 type AddStoreResDto struct {
-	Status   bool           `json:"status"`
-	Message  string         `json:"message"`
+	Status  bool   `json:"status"`
+	Message string `json:"message"`
+	Data    Data   `json:"data"`
+}
+
+type Data struct {
+	Id        string `json:"id"`
+	StoreName string `json:"storeName"`
 }

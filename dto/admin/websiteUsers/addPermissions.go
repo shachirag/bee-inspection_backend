@@ -16,7 +16,7 @@ type AddPermissionReqDto struct {
 	PositionShortName *string             `json:"positionShortName" form:"positionShortName"`
 	StoreId           *primitive.ObjectID `json:"storeId" form:"storeId"`
 	ZipCode           *string             `json:"storeZipCode" form:"storeZipCode"`
-	TspId             *string             `json:"tspId" form:"tspId"`
+	TspId             *int64              `json:"tspId" form:"tspId"`
 	OldImageUrl       string              `json:"oldImageUrl" form:"oldImageUrl"`
 	Sheets            string              `json:"sheets" form:"sheets"`
 }

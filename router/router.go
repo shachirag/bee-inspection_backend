@@ -19,6 +19,8 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
 	app.Get("/get-all-stores", auth.FetchAllStores)
+	// app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
+	// app.Post("/update-sale-to-int", scripts.UpdateSimToInt64)
 
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)
@@ -65,6 +67,8 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerSales.Get("/get-all-sales", sales.GetAllSalesWithCustomResponse)
 	customerSales.Put("/update-sale", sales.EditSalesChirag)
 	customerSales.Delete("/delete-sale", sales.DeleteSale)
+	customerSales.Post("/import-sales", sales.ImportSales)
+	customerSales.Get("/export-sales", sales.ExportSaleByStore)
 
 	admin := app.Group("/admin")
 	admin.Get("/get-sheets-data", websiteUsersHandlers.FetchSheetsData)
@@ -87,6 +91,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	adminSalesEntry.Post("/add-modelSkuTypes", salesEntry.AddModelSku)
 	adminSalesEntry.Post("/add-plans-from-excel", salesEntry.AddPlanFromExcelData)
 	adminSalesEntry.Post("/add-modelSkus-from-excel", salesEntry.AddModelSkuFromExcelData)
+	adminSalesEntry.Get("/get-sales-entry-data", salesEntry.GetAllSalesWithCustomResponse)
 
 	adminIncident := admin.Group("/incidents")
 	adminIncident.Use(jwt, middlewares.Data)

@@ -185,13 +185,14 @@ func UpdateCustomer(c *fiber.Ctx) error {
 	}
 
 	customerRes := &customerAuth.CustomerResDto{
-		Id:        customer.Id,
-		FirstName: data.FirstName,
-		LastName:  data.LastName,
-		Email:     customer.Email,
-		Image:     imageURL,
-		Number:    data.Number,
-		Role:      customer.Role,
+		Id:               customer.Id,
+		FirstName:        data.FirstName,
+		LastName:         data.LastName,
+		Email:            customer.Email,
+		Image:            imageURL,
+		Number:           data.Number,
+		Role:             customer.Role,
+		SalesPermissions: customer.SalesPermissions,
 	}
 
 	if customer.Role != "admin" {

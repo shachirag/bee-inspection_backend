@@ -4,9 +4,12 @@ import (
 	"context"
 	"math"
 	"strconv"
+	"strings"
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
+	"tbvAssistant/dto/customer/sales"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -33,6 +36,29 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "15"))
 	salesEntryType := c.Query("salesEntryType", "")
+	sortBy := c.Query("sortBy", "")
+	sortOrder := c.Query("sortOrder", "descending")
+	nameFilter := c.Query("Name", "")
+	typeFilter := c.Query("Type", "")
+	codeFilter := c.Query("Code", "")
+	valueFilter := c.Query("Value", "")
+	startDate := c.Query("StartDate", "")
+	endDate := c.Query("EndDate", "")
+	planDropDown := c.Query("Carrier", "")
+	commonName := c.Query("CommonName", "")
+	sku := c.Query("SKU", "")
+	upc := c.Query("UPC", "")
+	productId := c.Query("ProductId", "")
+	kitt := c.Query("Kitt", "")
+
+	var sortDirection int
+	if sortOrder == "ascending" {
+		sortDirection = 1
+	} else if sortOrder == "descending" {
+		sortDirection = -1
+	} else {
+		sortDirection = -1
+	}
 
 	salesEntryColl := database.GetCollection("salesEntry")
 
@@ -41,15 +67,269 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		"isDeleted": false,
 	}
 
-	var sort bson.D
+	var sortField string
+
+	var multipleFilter []bson.M
 	if salesEntryType == "Model/SKU" {
-		sort = bson.D{{Key: "updatedAt", Value: -1}}
+		sortField = "startDate"
+		if nameFilter != "" {
+			names := strings.Split(nameFilter, ",")
+			for _, num := range names {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.name": num})
+			}
+		}
+		if typeFilter != "" {
+			types := strings.Split(typeFilter, ",")
+			for _, num := range types {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.type": num})
+			}
+		}
+		if startDate != "" {
+			parsedDate, err := parseDate(startDate)
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid date format. Please use MM/DD/YYYY.",
+				})
+			}
+
+			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+			filter["modelSku.startDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+		}
+		if endDate != "" {
+			parsedDate, err := parseDate(endDate)
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid date format. Please use MM/DD/YYYY.",
+				})
+			}
+
+			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+			filter["modelSku.endDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+		}
+		if commonName != "" {
+			names := strings.Split(commonName, ",")
+			for _, num := range names {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": num})
+			}
+		}
+		if sku != "" {
+			skus := strings.Split(sku, ",")
+			for _, num := range skus {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.sku": num})
+			}
+		}
+		if kitt != "" {
+			kitts := strings.Split(kitt, ",")
+			for _, num := range kitts {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.kitt": num})
+			}
+		}
+		if productId != "" {
+			productIds := strings.Split(productId, ",")
+			for _, num := range productIds {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.productId": num})
+			}
+		}
+		if upc != "" {
+			upcs := strings.Split(upc, ",")
+			for _, num := range upcs {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.upc": num})
+			}
+		}
+		if sortBy == "CommonName" {
+			sortField = "modelSku.commonName"
+		}
+		if sortBy == "Name" {
+			sortField = "modelSku.name"
+		}
+		if sortBy == "SKU" {
+			sortField = "modelSku.sku"
+		}
+		if sortBy == "UPC" {
+			sortField = "modelSku.upc"
+		}
+
+		if sortBy == "ProductId" {
+			sortField = "modelSku.productId"
+		}
+
+		if sortBy == "Kitt" {
+			sortField = "modelSku.kitt"
+		}
+		if sortBy == "Type" {
+			sortField = "modelSku.type"
+		}
+		if sortBy == "StartDate" {
+			sortField = "modelSku.startDate"
+		}
+		if sortBy == "EndDate" {
+			sortField = "modelSku.endDate"
+		}
+	} else if salesEntryType == "Port" {
+		sortField = "startDate"
+		if nameFilter != "" {
+			names := strings.Split(nameFilter, ",")
+			for _, num := range names {
+				multipleFilter = append(multipleFilter, bson.M{"plan.name": num})
+			}
+		}
+		if typeFilter != "" {
+			types := strings.Split(typeFilter, ",")
+			for _, num := range types {
+				multipleFilter = append(multipleFilter, bson.M{"port.type": num})
+			}
+		}
+		if startDate != "" {
+			parsedDate, err := parseDate(startDate)
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid date format. Please use MM/DD/YYYY.",
+				})
+			}
+
+			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+			filter["port.startDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+		}
+		if endDate != "" {
+			parsedDate, err := parseDate(endDate)
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid date format. Please use MM/DD/YYYY.",
+				})
+			}
+
+			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+			filter["port.endDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+		}
+		if sortBy == "Name" {
+			sortField = "port.name"
+		}
+		if sortBy == "Type" {
+			sortField = "port.name"
+		}
+		if sortBy == "StartDate" {
+			sortField = "port.startDate"
+		}
+		if sortBy == "EndDate" {
+			sortField = "port.endDate"
+		}
+	} else if salesEntryType == "Plan" {
+		sortField = "startDate"
+		if nameFilter != "" {
+			names := strings.Split(nameFilter, ",")
+			for _, num := range names {
+				multipleFilter = append(multipleFilter, bson.M{"plan.name": num})
+			}
+		}
+		if typeFilter != "" {
+			types := strings.Split(typeFilter, ",")
+			for _, num := range types {
+				multipleFilter = append(multipleFilter, bson.M{"plan.type": num})
+			}
+		}
+		if codeFilter != "" {
+			code := strings.Split(codeFilter, ",")
+			for _, num := range code {
+				multipleFilter = append(multipleFilter, bson.M{"plan.code": num})
+			}
+		}
+		if valueFilter != "" {
+			values := strings.Split(valueFilter, ",")
+			var valueFloats []float64
+			for _, value := range values {
+				if floatVal, err := strconv.ParseFloat(value, 64); err == nil {
+					valueFloats = append(valueFloats, floatVal)
+				}
+			}
+			if len(valueFloats) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"plan.value": bson.M{"$in": valueFloats}})
+			}
+		}
+		if startDate != "" {
+			parsedDate, err := parseDate(startDate)
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid date format. Please use MM/DD/YYYY.",
+				})
+			}
+
+			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+			filter["plan.startDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+		}
+		if endDate != "" {
+			parsedDate, err := parseDate(endDate)
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid date format. Please use MM/DD/YYYY.",
+				})
+			}
+
+			startOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+			endOfDay := time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+
+			filter["plan.endDate"] = bson.M{"$gte": startOfDay, "$lte": endOfDay}
+		}
+		if sortBy == "Name" {
+			sortField = "plan.name"
+		}
+		if sortBy == "Code" {
+			sortField = "plan.code"
+		}
+		if sortBy == "Value" {
+			sortField = "plan.value"
+		}
+		if sortBy == "Type" {
+			sortField = "plan.name"
+		}
+		if sortBy == "StartDate" {
+			sortField = "plan.startDate"
+		}
+		if sortBy == "EndDate" {
+			sortField = "plan.endDate"
+		}
 	} else {
-		sort = bson.D{{Key: "serialNumber", Value: 1}}
+		sortField = "updatedAt"
+		if planDropDown != "" {
+			plans := strings.Split(planDropDown, ",")
+			for _, num := range plans {
+				multipleFilter = append(multipleFilter, bson.M{"carrier.planDropDown": num})
+			}
+		}
+		if sortBy == "Carrier" {
+			sortField = "carrier.planDropDown"
+		}
 	}
 
-	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit)).SetSort(sort)
+	if len(multipleFilter) > 0 {
+		filter["$or"] = multipleFilter
+	}
+
+	sortOptions := bson.D{{Key: sortField, Value: sortDirection}}
+
+	findOptions := options.Find()
+	findOptions.SetSort(sortOptions)
+	findOptions.SetSkip(int64((page - 1) * limit))
+	findOptions.SetLimit(int64(limit))
+	findOptions.SetCollation(&options.Collation{
+		Locale:   "en",
+		Strength: 2,
+	})
 
 	cursor, err := salesEntryColl.Find(ctx, filter, findOptions)
 	if err != nil {
@@ -153,4 +433,9 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		Data:    response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)
+}
+
+func parseDate(dateStr string) (time.Time, error) {
+	const layout = "01/02/2006"
+	return time.Parse(layout, dateStr)
 }

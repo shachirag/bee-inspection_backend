@@ -20,10 +20,11 @@ type GetSalesCustomResponse struct {
 }
 
 type StoreResponse struct {
-	Id    primitive.ObjectID `json:"id"`
-	Name  string             `json:"name"`
-	Value float64            `json:"value"`
-	Date  time.Time          `json:"date"`
+	Id     primitive.ObjectID `json:"id"`
+	Name   string             `json:"name"`
+	Value  float64            `json:"value"`
+	Date   time.Time          `json:"date"`
+	Number int64              `json:"number"`
 }
 
 // @Summary Fetch sales
@@ -76,12 +77,12 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	modelSkusMap := make(map[primitive.ObjectID]string)
 	salesTypesMap := make(map[string]struct{})
 	lineNumbersMap := make(map[string]struct{})
-	vpOrdersMap := make(map[string]struct{})
-	tspIdMap := make(map[string]struct{})
+	vpOrdersMap := make(map[int64]struct{})
+	tspIdMap := make(map[int64]struct{})
 	repNameMap := make(map[string]string)
 	numberMap := make(map[string]struct{})
-	imeiMap := make(map[string]struct{})
-	simMap := make(map[string]struct{})
+	imeiMap := make(map[int64]struct{})
+	simMap := make(map[int64]struct{})
 	autoPayMap := make(map[bool]struct{})
 	idVeriffMap := make(map[bool]struct{})
 	firstPaymentMap := make(map[float64]struct{})
@@ -95,8 +96,6 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 				"message": "Failed to decode sales data: " + err.Error(),
 			})
 		}
-
-		// Populate stores map
 
 		storesMap[salesData.Store.Id] = salesData.Store.StoreName
 
@@ -178,13 +177,13 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	case "vpOrderNumber":
 		for vpOrderNumber := range vpOrdersMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
-				Name: vpOrderNumber,
+				Number: vpOrderNumber,
 			})
 		}
 	case "tspId":
 		for tspId := range tspIdMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
-				Name: tspId,
+				Number: tspId,
 			})
 		}
 	case "repName":
@@ -221,13 +220,13 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	case "imei":
 		for imei := range imeiMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
-				Name: imei,
+				Number: imei,
 			})
 		}
 	case "sim":
 		for sim := range simMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
-				Name: sim,
+				Number: sim,
 			})
 		}
 	case "autoPay":

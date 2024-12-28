@@ -76,5 +76,9 @@ func AddStore(c *fiber.Ctx) error {
 	return c.Status(200).JSON(customerAuth.AddStoreResDto{
 		Status:  true,
 		Message: "Store added successfully",
+		Data: customerAuth.Data{
+			Id:        store.Id.Hex(),
+			StoreName: store.StoreName,
+		},
 	})
 }

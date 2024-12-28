@@ -65,8 +65,10 @@ func AddSales(c *fiber.Ctx) error {
 	}
 
 	customerId := primitive.NewObjectID()
-	var customerName string
+	var firstName string
+	var lastName string
 	var customerEmail string
+	var customerAddress string
 	var assignCustomerId primitive.ObjectID
 	if data.Type == "newCustomer" {
 		if data.NewCustomer != nil {
@@ -90,7 +92,8 @@ func AddSales(c *fiber.Ctx) error {
 			}
 			newCustomer := entity.CustomerEntity{
 				Id:        customerId,
-				Name:      data.NewCustomer.Name,
+				FirstName: data.NewCustomer.FirstName,
+				LastName:  data.NewCustomer.LastName,
 				Email:     data.NewCustomer.Email,
 				Address:   data.NewCustomer.Address,
 				UserId:    middlewareData.Id,
@@ -105,8 +108,10 @@ func AddSales(c *fiber.Ctx) error {
 					Message: "Failed to create new customer: " + err.Error(),
 				})
 			}
-			customerName = newCustomer.Name
+			firstName = newCustomer.FirstName
+			lastName = newCustomer.LastName
 			customerEmail = newCustomer.Email
+			customerAddress = newCustomer.Address
 			assignCustomerId = newCustomer.Id
 		}
 	} else if data.OldCustomerId != nil {
@@ -118,8 +123,10 @@ func AddSales(c *fiber.Ctx) error {
 				Message: "Failed to fetch old customer: " + err.Error(),
 			})
 		}
-		customerName = existingCustomer.Name
+		firstName = existingCustomer.FirstName
+		lastName = existingCustomer.LastName
 		customerEmail = existingCustomer.Email
+		customerAddress = existingCustomer.Address
 		assignCustomerId = existingCustomer.Id
 	}
 
@@ -143,9 +150,11 @@ func AddSales(c *fiber.Ctx) error {
 			DisplayedDate: displayedDate,
 			VpOrderNumber: sale.VpOrderNumber,
 			Customer: entity.Customer{
-				Id:    assignCustomerId,
-				Name:  customerName,
-				Email: customerEmail,
+				Id:        assignCustomerId,
+				FirstName: firstName,
+				LastName:  lastName,
+				Email:     customerEmail,
+				Address:   customerAddress,
 			},
 			User: entity.User{
 				Id:        middlewareData.Id,

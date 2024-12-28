@@ -10,7 +10,7 @@ type UpdateCustomerReqDto struct {
 	PositionShortName *string             `json:"positionShortName" bson:"positionShortName"`
 	StoreId           *primitive.ObjectID `json:"storeId" bson:"storeId"`
 	ZipCode           *string             `json:"zipCode" bson:"zipCode"`
-	TspId             *string             `json:"tspId" bson:"tspId"`
+	TspId             *int64              `json:"tspId" bson:"tspId"`
 	OldImageUrl       string              `json:"oldImageUrl" bson:"oldImageUrl"`
 }
 

@@ -31,12 +31,12 @@ type EditSalesChiragReqDto struct {
 type Sales struct {
 	Id            *primitive.ObjectID `json:"id" bson:"_id"`
 	Line          string              `json:"lineNumber" bson:"lineNumber"`
-	VpOrderNumber string              `json:"vpOrderNumber" bson:"vpOrderNumber"`
+	VpOrderNumber int64               `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	Plan          PlanReq             `json:"plan" bson:"plan"`
 	Number        string              `json:"number" bson:"number"`
 	ModelSku      ModelSkuReq         `json:"modelSku" bson:"modelSku"`
-	Imei          string              `json:"imei" bson:"imei"`
-	Sim           string              `json:"sim" bson:"sim"`
+	Imei          int64               `json:"imei" bson:"imei"`
+	Sim           int64               `json:"sim" bson:"sim"`
 	Career        CareerReq           `json:"carrier" bson:"carrier"`
 	Port          PortReq             `json:"port" bson:"port"`
 	IdVerify      bool                `json:"idVerify" bson:"idVerify"`
@@ -75,7 +75,8 @@ type AddSalesResDto struct {
 }
 
 type NewCustomer struct {
-	Name    string `json:"name" bson:"name"`
-	Email   string `json:"email" bson:"email"`
-	Address string `json:"address" bson:"address"`
+	FirstName string `json:"firstName" bson:"firstName"`
+	LastName  string `json:"lastName" bson:"lastName"`
+	Email     string `json:"email" bson:"email"`
+	Address   string `json:"address" bson:"address"`
 }

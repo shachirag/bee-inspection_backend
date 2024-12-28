@@ -7,6 +7,7 @@ type AddPortTypeReqDto struct {
 type AddPortTypeResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
+	Type    string `json:"type"`
 }
 
 type AddPlanTypeReqDto struct {
@@ -16,6 +17,7 @@ type AddPlanTypeReqDto struct {
 type AddPlanTypeResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
+	Type    string `json:"type"`
 }
 
 type AddKittReqDto struct {
@@ -25,15 +27,18 @@ type AddKittReqDto struct {
 type AddKittResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
+	Kitt    string `json:"kitt"`
 }
 
 type AddModelSkuTypesReqDto struct {
 	ModelSkuTypes string `json:"modelSkuType"`
+	Type          string `json:"type"`
 }
 
 type AddModelSkuTypesResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
+	Type    string `json:"type"`
 }
 
 type AddPlanFromExcelReqDto struct {

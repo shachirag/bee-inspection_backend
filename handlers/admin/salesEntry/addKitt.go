@@ -38,11 +38,11 @@ func AddKitt(c *fiber.Ctx) error {
 	filter := bson.M{
 		"_id": "kitt",
 		"kitt": bson.M{
-			"$regex": "^" + data.KittType + "$", 
-			"$options": "i", 
+			"$regex":   "^" + data.KittType + "$",
+			"$options": "i",
 		},
 	}
-	
+
 	count, err := kittColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(500).JSON(salesentry.AddPlanTypeResDto{
@@ -78,5 +78,6 @@ func AddKitt(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(salesentry.AddKittResDto{
 		Status:  true,
 		Message: "kitt added successfully",
+		Kitt:    data.KittType,
 	})
 }

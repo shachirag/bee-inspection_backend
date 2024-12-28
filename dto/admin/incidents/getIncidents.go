@@ -57,5 +57,5 @@ type UserDetails struct {
 	StoreName *string             `json:"storeName,omitempty" bson:"storeName,omitempty"`
 	StoreId   *primitive.ObjectID `json:"StoreId,omitempty" bson:"StoreId,omitempty"`
 	ZipCode   *string             `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
-	TspId     *string             `json:"tspId,omitempty" bson:"tspId,omitempty"`
+	TspId     *int64              `json:"tspId,omitempty" bson:"tspId,omitempty"`
 }

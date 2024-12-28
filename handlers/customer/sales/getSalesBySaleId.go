@@ -116,7 +116,7 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 			Message: "No sale found",
 			CustomerData: sales.CustomerNewRes{
 				Id:      customerData.Id,
-				Name:    customerData.Name,
+				Name:    customerData.FirstName + " " + customerData.LastName,
 				Email:   customerData.Email,
 				Address: customerData.Address,
 			},
@@ -129,7 +129,7 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 		Message: "Sales fetched successfully",
 		CustomerData: sales.CustomerNewRes{
 			Id:      customerData.Id,
-			Name:    customerData.Name,
+			Name:    customerData.FirstName + " " + customerData.LastName,
 			Email:   customerData.Email,
 			Address: customerData.Address,
 		},

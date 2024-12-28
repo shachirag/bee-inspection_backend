@@ -27,7 +27,7 @@ type CustomerResDto struct {
 	StoreId           *primitive.ObjectID `json:"storeId,omitempty" bson:"storeId,omitempty"`
 	StoreName         *string             `json:"storeName,omitempty" bson:"storeName,omitempty"`
 	ZipCode           *string             `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
-	TspId             *string             `json:"tspId,omitempty" bson:"tspId,omitempty"`
+	TspId             *int64              `json:"tspId,omitempty" bson:"tspId,omitempty"`
 	Permissions       Permissions         `json:"permissions" bson:"permissions"`
 	SalesPermissions  []string            `json:"salesPermissions" bson:"salesPermissions"`
 }

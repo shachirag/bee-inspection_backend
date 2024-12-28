@@ -78,5 +78,6 @@ func AddModelSku(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(salesentry.AddModelSkuTypesResDto{
 		Status:  true,
 		Message: "ModelSku Types added successfully",
+		Type:    data.ModelSkuTypes,
 	})
 }

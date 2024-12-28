@@ -16,7 +16,7 @@ type AddUserReqDto struct {
 	SalesPermissions  []string            `json:"salesPermissions" form:"salesPermissions"`
 	StoreId           *primitive.ObjectID `json:"storeId" form:"storeId"`
 	ZipCode           *string             `json:"storeZipCode" form:"storeZipCode"`
-	TspId             *string             `json:"tspId" form:"tspId"`
+	TspId             *int64              `json:"tspId" form:"tspId"`
 	Sheets            string              `json:"sheets" form:"sheets"`
 }
 

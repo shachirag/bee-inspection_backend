@@ -78,5 +78,6 @@ func AddPortTypes(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(salesentry.AddPortTypeResDto{
 		Status:  true,
 		Message: "Port Type added successfully",
+		Type:    data.PortType,
 	})
 }

@@ -23,16 +23,16 @@ type SalesPaginationResponse struct {
 type GetSalesRes struct {
 	Id            primitive.ObjectID `json:"id" bson:"id"`
 	Type          string             `json:"type" bson:"type"`                   //done
-	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"` //done
-	TspId         *string            `json:"tspId" bson:"tspId"`                 //done
+	VpOrderNumber int64              `json:"vpOrderNumber" bson:"vpOrderNumber"` //done
+	TspId         *int64             `json:"tspId" bson:"tspId"`                 //done
 	Store         *Store             `json:"store" bson:"store"`                 //done
 	RepName       string             `json:"repName" bson:"repName"`             //done
 	RepId         string             `json:"repId" bson:"repId"`
 	DateTime      time.Time          `json:"dateTime" bson:"dateTime"` //done
 	Number        string             `json:"number" bson:"number"`     //done
 	ModelSku      string             `json:"modelSku" bson:"modelSku"` //done
-	Imei          string             `json:"imei" bson:"imei"`
-	Sim           string             `json:"sim" bson:"sim"`
+	Imei          int64              `json:"imei" bson:"imei"`
+	Sim           int64              `json:"sim" bson:"sim"`
 	IdVerified    bool               `json:"idVerified" bson:"idVerified"`
 	AutoPay       bool               `json:"autoPay" bson:"autoPay"`
 	Carrier       string             `json:"carrier" bson:"carrier"`     //done

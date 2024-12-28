@@ -36,7 +36,7 @@ func AddPlanTypes(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"_id":       "planTypes",
+		"_id": "planTypes",
 		"planTypes": bson.M{
 			"$regex":   "^" + data.PlanType + "$",
 			"$options": "i",
@@ -78,5 +78,6 @@ func AddPlanTypes(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(salesentry.AddPlanTypeResDto{
 		Status:  true,
 		Message: "Plan Type added successfully",
+		Type:    data.PlanType,
 	})
 }

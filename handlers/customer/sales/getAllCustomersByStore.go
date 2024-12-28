@@ -79,7 +79,7 @@ func FetchCustomersByStore(c *fiber.Ctx) error {
 	for _, customer := range customers {
 		allCustomers = append(allCustomers, sales.CustomerRes{
 			Id:   customer.Id,
-			Name: customer.Name,
+			Name: customer.FirstName + " " + customer.LastName,
 		})
 	}
 

@@ -82,8 +82,10 @@ func EditSalesChirag(c *fiber.Ctx) error {
 		})
 	}
 
-	var customerName string
+	var firstName string
+	var lastName string
 	var customerEmail string
+	var customerAddress string
 	var assignCustomerId primitive.ObjectID
 	if data.OldCustomerId != nil {
 		var existingCustomer entity.CustomerEntity
@@ -94,8 +96,10 @@ func EditSalesChirag(c *fiber.Ctx) error {
 				Message: "Failed to fetch old customer: " + err.Error(),
 			})
 		}
-		customerName = existingCustomer.Name
+		firstName = existingCustomer.FirstName
+		lastName = existingCustomer.LastName
 		customerEmail = existingCustomer.Email
+		customerAddress = existingCustomer.Address
 		assignCustomerId = existingCustomer.Id
 	} else if data.NewCustomer != nil {
 		id := primitive.NewObjectID()
@@ -119,7 +123,8 @@ func EditSalesChirag(c *fiber.Ctx) error {
 		}
 		newCustomer := entity.CustomerEntity{
 			Id:        id,
-			Name:      data.NewCustomer.Name,
+			FirstName: data.NewCustomer.FirstName,
+			LastName:  data.NewCustomer.LastName,
 			Email:     data.NewCustomer.Email,
 			Address:   data.NewCustomer.Address,
 			CreatedAt: time.Now().UTC(),
@@ -135,8 +140,10 @@ func EditSalesChirag(c *fiber.Ctx) error {
 				Message: "Failed to create new customer: " + err.Error(),
 			})
 		}
-		customerName = newCustomer.Name
+		firstName = newCustomer.FirstName
+		lastName = newCustomer.LastName
 		customerEmail = newCustomer.Email
+		customerAddress = newCustomer.Address
 		assignCustomerId = newCustomer.Id
 		// fmt.Println(customerId)
 	}
@@ -163,9 +170,11 @@ func EditSalesChirag(c *fiber.Ctx) error {
 					StoreName: storeName,
 				},
 				Customer: entity.Customer{
-					Id:    assignCustomerId,
-					Name:  customerName,
-					Email: customerEmail,
+					Id:        assignCustomerId,
+					FirstName: firstName,
+					LastName:  lastName,
+					Email:     customerEmail,
+					Address:   customerAddress,
 				},
 				Plan: entity.Plan{
 					Id:    sale.Plan.Id,

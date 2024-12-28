@@ -27,7 +27,7 @@ type UserInfo struct {
 	PositionShortName *string `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	Store             *Store  `json:"store,omitempty" bson:"store,omitempty"`
 	ZipCode           *string `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
-	TspId             *string `json:"tspId,omitempty" bson:"tspId,omitempty"`
+	TspId             *int64  `json:"tspId,omitempty" bson:"tspId,omitempty"`
 }
 
 type IncidentInfo struct {

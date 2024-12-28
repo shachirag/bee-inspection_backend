@@ -9,6 +9,8 @@ type CustomerResDto struct {
 }
 
 type CustomerRes struct {
-	Id   primitive.ObjectID `json:"id"`
-	Name string             `json:"name"`
+	Id        primitive.ObjectID `json:"id"`
+	FirstName string             `json:"firstName"`
+	LastName  string             `json:"lastName"`
+	Name      string             `json:"name"`
 }

@@ -125,8 +125,16 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	}
 	if vpOrderNumber != "" {
 		vpOrderNumbers := strings.Split(vpOrderNumber, ",")
-		for _, num := range vpOrderNumbers {
-			multipleFilter = append(multipleFilter, bson.M{"vpOrderNumber": num})
+		for _, s := range vpOrderNumbers {
+			numberInt, err := strconv.ParseInt(s, 10, 64)
+			if err == nil {
+				multipleFilter = append(multipleFilter, bson.M{"vpOrderNumber": numberInt})
+			} else {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid tsp value format, expected integer.",
+				})
+			}
 		}
 	}
 	if repName != "" {
@@ -143,8 +151,16 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	}
 	if imei != "" {
 		imeis := strings.Split(imei, ",")
-		for _, i := range imeis {
-			multipleFilter = append(multipleFilter, bson.M{"imei": i})
+		for _, s := range imeis {
+			imeiInt, err := strconv.ParseInt(s, 10, 64)
+			if err == nil {
+				multipleFilter = append(multipleFilter, bson.M{"imei": imeiInt})
+			} else {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid tsp value format, expected integer.",
+				})
+			}
 		}
 	}
 	if planValue != "" {
@@ -195,14 +211,22 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if sim != "" {
 		sims := strings.Split(sim, ",")
 		for _, s := range sims {
-			multipleFilter = append(multipleFilter, bson.M{"sim": s})
+			simInt, err := strconv.ParseInt(s, 10, 64)
+			if err == nil {
+				multipleFilter = append(multipleFilter, bson.M{"sim": simInt})
+			} else {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid SIM value format, expected integer.",
+				})
+			}
 		}
 	}
 	if idVerified != "" {
 		ids := strings.Split(idVerified, ",")
 		for _, id := range ids {
 			boolValue, err := strconv.ParseBool(id)
-			if err == nil { // Parse successful
+			if err == nil {
 				multipleFilter = append(multipleFilter, bson.M{"idVerify": boolValue})
 			}
 		}
@@ -232,8 +256,16 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	}
 	if tspId != "" {
 		tspIds := strings.Split(tspId, ",")
-		for _, tsp := range tspIds {
-			multipleFilter = append(multipleFilter, bson.M{"user.tspId": tsp})
+		for _, s := range tspIds {
+			tspInt, err := strconv.ParseInt(s, 10, 64)
+			if err == nil {
+				multipleFilter = append(multipleFilter, bson.M{"user.tspId": tspInt})
+			} else {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+					Status:  false,
+					Message: "Invalid tsp value format, expected integer.",
+				})
+			}
 		}
 	}
 

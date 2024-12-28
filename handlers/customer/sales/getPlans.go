@@ -28,9 +28,9 @@ func FetchPlans(c *fiber.Ctx) error {
 	currentTime := time.Now().UTC()
 
 	planFilter := bson.M{
-		"type":               "Plan",
-		"isDeleted":          false,
-		// "plan.startDate": bson.M{"$lte": currentTime},
+		"type":           "Plan",
+		"isDeleted":      false,
+		"plan.startDate": bson.M{"$lte": currentTime},
 		"plan.endDate":   bson.M{"$gte": currentTime},
 	}
 
