@@ -190,7 +190,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		if nameFilter != "" {
 			names := strings.Split(nameFilter, ",")
 			for _, num := range names {
-				multipleFilter = append(multipleFilter, bson.M{"plan.name": num})
+				multipleFilter = append(multipleFilter, bson.M{"port.name": num})
 			}
 		}
 		if typeFilter != "" {
