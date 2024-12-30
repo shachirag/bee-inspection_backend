@@ -1,6 +1,7 @@
 package salesEntry
 
 import (
+	"fmt"
 	"tbvAssistant/database"
 	"tbvAssistant/entity"
 	"time"
@@ -134,11 +135,15 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	case "Carrier":
 		switch typeParam {
 		case "Carrier":
+			uniqueCarriers := map[string]bool{}
 			for id, plan := range carriersMap {
-				customResponse.Stores = append(customResponse.Stores, StoreResponse{
-					Id:   id,
-					Type: plan,
-				})
+				if !uniqueCarriers[plan] {
+					customResponse.Stores = append(customResponse.Stores, StoreResponse{
+						Id:   id,
+						Type: plan,
+					})
+					uniqueCarriers[plan] = true
+				}
 			}
 		}
 	case "Model/SKU":
@@ -246,32 +251,49 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	case "Plan":
 		switch typeParam {
 		case "Name":
+			uniqueNames := map[string]bool{}
 			for id, planCode := range planNameMap {
-				customResponse.Stores = append(customResponse.Stores, StoreResponse{
-					Id:   id,
-					Type: planCode,
-				})
+				if !uniqueNames[planCode] {
+					customResponse.Stores = append(customResponse.Stores, StoreResponse{
+						Id:   id,
+						Type: planCode,
+					})
+					uniqueNames[planCode] = true
+				}
 			}
 		case "Code":
+			uniqueNames := map[string]bool{}
 			for id, planCode := range planCodeMap {
-				customResponse.Stores = append(customResponse.Stores, StoreResponse{
-					Id:   id,
-					Type: planCode,
-				})
+				if !uniqueNames[planCode] {
+					customResponse.Stores = append(customResponse.Stores, StoreResponse{
+						Id:   id,
+						Type: planCode,
+					})
+					uniqueNames[planCode] = true
+				}
 			}
 		case "Value":
+			uniqueValues := map[string]bool{}
 			for id, planValue := range planValueMap {
-				customResponse.Stores = append(customResponse.Stores, StoreResponse{
-					Id:    id,
-					Value: planValue,
-				})
+				valueStr := fmt.Sprintf("%f", planValue)
+				if !uniqueValues[valueStr] {
+					customResponse.Stores = append(customResponse.Stores, StoreResponse{
+						Id:    id,
+						Value: planValue,
+					})
+					uniqueValues[valueStr] = true
+				}
 			}
 		case "Type":
+			uniqueTypes := map[string]bool{}
 			for id, planType := range planTypeMap {
-				customResponse.Stores = append(customResponse.Stores, StoreResponse{
-					Id:   id,
-					Type: planType,
-				})
+				if !uniqueTypes[planType] {
+					customResponse.Stores = append(customResponse.Stores, StoreResponse{
+						Id:   id,
+						Type: planType,
+					})
+					uniqueTypes[planType] = true
+				}
 			}
 		case "StartDate":
 			uniqueDates := map[string]bool{}
@@ -299,18 +321,26 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	case "Port":
 		switch typeParam {
 		case "Name":
-			for id, planCode := range portNameMap {
-				customResponse.Stores = append(customResponse.Stores, StoreResponse{
-					Id:   id,
-					Type: planCode,
-				})
+			uniqueNames := map[string]bool{}
+			for id, portName := range portNameMap {
+				if !uniqueNames[portName] {
+					customResponse.Stores = append(customResponse.Stores, StoreResponse{
+						Id:   id,
+						Type: portName,
+					})
+					uniqueNames[portName] = true
+				}
 			}
 		case "Type":
-			for id, planType := range portTypeMap {
-				customResponse.Stores = append(customResponse.Stores, StoreResponse{
-					Id:   id,
-					Type: planType,
-				})
+			uniqueTypes := map[string]bool{}
+			for id, portType := range portTypeMap {
+				if !uniqueTypes[portType] {
+					customResponse.Stores = append(customResponse.Stores, StoreResponse{
+						Id:   id,
+						Type: portType,
+					})
+					uniqueTypes[portType] = true
+				}
 			}
 		case "StartDate":
 			uniqueDates := map[string]bool{}
