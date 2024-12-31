@@ -195,8 +195,8 @@ func ImportSales(c *fiber.Ctx) error {
 		planName := row[6]
 		phoneNumber := row[7]
 		modelSkuName := row[8]
-		imei, _ := strconv.ParseInt(row[9], 10, 64)
-		sim, _ := strconv.ParseInt(row[10], 10, 64)
+		imei := row[9]
+		sim := row[10]
 		carrierName := row[11]
 		portName := row[12]
 		today, _ := strconv.ParseFloat(row[13], 64)

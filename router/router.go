@@ -10,7 +10,6 @@ import (
 	auth "tbvAssistant/handlers/customer/auth"
 	incidentHandlers "tbvAssistant/handlers/customer/incident"
 	"tbvAssistant/handlers/customer/sales"
-	"tbvAssistant/handlers/scripts"
 	"tbvAssistant/middlewares"
 
 	"github.com/gofiber/fiber/v2"
@@ -20,8 +19,8 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
 	app.Get("/get-all-stores", auth.FetchAllStores)
-	app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
-	app.Post("/update-sale-to-int", scripts.UpdateSimToInt64)
+	// app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
+	// app.Post("/update-sale-to-int", scripts.UpdateSimToInt64)
 
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)

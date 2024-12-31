@@ -35,8 +35,8 @@ type Sales struct {
 	Plan          PlanReq             `json:"plan" bson:"plan"`
 	Number        string              `json:"number" bson:"number"`
 	ModelSku      ModelSkuReq         `json:"modelSku" bson:"modelSku"`
-	Imei          int64               `json:"imei" bson:"imei"`
-	Sim           int64               `json:"sim" bson:"sim"`
+	Imei          string              `json:"imei" bson:"imei"`
+	Sim           string              `json:"sim" bson:"sim"`
 	Career        CareerReq           `json:"carrier" bson:"carrier"`
 	Port          PortReq             `json:"port" bson:"port"`
 	IdVerify      bool                `json:"idVerify" bson:"idVerify"`

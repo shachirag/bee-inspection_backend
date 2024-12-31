@@ -17,8 +17,8 @@ type SalesEntity struct {
 	Number        string             `json:"number" bson:"number"`
 	DisplayedDate time.Time          `json:"displayedDate" bson:"displayedDate"`
 	ModelSku      ModelSku           `json:"modelSku" bson:"modelSku"`
-	Imei          int64              `json:"imei" bson:"imei"`
-	Sim           int64              `json:"sim" bson:"sim"`
+	Imei          string             `json:"imei" bson:"imei"`
+	Sim           string             `json:"sim" bson:"sim"`
 	Career        Career             `json:"carrier" bson:"carrier"`
 	Port          Port               `json:"port" bson:"port"`
 	IdVerify      bool               `json:"idVerify" bson:"idVerify"`

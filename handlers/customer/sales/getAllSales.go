@@ -81,8 +81,8 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	tspIdMap := make(map[int64]struct{})
 	repNameMap := make(map[string]string)
 	numberMap := make(map[string]struct{})
-	imeiMap := make(map[int64]struct{})
-	simMap := make(map[int64]struct{})
+	imeiMap := make(map[string]struct{})
+	simMap := make(map[string]struct{})
 	autoPayMap := make(map[bool]struct{})
 	idVeriffMap := make(map[bool]struct{})
 	firstPaymentMap := make(map[float64]struct{})
@@ -220,13 +220,13 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	case "imei":
 		for imei := range imeiMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
-				Number: imei,
+				Name: imei,
 			})
 		}
 	case "sim":
 		for sim := range simMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
-				Number: sim,
+				Name: sim,
 			})
 		}
 	case "autoPay":

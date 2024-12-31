@@ -137,6 +137,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		}
 	}
 
+	salesPermissions := []string{"View", "Add/Edit"}
 	id := primitive.NewObjectID().Hex()
 	customer = entity.UserEntity{
 		Id:               id,
@@ -151,11 +152,12 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			Id:        store.Id,
 			StoreName: store.StoreName,
 		},
-		ZipCode:   data.ZipCode,
-		TspId:     data.TspId,
-		Password:  string(hashedPassword),
-		CreatedAt: time.Now().UTC(),
-		UpdatedAt: time.Now().UTC(),
+		ZipCode:          data.ZipCode,
+		TspId:            data.TspId,
+		Password:         string(hashedPassword),
+		CreatedAt:        time.Now().UTC(),
+		UpdatedAt:        time.Now().UTC(),
+		SalesPermissions: salesPermissions,
 	}
 
 	_, err = customerColl.InsertOne(ctx, customer)

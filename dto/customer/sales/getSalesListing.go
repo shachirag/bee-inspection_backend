@@ -31,8 +31,8 @@ type GetSalesRes struct {
 	DateTime      time.Time          `json:"dateTime" bson:"dateTime"` //done
 	Number        string             `json:"number" bson:"number"`     //done
 	ModelSku      string             `json:"modelSku" bson:"modelSku"` //done
-	Imei          int64              `json:"imei" bson:"imei"`
-	Sim           int64              `json:"sim" bson:"sim"`
+	Imei          string             `json:"imei" bson:"imei"`
+	Sim           string             `json:"sim" bson:"sim"`
 	IdVerified    bool               `json:"idVerified" bson:"idVerified"`
 	AutoPay       bool               `json:"autoPay" bson:"autoPay"`
 	Carrier       string             `json:"carrier" bson:"carrier"`     //done
