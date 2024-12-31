@@ -24,12 +24,13 @@ func FetchModelSkus(c *fiber.Ctx) error {
 	search := c.Query("search", "")
 
 	currentTime := time.Now().UTC()
+	currentDate := time.Date(currentTime.Year(), currentTime.Month(), currentTime.Day(), 0, 0, 0, 0, time.UTC)
 
 	modelSkuFilter := bson.M{
 		"type":                "Model/SKU",
 		"isDeleted":           false,
-		"modelSku.startDate":  bson.M{"$lte": currentTime},
-		"modelSku.endDate":    bson.M{"$gte": currentTime},
+		"modelSku.startDate":  bson.M{"$lte": currentDate},
+		"modelSku.endDate":    bson.M{"$gte": currentDate},
 		"modelSku.commonName": bson.M{"$regex": search, "$options": "i"},
 	}
 

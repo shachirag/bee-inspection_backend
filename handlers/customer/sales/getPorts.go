@@ -24,12 +24,13 @@ func FetchPorts(c *fiber.Ctx) error {
 	search := c.Query("search", "")
 
 	currentTime := time.Now().UTC()
+	currentDate := time.Date(currentTime.Year(), currentTime.Month(), currentTime.Day(), 0, 0, 0, 0, time.UTC)
 
 	portsFilter := bson.M{
 		"type":           "Port",
 		"isDeleted":      false,
-		"port.startDate": bson.M{"$lte": currentTime},
-		"port.endDate":   bson.M{"$gte": currentTime},
+		"port.startDate": bson.M{"$lte": currentDate},
+		"port.endDate":   bson.M{"$gte": currentDate},
 	}
 
 	if search != "" {

@@ -26,12 +26,13 @@ func FetchPlans(c *fiber.Ctx) error {
 	search := c.Query("search", "")
 
 	currentTime := time.Now().UTC()
+	currentDate := time.Date(currentTime.Year(), currentTime.Month(), currentTime.Day(), 0, 0, 0, 0, time.UTC)
 
 	planFilter := bson.M{
 		"type":           "Plan",
 		"isDeleted":      false,
-		"plan.startDate": bson.M{"$lte": currentTime},
-		"plan.endDate":   bson.M{"$gte": currentTime},
+		"plan.startDate": bson.M{"$lte": currentDate},
+		"plan.endDate":   bson.M{"$gte": currentDate},
 	}
 
 	if search != "" {

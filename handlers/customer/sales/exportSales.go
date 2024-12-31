@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"strings"
 	"tbvAssistant/database"
 	incident "tbvAssistant/dto/admin/incidents"
 	"tbvAssistant/entity"
@@ -123,6 +122,7 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 		return nil, err
 	}
 
+	// Apply bold style to headers
 	for i, header := range headers {
 		cell := fmt.Sprintf("%s1", columnNumberToName(i+1))
 		f.SetCellValue(sheetName, cell, header)
@@ -134,29 +134,63 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 		maxWidths[i] = len(header) + 2
 	}
 
+	// Group incidents by SaleId
 	groupedIncidents := make(map[string][]entity.SalesEntity)
 	for _, incident := range incidents {
-		key := fmt.Sprintf("%s|%s|%s|%s",
-			incident.Customer.FirstName,
-			incident.Customer.LastName,
-			incident.Customer.Email,
-			incident.Customer.Address,
-		)
-		groupedIncidents[key] = append(groupedIncidents[key], incident)
+		groupedIncidents[incident.SaleId] = append(groupedIncidents[incident.SaleId], incident)
 	}
 
 	row := 2
-	for customerKey, customerIncidents := range groupedIncidents {
-		customerData := strings.Split(customerKey, "|")
-		customerFirstName, customerLastName, customerEmail, customerAddress := customerData[0], customerData[1], customerData[2], customerData[3]
+	// Iterate over grouped incidents
+	for _, customerIncidents := range groupedIncidents {
+		// For each SaleId group, process customer data
+		var firstIncident *entity.SalesEntity
+		for i, incident := range customerIncidents {
+			// Get the first incident to extract customer data
+			if i == 0 {
+				firstIncident = &incident
+			}
 
-		for _, incident := range customerIncidents {
+			// Prepare customer data for each row
+			customerFirstName := firstIncident.Customer.FirstName
+			customerLastName := firstIncident.Customer.LastName
+			customerEmail := firstIncident.Customer.Email
+			customerAddress := firstIncident.Customer.Address
+			displayDate := firstIncident.DisplayedDate.Format("01/02/2006")
+
+			// Set cell values
 			values := []string{
-				customerFirstName,
-				customerLastName,
-				customerEmail,
-				customerAddress,
-				incident.DisplayedDate.Format("01/02/2006"),
+				// If it's the first row in the SaleId group, fill customer data
+				func() string {
+					if i == 0 {
+						return customerFirstName
+					}
+					return ""
+				}(),
+				func() string {
+					if i == 0 {
+						return customerLastName
+					}
+					return ""
+				}(),
+				func() string {
+					if i == 0 {
+						return customerEmail
+					}
+					return ""
+				}(),
+				func() string {
+					if i == 0 {
+						return customerAddress
+					}
+					return ""
+				}(),
+				func() string {
+					if i == 0 {
+						return displayDate
+					}
+					return ""
+				}(),
 				incident.Line,
 				incident.Plan.Name,
 				incident.Number,
@@ -184,6 +218,7 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 				}(),
 			}
 
+			// Write values to the Excel sheet for this row
 			for col, value := range values {
 				cell := fmt.Sprintf("%s%d", columnNumberToName(col+1), row)
 				f.SetCellValue(sheetName, cell, value)
@@ -191,10 +226,20 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 					maxWidths[col] = len(value) + 2
 				}
 			}
+
 			row++
 		}
+
+		// Merge customer info cells after writing all the rows for this SaleId group
+		firstRow := row - len(customerIncidents)
+		f.MergeCell(sheetName, fmt.Sprintf("A%d", firstRow), fmt.Sprintf("A%d", row-1)) // CustomerFirstName
+		f.MergeCell(sheetName, fmt.Sprintf("B%d", firstRow), fmt.Sprintf("B%d", row-1)) // CustomerLastName
+		f.MergeCell(sheetName, fmt.Sprintf("C%d", firstRow), fmt.Sprintf("C%d", row-1)) // CustomerEmail
+		f.MergeCell(sheetName, fmt.Sprintf("D%d", firstRow), fmt.Sprintf("D%d", row-1)) // CustomerAddress
+		f.MergeCell(sheetName, fmt.Sprintf("E%d", firstRow), fmt.Sprintf("E%d", row-1)) // DisplayDate
 	}
 
+	// Set column widths
 	for i, width := range maxWidths {
 		if width > 255 {
 			width = 255
@@ -212,6 +257,7 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 
 	return &buf, nil
 }
+
 func columnNumberToName(n int) string {
 	result := ""
 	for n > 0 {

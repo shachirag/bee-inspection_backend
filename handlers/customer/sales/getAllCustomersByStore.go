@@ -1,6 +1,7 @@
 package sales
 
 import (
+	"strings"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/dto/middleware"
@@ -54,10 +55,19 @@ func FetchCustomersByStore(c *fiber.Ctx) error {
 	customerFilter := bson.M{"storeId": storeId}
 
 	if search != "" {
-		customerFilter["$or"] = []bson.M{
-			{"firstName": bson.M{"$regex": search, "$options": "i"}},
-			{"lastName": bson.M{"$regex": search, "$options": "i"}},
+		words := strings.Fields(search)
+
+		var nameConditions []bson.M
+		for _, word := range words {
+			nameConditions = append(nameConditions, bson.M{
+				"$or": []bson.M{
+					{"firstName": bson.M{"$regex": word, "$options": "i"}},
+					{"lastName": bson.M{"$regex": word, "$options": "i"}},
+				},
+			})
 		}
+
+		customerFilter["$and"] = nameConditions
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})

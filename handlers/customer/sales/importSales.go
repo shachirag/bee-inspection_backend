@@ -105,8 +105,9 @@ func ImportSales(c *fiber.Ctx) error {
 	var customerFirstName, customerLastName, customerEmail, customerAddress string
 	var previousCustomerFirstName, previousCustomerLastName, previousCustomerEmail, previousCustomerAddress string
 	var previousDisplayedDate time.Time
+	var previousSaleId string
 
-	saleIdMap := make(map[string]string)
+	// saleIdMap := make(map[string]string)
 
 	for i, row := range rows {
 		if i == 0 || len(row) < 21 {
@@ -121,6 +122,7 @@ func ImportSales(c *fiber.Ctx) error {
 		} else if row[0] != "" {
 			customerFirstName = row[0]
 			previousCustomerFirstName = customerFirstName
+			previousSaleId = primitive.NewObjectID().Hex()
 		} else {
 			customerFirstName = previousCustomerFirstName
 		}
@@ -204,6 +206,60 @@ func ImportSales(c *fiber.Ctx) error {
 		autoPay := row[19]
 		saleType := row[20]
 
+		if customerFirstName == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("First Name is required in row %d", i+1))
+		}
+		if customerLastName == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Last Name is required in row %d", i+1))
+		}
+		if customerEmail == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Email is required in row %d", i+1))
+		}
+		if customerAddress == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Address is required in row %d", i+1))
+		}
+
+		if phoneNumber == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Phone Number is required in row %d", i+1))
+		} else {
+			phoneNumberClean := strings.TrimSpace(phoneNumber)
+
+			for _, char := range phoneNumberClean {
+				if char < '0' || char > '9' {
+					errorMessages = append(errorMessages, fmt.Sprintf("Phone Number must be numeric in row %d", i+1))
+					break
+				}
+			}
+
+			if len(phoneNumberClean) != 10 {
+				errorMessages = append(errorMessages, fmt.Sprintf("Phone Number must be 10 digits long in row %d", i+1))
+			}
+		}
+		if row[8] == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Model/SKU is required in row %d", i+1))
+		}
+		if row[9] == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("IMEI is required in row %d", i+1))
+		}
+		if row[10] == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("SIM is required in row %d", i+1))
+		}
+		if row[11] == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Carrier name is required in row %d", i+1))
+		}
+		if row[12] == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Port name is required in row %d", i+1))
+		}
+		if row[13] == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Today is required in row %d", i+1))
+		}
+		if row[14] == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Monthly is required in row %d", i+1))
+		}
+		if row[17] == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Vp Order number is required in row %d", i+1))
+		}
+
 		var customerID primitive.ObjectID
 		customerFilter := bson.M{"email": customerEmail}
 		customerResult := customerCollection.FindOne(ctx, customerFilter)
@@ -241,30 +297,6 @@ func ImportSales(c *fiber.Ctx) error {
 		}
 
 		customerEmail = getValueOrPrevious(row[2], &previousCustomerEmail)
-
-		var saleId string
-		if existingSaleId, exists := saleIdMap[customerEmail]; exists {
-			// Use the existing saleId from the map
-			saleId = existingSaleId
-		} else {
-			// Check MongoDB for existing sale
-			existingSaleFilter := bson.M{"customer.id": customerID}
-			var existingSaleDoc entity.SalesEntity
-			err := salesCollection.FindOne(ctx, existingSaleFilter).Decode(&existingSaleDoc)
-			if err == nil {
-				saleId = existingSaleDoc.SaleId
-			} else if err == mongo.ErrNoDocuments {
-				saleId = primitive.NewObjectID().Hex()
-			} else {
-				return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
-					Status:  false,
-					Message: "Failed to fetch saleId: " + err.Error(),
-				})
-			}
-
-			// Store the new saleId in the map
-			saleIdMap[customerEmail] = saleId
-		}
 
 		carrierID, carrierNameData, carrierErr := getCarrierID(salesEntryCollection, carrierName)
 		if carrierErr != nil {
@@ -316,7 +348,7 @@ func ImportSales(c *fiber.Ctx) error {
 		saleDoc := entity.SalesEntity{
 			Id:            primitive.NewObjectID(),
 			Line:          lineNumber,
-			SaleId:        saleId,
+			SaleId:        previousSaleId,
 			DisplayedDate: displayedDate,
 			VpOrderNumber: vpOrderNumber,
 			Customer: entity.Customer{
