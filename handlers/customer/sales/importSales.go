@@ -108,9 +108,14 @@ func ImportSales(c *fiber.Ctx) error {
 	var previousSaleId string
 
 	for i, row := range rows {
-		if i == 0 || len(row) < 21 {
+		if i == 0 {
 			continue
 		}
+		if len(row) < 21 || len(row) > 21 {
+			errorMessages = append(errorMessages, fmt.Sprintf("Row %d has insufficient columns. Expected 21 columns but found %d.", i+1, len(row)))
+			continue
+		}
+
 		if isMerged(mergedCells, 0, i) {
 			if row[0] != "" {
 				customerFirstName = row[0]
