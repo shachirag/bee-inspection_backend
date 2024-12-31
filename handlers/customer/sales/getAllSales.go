@@ -76,7 +76,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	portsMap := make(map[primitive.ObjectID]string)
 	modelSkusMap := make(map[primitive.ObjectID]string)
 	salesTypesMap := make(map[string]struct{})
-	lineNumbersMap := make(map[string]struct{})
+	lineNumbersMap := make(map[int64]struct{})
 	vpOrdersMap := make(map[int64]struct{})
 	tspIdMap := make(map[int64]struct{})
 	repNameMap := make(map[string]string)
@@ -171,7 +171,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	case "line":
 		for line := range lineNumbersMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
-				Name: line,
+				Number: line,
 			})
 		}
 	case "vpOrderNumber":

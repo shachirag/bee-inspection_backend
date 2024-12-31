@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"sort"
 	"tbvAssistant/database"
 	incident "tbvAssistant/dto/admin/incidents"
 	"tbvAssistant/entity"
@@ -141,17 +142,17 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 	}
 
 	row := 2
-	// Iterate over grouped incidents
+
 	for _, customerIncidents := range groupedIncidents {
-		// For each SaleId group, process customer data
+		sort.Slice(customerIncidents, func(i, j int) bool {
+			return customerIncidents[i].Line < customerIncidents[j].Line
+		})
 		var firstIncident *entity.SalesEntity
 		for i, incident := range customerIncidents {
-			// Get the first incident to extract customer data
 			if i == 0 {
 				firstIncident = &incident
 			}
 
-			// Prepare customer data for each row
 			customerFirstName := firstIncident.Customer.FirstName
 			customerLastName := firstIncident.Customer.LastName
 			customerEmail := firstIncident.Customer.Email
@@ -193,7 +194,7 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 					}
 					return ""
 				}(),
-				incident.Line,
+				fmt.Sprintf("%d", incident.Line),
 				incident.Plan.Name,
 				incident.Number,
 				incident.ModelSku.CommonName,

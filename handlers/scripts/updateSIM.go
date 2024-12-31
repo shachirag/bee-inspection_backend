@@ -46,8 +46,10 @@ func UpdateSimToInt64(c *fiber.Ctx) error {
 		tspIdString := user.Sim
 		vpOrderNumber := user.VpOrderNumber
 		imeiString := user.Imei
+		lineString := user.Line
 		tspIdInt64, _ := strconv.ParseInt(tspIdString, 10, 64)
 		vpOrderNumberInt64, _ := strconv.ParseInt(vpOrderNumber, 10, 64)
+		lineNumberInt64, _ := strconv.ParseInt(lineString, 10, 64)
 		imeiStringInt64, err := strconv.ParseInt(imeiString, 10, 64)
 		if err != nil {
 			log.Printf("Error converting tspId to int64 for user with id %s: %v\n", user.Id, err)
@@ -59,6 +61,7 @@ func UpdateSimToInt64(c *fiber.Ctx) error {
 				"sim":           tspIdInt64,
 				"vpOrderNumber": vpOrderNumberInt64,
 				"imei":          imeiStringInt64,
+				"line":          lineNumberInt64,
 			},
 		}
 

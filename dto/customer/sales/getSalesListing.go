@@ -37,7 +37,7 @@ type GetSalesRes struct {
 	AutoPay       bool               `json:"autoPay" bson:"autoPay"`
 	Carrier       string             `json:"carrier" bson:"carrier"`     //done
 	Port          string             `json:"port" bson:"port"`           //done
-	Line          string             `json:"line" bson:"line"`           //done
+	Line          int64              `json:"line" bson:"line"`           //done
 	Plan          string             `json:"plan" bson:"plan"`           //done
 	PlanValue     float64            `json:"planValue" bson:"planValue"` //done
 	FirstPayment  float64            `json:"firstPayment" bson:"firstPayment"`

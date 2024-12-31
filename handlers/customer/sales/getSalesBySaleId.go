@@ -26,7 +26,7 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 	saleId := c.Query("saleId", "")
 
 	saleFilter := bson.M{"saleId": saleId}
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	sortOptions := options.Find().SetSort(bson.M{"line": 1})
 	cursor, err := saleColl.Find(ctx, saleFilter, sortOptions)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesBySaleIdRes{
@@ -89,7 +89,7 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 		})
 	}
 
-	fmt.Print(allSales, "============")
+	// fmt.Print(allSales, "============")
 
 	var customerData entity.CustomerEntity
 	customerColl := database.GetCollection("customer")

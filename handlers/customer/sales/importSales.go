@@ -191,7 +191,7 @@ func ImportSales(c *fiber.Ctx) error {
 		} else {
 			displayedDate = previousDisplayedDate
 		}
-		lineNumber := row[5]
+		lineNumber, _ := strconv.ParseInt(row[5], 10, 64)
 		planName := row[6]
 		phoneNumber := row[7]
 		modelSkuName := row[8]
@@ -236,6 +236,9 @@ func ImportSales(c *fiber.Ctx) error {
 			if len(phoneNumberClean) != 10 {
 				errorMessages = append(errorMessages, fmt.Sprintf("Phone Number must be 10 digits long in row %d", i+1))
 			}
+		}
+		if row[5] == "" {
+			errorMessages = append(errorMessages, fmt.Sprintf("Line number is required in row %d", i+1))
 		}
 		if row[8] == "" {
 			errorMessages = append(errorMessages, fmt.Sprintf("Model/SKU is required in row %d", i+1))
