@@ -266,7 +266,7 @@ func ImportSales(c *fiber.Ctx) error {
 		}
 
 		var customerID primitive.ObjectID
-		customerFilter := bson.M{"email": customerEmail}
+		customerFilter := bson.M{"email": customerEmail, "storeId": storeId}
 		customerResult := customerCollection.FindOne(ctx, customerFilter)
 		if customerResult.Err() == mongo.ErrNoDocuments {
 			newCustomer := entity.CustomerEntity{
@@ -308,9 +308,6 @@ func ImportSales(c *fiber.Ctx) error {
 			errorMessages = append(errorMessages, fmt.Sprintf("Carrier '%s' not found for row %d", carrierName, i+1))
 		}
 		planResult, _ := getPlanID(salesEntryCollection, planName)
-		// if planErr != nil {
-		// 	errorMessages = append(errorMessages, fmt.Sprintf("Plan '%s' not found for row %d", planName, i+1))
-		// }
 		result, _ := planResult.(struct {
 			ID   primitive.ObjectID `bson:"_id"`
 			Plan struct {
