@@ -111,7 +111,7 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 		return nil, fmt.Errorf("no incidents to export")
 	}
 
-	headers := []string{"CustomerFirstName", "CustomerLastName", "CustomerEmail", "CustomerAddress", "DisplayDate", "LineNumber", "Plan", "Number", "ModelSku", "Imei", "Sim", "Carrier", "Port", "Today", "Monthly", "Pin", "Notes", "VpOrderNumber", "IdVerify", "AutoPay"}
+	headers := []string{"customerFirstName", "customerLastName", "customerEmail", "customerAddress", "displayDate", "lineNumber", "plan", "phoneNumber", "modelSku", "imei", "sim", "carrier", "port", "today", "monthly", "pin", "notes", "vpOrderNumber", "idVeriff", "autoPay", "saleType"}
 	for i, header := range headers {
 		cell := fmt.Sprintf("%s1", columnNumberToName(i+1))
 		f.SetCellValue(sheetName, cell, header)
@@ -158,9 +158,11 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 			customerAddress := firstIncident.Customer.Address
 			displayDate := firstIncident.DisplayedDate.Format("01/02/2006")
 
-			// Set cell values
+			saleType := "activation"
+			if incident.Type == "addALine" {
+				saleType = "line"
+			}
 			values := []string{
-				// If it's the first row in the SaleId group, fill customer data
 				func() string {
 					if i == 0 {
 						return customerFirstName
@@ -216,6 +218,7 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 					}
 					return "No"
 				}(),
+				saleType,
 			}
 
 			// Write values to the Excel sheet for this row

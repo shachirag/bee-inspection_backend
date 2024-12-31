@@ -107,13 +107,10 @@ func ImportSales(c *fiber.Ctx) error {
 	var previousDisplayedDate time.Time
 	var previousSaleId string
 
-	// saleIdMap := make(map[string]string)
-
 	for i, row := range rows {
 		if i == 0 || len(row) < 21 {
 			continue
 		}
-
 		if isMerged(mergedCells, 0, i) {
 			if row[0] != "" {
 				customerFirstName = row[0]
@@ -302,10 +299,10 @@ func ImportSales(c *fiber.Ctx) error {
 		if carrierErr != nil {
 			errorMessages = append(errorMessages, fmt.Sprintf("Carrier '%s' not found for row %d", carrierName, i+1))
 		}
-		planResult, planErr := getPlanID(salesEntryCollection, planName)
-		if planErr != nil {
-			errorMessages = append(errorMessages, fmt.Sprintf("Plan '%s' not found for row %d", planName, i+1))
-		}
+		planResult, _ := getPlanID(salesEntryCollection, planName)
+		// if planErr != nil {
+		// 	errorMessages = append(errorMessages, fmt.Sprintf("Plan '%s' not found for row %d", planName, i+1))
+		// }
 		result, _ := planResult.(struct {
 			ID   primitive.ObjectID `bson:"_id"`
 			Plan struct {
@@ -470,7 +467,8 @@ func getCarrierID(collection *mongo.Collection, name string) (primitive.ObjectID
 }
 
 func getPlanID(collection *mongo.Collection, name string) (interface{}, error) {
-	currentDate := time.Now().UTC()
+	currentTime := time.Now().UTC()
+	currentDate := time.Date(currentTime.Year(), currentTime.Month(), currentTime.Day(), 0, 0, 0, 0, time.UTC)
 	filter := bson.M{
 		"type": "Plan",
 		"$and": []bson.M{
@@ -506,7 +504,8 @@ func getPlanID(collection *mongo.Collection, name string) (interface{}, error) {
 }
 
 func getModelSkuID(collection *mongo.Collection, name string) (interface{}, error) {
-	currentDate := time.Now().UTC()
+	currentTime := time.Now().UTC()
+	currentDate := time.Date(currentTime.Year(), currentTime.Month(), currentTime.Day(), 0, 0, 0, 0, time.UTC)
 	filter := bson.M{
 		"type": "Model/SKU",
 		"$and": []bson.M{
@@ -541,7 +540,8 @@ func getModelSkuID(collection *mongo.Collection, name string) (interface{}, erro
 }
 
 func getPortID(collection *mongo.Collection, name string) (interface{}, error) {
-	currentDate := time.Now().UTC()
+	currentTime := time.Now().UTC()
+	currentDate := time.Date(currentTime.Year(), currentTime.Month(), currentTime.Day(), 0, 0, 0, 0, time.UTC)
 	filter := bson.M{
 		"type": "Port",
 		"$and": []bson.M{
