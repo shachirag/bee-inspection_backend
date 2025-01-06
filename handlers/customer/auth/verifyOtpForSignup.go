@@ -120,14 +120,14 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 	// }
 
 	var store entity.StoreEntity
-	if data.StoreId != nil {
+	if data.TspId != nil {
 		storeColl := database.GetCollection("store")
-		err = storeColl.FindOne(ctx, bson.M{"_id": data.StoreId}).Decode(&store)
+		err = storeColl.FindOne(ctx, bson.M{"tspId": data.TspId}).Decode(&store)
 		if err != nil {
 			if err == mongo.ErrNoDocuments {
 				return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
 					Status:  false,
-					Message: "store not found",
+					Message: "No store not found with",
 				})
 			}
 			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
@@ -201,7 +201,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			Number:    data.Number,
 			Role:      data.Role,
 			Position:  data.Postion,
-			StoreId:   data.StoreId,
+			StoreId:   &store.Id,
 			StoreName: &store.StoreName,
 			ZipCode:   data.ZipCode,
 			TspId:     data.TspId,

@@ -37,7 +37,7 @@ func AddStore(c *fiber.Ctx) error {
 
 	filter := bson.M{
 		"storeName": bson.M{
-			"$regex":   "^" + data.StoreName + "$",
+			"$regex":   data.TspId,
 			"$options": "i",
 		},
 	}
@@ -59,8 +59,20 @@ func AddStore(c *fiber.Ctx) error {
 
 	id := primitive.NewObjectID()
 	store = entity.StoreEntity{
-		Id:        id,
-		StoreName: data.StoreName,
+		Id:           id,
+		TspId:        data.TspId,
+		BusinessName: data.BusinessName,
+		DbaName:      data.DbaName,
+		MasterAgent:  data.MasterAgent,
+		Address: entity.Address{
+			Address: data.Address.Address,
+			City:    data.Address.City,
+			State:   data.Address.State,
+			ZipCode: data.Address.ZipCode,
+		},
+		LandLine:  data.LandLine,
+		WhatsApp:  data.WhatsApp,
+		Email:     data.Email,
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
 	}
@@ -76,9 +88,5 @@ func AddStore(c *fiber.Ctx) error {
 	return c.Status(200).JSON(customerAuth.AddStoreResDto{
 		Status:  true,
 		Message: "Store added successfully",
-		Data: customerAuth.Data{
-			Id:        store.Id.Hex(),
-			StoreName: store.StoreName,
-		},
 	})
 }
