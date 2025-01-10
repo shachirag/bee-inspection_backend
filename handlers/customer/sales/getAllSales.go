@@ -47,9 +47,21 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	var userData entity.UserEntity
 	userColl := database.GetCollection("user")
 	err := userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"status":  false,
+				"message": "No sales data found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status":  false,
+			"message": "Failed to fetch sales from MongoDB: " + err.Error(),
+		})
+	}
 
 	filter := bson.M{
-		"store.id":  middlewareData.Id,
+		"store.id":  userData.Store.Id,
 		"isDeleted": false,
 	}
 
