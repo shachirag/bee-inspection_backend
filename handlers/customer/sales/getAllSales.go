@@ -37,15 +37,19 @@ type StoreResponse struct {
 //
 // @Produce json
 // @Success 200 {object} sales.GetSalesPaginationRes
-// @Router /customer/sales/all-sales-listing [get]
+// @Router /customer/sales/get-all-sale [get]
 func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	typeParam := c.Query("type", "")
 
 	salesColl := database.GetCollection("sale")
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	var userData entity.UserEntity
+	userColl := database.GetCollection("user")
+	err := userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
+
 	filter := bson.M{
-		"user.id":   middlewareData.Id,
+		"store.id":  middlewareData.Id,
 		"isDeleted": false,
 	}
 
@@ -251,7 +255,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"status":  true,
-		"message": "Sales data fetched successfully",
+		"message": "All data",
 		"data":    customResponse,
 	})
 }
