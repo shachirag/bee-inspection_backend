@@ -6,7 +6,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-type StoreEntity struct {
+type NewStoreEntity struct {
 	Id           primitive.ObjectID `json:"id" bson:"_id"`
 	TspId        int64              `json:"tspId" bson:"tspId"`
 	BusinessName string             `json:"businessName" bson:"businessName"`
@@ -21,7 +21,7 @@ type StoreEntity struct {
 	UpdatedAt    time.Time          `json:"updatedAt" bson:"updatedAt"`
 }
 
-type Address struct {
+type NewAddress struct {
 	MainOfficeAddress string `json:"mainOfficeAddress" bson:"mainOfficeAddress"`
 	Address           string `json:"address" bson:"address"`
 	City              string `json:"city" bson:"city"`

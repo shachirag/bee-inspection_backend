@@ -6,6 +6,8 @@ definitions:
     type: object
   customerAuth.AddStoreResDto:
     properties:
+      data:
+        $ref: '#/definitions/customerAuth.Data'
       message:
         type: string
       status:
@@ -79,7 +81,7 @@ definitions:
       storeName:
         type: string
       tspId:
-        type: string
+        type: integer
       zipCode:
         type: string
     type: object
@@ -89,6 +91,13 @@ definitions:
         type: string
       status:
         type: boolean
+    type: object
+  customerAuth.Data:
+    properties:
+      id:
+        type: string
+      storeName:
+        type: string
     type: object
   customerAuth.GetStoreRes:
     properties:
@@ -168,7 +177,7 @@ definitions:
       storeZipCode:
         type: string
       tspId:
-        type: string
+        type: integer
     type: object
   customerAuth.SignupVerifyOtpResDto:
     properties:
@@ -213,6 +222,47 @@ definitions:
       email:
         type: string
       otp:
+        type: string
+    type: object
+  dealer.DealersPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      dealersRes:
+        items:
+          $ref: '#/definitions/dealer.GetDealersRes'
+        type: array
+      perPage:
+        type: integer
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  dealer.GetDealersPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/dealer.DealersPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  dealer.GetDealersRes:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+      noOfStores:
+        type: integer
+      number:
         type: string
     type: object
   incident.AddIncidentReqDto:
@@ -370,7 +420,7 @@ definitions:
       storeName:
         type: string
       tspId:
-        type: string
+        type: integer
       zipCode:
         type: string
     type: object
@@ -397,9 +447,50 @@ definitions:
       store:
         $ref: '#/definitions/tbvAssistant_dto_admin_incidents.Store'
       tspId:
-        type: string
+        type: integer
       zipCode:
         type: string
+    type: object
+  masterAgent.GetMasterAgentsPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/masterAgent.MasterAgentsPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  masterAgent.GetMasterAgentsRes:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+      noOfStores:
+        type: integer
+      number:
+        type: string
+    type: object
+  masterAgent.MasterAgentsPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      masterAgentsRes:
+        items:
+          $ref: '#/definitions/masterAgent.GetMasterAgentsRes'
+        type: array
+      perPage:
+        type: integer
+      total:
+        type: integer
+      totalPages:
+        type: integer
     type: object
   sales.AddSalesReqDto:
     properties:
@@ -468,7 +559,11 @@ definitions:
     type: object
   sales.CustomerRes:
     properties:
+      firstName:
+        type: string
       id:
+        type: string
+      lastName:
         type: string
       name:
         type: string
@@ -523,6 +618,13 @@ definitions:
       status:
         type: boolean
     type: object
+  sales.GetSalesCustomResponse:
+    properties:
+      response:
+        items:
+          $ref: '#/definitions/sales.StoreResponse'
+        type: array
+    type: object
   sales.GetSalesPaginationRes:
     properties:
       data:
@@ -552,7 +654,7 @@ definitions:
         type: string
       line:
         description: done
-        type: string
+        type: integer
       modelSku:
         description: done
         type: string
@@ -583,13 +685,13 @@ definitions:
         description: done
       tspId:
         description: done
-        type: string
+        type: integer
       type:
         description: done
         type: string
       vpOrderNumber:
         description: done
-        type: string
+        type: integer
     type: object
   sales.ModelSkuReq:
     properties:
@@ -622,7 +724,9 @@ definitions:
         type: string
       email:
         type: string
-      name:
+      firstName:
+        type: string
+      lastName:
         type: string
     type: object
   sales.PlanReq:
@@ -692,7 +796,7 @@ definitions:
       imei:
         type: string
       lineNumber:
-        type: string
+        type: integer
       modelSku:
         $ref: '#/definitions/sales.ModelSkuReq'
       monthly:
@@ -714,7 +818,7 @@ definitions:
       type:
         type: string
       vpOrderNumber:
-        type: string
+        type: integer
     type: object
   sales.SalesBySaleIdResponse:
     properties:
@@ -733,7 +837,7 @@ definitions:
       imei:
         type: string
       lineNumber:
-        type: string
+        type: integer
       modelSku:
         $ref: '#/definitions/sales.ModelSkuReq'
       monthly:
@@ -755,7 +859,7 @@ definitions:
       type:
         type: string
       vpOrderNumber:
-        type: string
+        type: integer
     type: object
   sales.SalesPaginationResponse:
     properties:
@@ -779,6 +883,19 @@ definitions:
       storeName:
         type: string
     type: object
+  sales.StoreResponse:
+    properties:
+      date:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      number:
+        type: integer
+      value:
+        type: number
+    type: object
   salesentry.AddKittReqDto:
     properties:
       kittType:
@@ -786,6 +903,8 @@ definitions:
     type: object
   salesentry.AddKittResDto:
     properties:
+      kitt:
+        type: string
       message:
         type: string
       status:
@@ -795,6 +914,8 @@ definitions:
     properties:
       modelSkuType:
         type: string
+      type:
+        type: string
     type: object
   salesentry.AddModelSkuTypesResDto:
     properties:
@@ -802,6 +923,8 @@ definitions:
         type: string
       status:
         type: boolean
+      type:
+        type: string
     type: object
   salesentry.AddPlanFromExcelResDto:
     properties:
@@ -825,6 +948,8 @@ definitions:
         type: string
       status:
         type: boolean
+      type:
+        type: string
     type: object
   salesentry.AddPortTypeReqDto:
     properties:
@@ -837,6 +962,8 @@ definitions:
         type: string
       status:
         type: boolean
+      type:
+        type: string
     type: object
   salesentry.AddSalesEntryReqDto:
     properties:
@@ -1209,6 +1336,67 @@ definitions:
       status:
         type: boolean
     type: object
+  store.Dealer:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+    type: object
+  store.GetStoresPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/store.StoresPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  store.GetStoresRes:
+    properties:
+      businessName:
+        type: string
+      dealer:
+        $ref: '#/definitions/store.Dealer'
+      email:
+        type: string
+      id:
+        type: string
+      masterAgent:
+        $ref: '#/definitions/store.MasterAgent'
+      tspId:
+        type: integer
+    type: object
+  store.MasterAgent:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+    type: object
+  store.StoresPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      storesRes:
+        items:
+          $ref: '#/definitions/store.GetStoresRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
   tbvAssistant_dto_admin_incidents.GetIncidentsPaginationRes:
     properties:
       data:
@@ -1410,7 +1598,7 @@ definitions:
       storeZipCode:
         type: string
       tspId:
-        type: string
+        type: integer
     type: object
   websiteUsers.AddUserResDto:
     properties:
@@ -1484,7 +1672,7 @@ definitions:
       store:
         $ref: '#/definitions/websiteUsers.Store'
       tspId:
-        type: string
+        type: integer
       zipCode:
         type: string
     type: object
@@ -1545,6 +1733,44 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
+  /admin/dealers/get--all-dealers:
+    get:
+      consumes:
+      - application/json
+      description: Fetch incidents
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: search
+        in: query
+        name: search
+        type: string
+      - description: isRegistered
+        in: query
+        name: isRegistered
+        required: true
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.GetDealersPaginationRes'
+      summary: Fetch incidents
+      tags:
+      - admin
   /admin/get-sheets-data:
     get:
       consumes:
@@ -1694,6 +1920,44 @@ paths:
           schema:
             $ref: '#/definitions/incident.UpdateIncidentResDto'
       summary: Update incident
+      tags:
+      - admin
+  /admin/masterAgents/get--all-masterAgent:
+    get:
+      consumes:
+      - application/json
+      description: Fetch masterAgents
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: search
+        in: query
+        name: search
+        type: string
+      - description: isRegistered
+        in: query
+        name: isRegistered
+        required: true
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/masterAgent.GetMasterAgentsPaginationRes'
+      summary: Fetch masterAgents
       tags:
       - admin
   /admin/salesEntry/add:
@@ -2042,6 +2306,39 @@ paths:
       summary: swap serial number
       tags:
       - admin
+  /admin/stores/get-all-stores:
+    get:
+      consumes:
+      - application/json
+      description: Fetch incidents
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/store.GetStoresPaginationRes'
+      summary: Fetch incidents
+      tags:
+      - admin
   /admin/websiteUsers/add-permissions:
     post:
       consumes:
@@ -2108,7 +2405,7 @@ paths:
         type: string
       - in: formData
         name: tspId
-        type: string
+        type: integer
       produces:
       - application/json
       responses:
@@ -2341,7 +2638,7 @@ paths:
       summary: add sales
       tags:
       - customer
-  /customer/sales/all-sales-listing:
+  /customer/sales/all-sale-type:
     get:
       consumes:
       - application/json
@@ -2362,7 +2659,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/sales.GetSalesPaginationRes'
+            $ref: '#/definitions/sales.GetSalesCustomResponse'
       summary: Fetch sales
       tags:
       - customer
@@ -2390,6 +2687,31 @@ paths:
           schema:
             $ref: '#/definitions/sales.DeleteSaleResDto'
       summary: Delete sale
+      tags:
+      - customer
+  /customer/sales/get-all-sale:
+    get:
+      consumes:
+      - application/json
+      description: Fetch sales
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: type (e.g., storeName, plan, carrier, etc.)
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.GetSalesPaginationRes'
+      summary: Fetch sales
       tags:
       - customer
   /customer/sales/get-carriers:
@@ -2792,7 +3114,7 @@ paths:
         type: string
       - in: formData
         name: tspId
-        type: string
+        type: integer
       - in: formData
         name: zipCode
         type: string

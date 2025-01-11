@@ -1,0 +1,135 @@
+package dealer
+
+import (
+	"math"
+	"strconv"
+	"tbvAssistant/database"
+	dealer "tbvAssistant/dto/admin/dealer"
+	"tbvAssistant/entity"
+
+	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+)
+
+// @Summary Fetch incidents
+// @Description Fetch incidents
+// @Tags admin
+// @Accept application/json
+//
+//	@Param Authorization header	string true	"Authentication header"
+//
+// @Param page query int false "Page no. to fetch the products for 1"
+// @Param perPage query int false "Limit of products to fetch is 15"
+// @Param search query string false "search"
+// @Param isRegistered query bool true "isRegistered"
+// @Produce json
+// @Success 200 {object} dealer.GetDealersPaginationRes
+// @Router /admin/dealers/get--all-dealers [get]
+func FetchDealersWithPagination(c *fiber.Ctx) error {
+	page, _ := strconv.Atoi(c.Query("page", "1"))
+	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
+	search := c.Query("search", "")
+	isRegistered := c.Query("isRegistered", "")
+	if isRegistered == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(dealer.GetDealersPaginationRes{
+			Status:  false,
+			Message: "isRegistered parameter is mandatory",
+		})
+	}
+
+	dealerColl := database.GetCollection("dealer")
+
+	isRegisteredBool, err := strconv.ParseBool(isRegistered)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(dealer.GetDealersPaginationRes{
+			Status:  false,
+			Message: "Invalid isRegistered value. Expected 'true' or 'false'.",
+		})
+	}
+
+	filter := bson.M{
+		"isRegistered": isRegisteredBool,
+	}
+
+	if search != "" {
+		filter["$or"] = []bson.M{
+			{"firstName": bson.M{"$regex": search, "$options": "i"}},
+			{"lastName": bson.M{"$regex": search, "$options": "i"}},
+		}
+	}
+
+	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	skip := (page - 1) * limit
+	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
+
+	cursor, err := dealerColl.Find(ctx, filter, findOptions, sortOptions)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(dealer.GetDealersPaginationRes{
+				Status:  false,
+				Message: "Dealer not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDealersPaginationRes{
+			Status:  false,
+			Message: "Failed to fetch dealer from MongoDB: " + err.Error(),
+		})
+	}
+	defer cursor.Close(ctx)
+
+	dealers := []entity.DealerEntity{}
+	if err := cursor.All(ctx, &dealers); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDealersPaginationRes{
+			Status:  false,
+			Message: "Failed to decode dealers data: " + err.Error(),
+		})
+	}
+
+	response := dealer.DealersPaginationResponse{
+		Total:       0,
+		PerPage:     limit,
+		CurrentPage: page,
+		TotalPages:  0,
+		DealersRes:  []dealer.GetDealersRes{},
+	}
+
+	for _, dealerData := range dealers {
+
+		var noOfStores int64
+		if dealerData.Store != nil {
+			noOfStores = int64(len(dealerData.Store.StoreIds))
+		}
+
+		dealerRes := dealer.GetDealersRes{
+			Id:           dealerData.Id,
+			FirstName:    dealerData.FirstName,
+			LastName:     dealerData.LastName,
+			Email:        dealerData.Email,
+			Number:       dealerData.Number,
+			NoOfStores:   noOfStores,
+			IsRegistered: dealerData.IsRegistered,
+		}
+
+		response.DealersRes = append(response.DealersRes, dealerRes)
+	}
+
+	totalCount, err := dealerColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDealersPaginationRes{
+			Status:  false,
+			Message: "Failed to count dealers: " + err.Error(),
+		})
+	}
+
+	response.Total = int(totalCount)
+	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
+
+	finalResponse := dealer.GetDealersPaginationRes{
+		Status:  true,
+		Message: "Dealers fetched successfully",
+		Data:    response,
+	}
+	return c.Status(fiber.StatusOK).JSON(finalResponse)
+}

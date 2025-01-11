@@ -20,6 +20,63 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/admin/dealers/get--all-dealers": {
+            "get": {
+                "description": "Fetch incidents",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch incidents",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page no. to fetch the products for 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit of products to fetch is 15",
+                        "name": "perPage",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "isRegistered",
+                        "name": "isRegistered",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.GetDealersPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/get-sheets-data": {
             "get": {
                 "description": "Fetch sheets data",
@@ -243,6 +300,63 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/incident.UpdateIncidentResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/masterAgents/get--all-masterAgent": {
+            "get": {
+                "description": "Fetch masterAgents",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch masterAgents",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page no. to fetch the products for 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit of products to fetch is 15",
+                        "name": "perPage",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "isRegistered",
+                        "name": "isRegistered",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/masterAgent.GetMasterAgentsPaginationRes"
                         }
                     }
                 }
@@ -772,6 +886,56 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/stores/get-all-stores": {
+            "get": {
+                "description": "Fetch incidents",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch incidents",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page no. to fetch the products for 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit of products to fetch is 15",
+                        "name": "perPage",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/store.GetStoresPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/websiteUsers/add-permissions": {
             "post": {
                 "description": "add permissions",
@@ -876,7 +1040,7 @@ const docTemplate = `{
                         "in": "formData"
                     },
                     {
-                        "type": "string",
+                        "type": "integer",
                         "name": "tspId",
                         "in": "formData"
                     }
@@ -1228,7 +1392,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/customer/sales/all-sales-listing": {
+        "/customer/sales/all-sale-type": {
             "get": {
                 "description": "Fetch sales",
                 "consumes": [
@@ -1260,7 +1424,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/sales.GetSalesPaginationRes"
+                            "$ref": "#/definitions/sales.GetSalesCustomResponse"
                         }
                     }
                 }
@@ -1300,6 +1464,44 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/sales.DeleteSaleResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customer/sales/get-all-sale": {
+            "get": {
+                "description": "Fetch sales",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "Fetch sales",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "type (e.g., storeName, plan, carrier, etc.)",
+                        "name": "type",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sales.GetSalesPaginationRes"
                         }
                     }
                 }
@@ -1907,7 +2109,7 @@ const docTemplate = `{
                         "in": "formData"
                     },
                     {
-                        "type": "string",
+                        "type": "integer",
                         "name": "tspId",
                         "in": "formData"
                     },
@@ -2172,6 +2374,9 @@ const docTemplate = `{
         "customerAuth.AddStoreResDto": {
             "type": "object",
             "properties": {
+                "data": {
+                    "$ref": "#/definitions/customerAuth.Data"
+                },
                 "message": {
                     "type": "string"
                 },
@@ -2284,7 +2489,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "string"
+                    "type": "integer"
                 },
                 "zipCode": {
                     "type": "string"
@@ -2299,6 +2504,17 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "customerAuth.Data": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "storeName": {
+                    "type": "string"
                 }
             }
         },
@@ -2422,7 +2638,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -2492,6 +2708,69 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "otp": {
+                    "type": "string"
+                }
+            }
+        },
+        "dealer.DealersPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "dealersRes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.GetDealersRes"
+                    }
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dealer.GetDealersPaginationRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/dealer.DealersPaginationResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "dealer.GetDealersRes": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isRegistered": {
+                    "type": "boolean"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "noOfStores": {
+                    "type": "integer"
+                },
+                "number": {
                     "type": "string"
                 }
             }
@@ -2733,7 +3012,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "string"
+                    "type": "integer"
                 },
                 "zipCode": {
                     "type": "string"
@@ -2774,10 +3053,73 @@ const docTemplate = `{
                     "$ref": "#/definitions/tbvAssistant_dto_admin_incidents.Store"
                 },
                 "tspId": {
-                    "type": "string"
+                    "type": "integer"
                 },
                 "zipCode": {
                     "type": "string"
+                }
+            }
+        },
+        "masterAgent.GetMasterAgentsPaginationRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/masterAgent.MasterAgentsPaginationResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "masterAgent.GetMasterAgentsRes": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isRegistered": {
+                    "type": "boolean"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "noOfStores": {
+                    "type": "integer"
+                },
+                "number": {
+                    "type": "string"
+                }
+            }
+        },
+        "masterAgent.MasterAgentsPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "masterAgentsRes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/masterAgent.GetMasterAgentsRes"
+                    }
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
                 }
             }
         },
@@ -2885,7 +3227,13 @@ const docTemplate = `{
         "sales.CustomerRes": {
             "type": "object",
             "properties": {
+                "firstName": {
+                    "type": "string"
+                },
                 "id": {
+                    "type": "string"
+                },
+                "lastName": {
                     "type": "string"
                 },
                 "name": {
@@ -2970,6 +3318,17 @@ const docTemplate = `{
                 }
             }
         },
+        "sales.GetSalesCustomResponse": {
+            "type": "object",
+            "properties": {
+                "response": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sales.StoreResponse"
+                    }
+                }
+            }
+        },
         "sales.GetSalesPaginationRes": {
             "type": "object",
             "properties": {
@@ -3012,7 +3371,7 @@ const docTemplate = `{
                 },
                 "line": {
                     "description": "done",
-                    "type": "string"
+                    "type": "integer"
                 },
                 "modelSku": {
                     "description": "done",
@@ -3057,7 +3416,7 @@ const docTemplate = `{
                 },
                 "tspId": {
                     "description": "done",
-                    "type": "string"
+                    "type": "integer"
                 },
                 "type": {
                     "description": "done",
@@ -3065,7 +3424,7 @@ const docTemplate = `{
                 },
                 "vpOrderNumber": {
                     "description": "done",
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -3117,7 +3476,10 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "name": {
+                "firstName": {
+                    "type": "string"
+                },
+                "lastName": {
                     "type": "string"
                 }
             }
@@ -3225,7 +3587,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "lineNumber": {
-                    "type": "string"
+                    "type": "integer"
                 },
                 "modelSku": {
                     "$ref": "#/definitions/sales.ModelSkuReq"
@@ -3258,7 +3620,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "vpOrderNumber": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -3287,7 +3649,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "lineNumber": {
-                    "type": "string"
+                    "type": "integer"
                 },
                 "modelSku": {
                     "$ref": "#/definitions/sales.ModelSkuReq"
@@ -3320,7 +3682,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "vpOrderNumber": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -3358,6 +3720,26 @@ const docTemplate = `{
                 }
             }
         },
+        "sales.StoreResponse": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "value": {
+                    "type": "number"
+                }
+            }
+        },
         "salesentry.AddKittReqDto": {
             "type": "object",
             "properties": {
@@ -3369,6 +3751,9 @@ const docTemplate = `{
         "salesentry.AddKittResDto": {
             "type": "object",
             "properties": {
+                "kitt": {
+                    "type": "string"
+                },
                 "message": {
                     "type": "string"
                 },
@@ -3382,6 +3767,9 @@ const docTemplate = `{
             "properties": {
                 "modelSkuType": {
                     "type": "string"
+                },
+                "type": {
+                    "type": "string"
                 }
             }
         },
@@ -3393,6 +3781,9 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                },
+                "type": {
+                    "type": "string"
                 }
             }
         },
@@ -3429,6 +3820,9 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                },
+                "type": {
+                    "type": "string"
                 }
             }
         },
@@ -3448,6 +3842,9 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                },
+                "type": {
+                    "type": "string"
                 }
             }
         },
@@ -4023,6 +4420,100 @@ const docTemplate = `{
                 }
             }
         },
+        "store.Dealer": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isRegistered": {
+                    "type": "boolean"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "store.GetStoresPaginationRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/store.StoresPaginationResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "store.GetStoresRes": {
+            "type": "object",
+            "properties": {
+                "businessName": {
+                    "type": "string"
+                },
+                "dealer": {
+                    "$ref": "#/definitions/store.Dealer"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "masterAgent": {
+                    "$ref": "#/definitions/store.MasterAgent"
+                },
+                "tspId": {
+                    "type": "integer"
+                }
+            }
+        },
+        "store.MasterAgent": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isRegistered": {
+                    "type": "boolean"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "store.StoresPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "storesRes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/store.GetStoresRes"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
+                }
+            }
+        },
         "tbvAssistant_dto_admin_incidents.GetIncidentsPaginationRes": {
             "type": "object",
             "properties": {
@@ -4326,7 +4817,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -4440,7 +4931,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/websiteUsers.Store"
                 },
                 "tspId": {
-                    "type": "string"
+                    "type": "integer"
                 },
                 "zipCode": {
                     "type": "string"

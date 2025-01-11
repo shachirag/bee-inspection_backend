@@ -3,8 +3,11 @@ package router
 import (
 	"os"
 	"tbvAssistant/handlers"
+	"tbvAssistant/handlers/admin/dealer"
 	incidentsHandlers "tbvAssistant/handlers/admin/incidents"
+	"tbvAssistant/handlers/admin/masterAgent"
 	"tbvAssistant/handlers/admin/salesEntry"
+	storeHandlers "tbvAssistant/handlers/admin/store"
 	textHandler "tbvAssistant/handlers/admin/textHandler"
 	websiteUsersHandlers "tbvAssistant/handlers/admin/websiteusers"
 	auth "tbvAssistant/handlers/customer/auth"
@@ -19,6 +22,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
 	app.Get("/get-all-stores", auth.FetchAllStores)
+	app.Post("/import-stores", dealer.ImportStore)
 	// app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
 	// app.Post("/update-sale-to-int", scripts.UpdateSimToInt64)
 
@@ -36,12 +40,12 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customer.Get("/get-brands-types", incidentHandlers.FetchbrandsAndTypes)
 
 	customerAdmin := app.Group("/customerAdmin")
-
 	customerAdmin.Post("/login", auth.LoginCustomer)
 	customerAdmin.Post("/forgot-password", auth.ForgotPassword)
 	customerAdmin.Post("/verify-otp", auth.VerifyOtp)
 	customerAdmin.Put("/reset-password", auth.ResetPasswordAfterOtp)
 	customerAdmin.Post("/resend-otp", auth.ResendOTP)
+	customerAdmin.Post("/acceptOrRejectRequest", dealer.AcceptOrRejectRequest)
 
 	customerAdminProfile := customerAdmin.Group("/profile")
 	customerAdminProfile.Use(jwt, middlewares.Data)
@@ -72,6 +76,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	admin := app.Group("/admin")
 	admin.Get("/get-sheets-data", websiteUsersHandlers.FetchSheetsData)
+	admin.Post("/send-email-link", dealer.SendEmailLink)
 
 	adminSalesEntry := admin.Group("/salesEntry")
 	adminSalesEntry.Use(jwt, middlewares.Data)
@@ -107,4 +112,16 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	websiteUsers.Post("/add-permissions", websiteUsersHandlers.AddPermission)
 	websiteUsers.Post("/add-user", websiteUsersHandlers.AddUser)
 	websiteUsers.Post("/add-store", websiteUsersHandlers.AddStore)
+
+	stores := admin.Group("/stores")
+	// stores.Use(jwt, middlewares.Data)
+	stores.Get("/get-all-stores", storeHandlers.FetchStoresWithPagination)
+
+	dealers := admin.Group("/dealers")
+	// stores.Use(jwt, middlewares.Data)
+	dealers.Get("/get-all-dealers", dealer.FetchDealersWithPagination)
+
+	masterAgents := admin.Group("/masterAgents")
+	// stores.Use(jwt, middlewares.Data)
+	masterAgents.Get("/get-all-masterAgents", masterAgent.FetchMasterAgentsWithPagination)
 }

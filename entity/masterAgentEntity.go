@@ -6,18 +6,34 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-type MasterAgent struct {
+type MasterAgentEntity struct {
 	Id             primitive.ObjectID `json:"id" bson:"_id"`
-	Name           string             `json:"name" bson:"name"`
+	FirstName      string             `json:"firstName" bson:"firstName"`
+	LastName       string             `json:"lastName" bson:"lastName"`
 	OfficeAddress  string             `json:"officeAddress" bson:"officeAddress"`
 	LandLine       string             `json:"landLine" bson:"landLine"`
+	Password       string             `json:"password" bson:"password"`
 	WhatsApp       string             `json:"whatsApp" bson:"whatsApp"`
+	Number         string             `json:"number" bson:"number"`
 	Email          string             `json:"email" bson:"email"`
 	MasterAgentRep []MasterAgentRep   `json:"masterAgentRep" bson:"masterAgentRep"`
 	TspId          int64              `json:"tspId" bson:"tspId"`
+	Store          *StoreMasterAgent  `json:"store,omitempty" bson:"store,omitempty"`
+	IsRegistered   bool               `json:"isRegistered,omitempty" bson:"isRegistered,omitempty"`
 	CreatedAt      time.Time          `json:"createdAt" bson:"createdAt"`
 	UpdatedAt      time.Time          `json:"updatedAt" bson:"updatedAt"`
 }
+
+type StoreMasterAgent struct {
+	ManageMultipleStores bool                 `json:"manageMultipleStores" bson:"manageMultipleStores"`
+	StoreIds             []primitive.ObjectID `json:"storeIds" bson:"storeIds"`
+}
+
+// type Store struct {
+//  TspId                []string `json:"tspId,omitempty" bson:"tspId,omitempty"`
+//  AssignTsp            string   `json:"assignTsp" bson:"assignTsp"`
+//  ManageMultipleStores bool     `json:"manageMultipleStores" bson:"manageMultipleStores"`
+// }
 
 type MasterAgentRep struct {
 	RepName     string `json:"repName" bson:"repName"`

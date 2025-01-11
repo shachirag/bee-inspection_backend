@@ -59,9 +59,9 @@ func AddMasterAgent(c *fiber.Ctx) error {
 		})
 	}
 
-	agentData := entity.MasterAgent{
+	agentData := entity.MasterAgentEntity{
 		Id:             primitive.NewObjectID(),
-		Name:           data.Name,
+		FirstName:      data.Name,
 		OfficeAddress:  data.OfficeAddress,
 		LandLine:       data.LandLine,
 		WhatsApp:       data.WhatsApp,
