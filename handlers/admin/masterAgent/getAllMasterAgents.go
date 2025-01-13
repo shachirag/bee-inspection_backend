@@ -3,6 +3,7 @@ package masterAgent
 import (
 	"math"
 	"strconv"
+	"strings"
 	"tbvAssistant/database"
 	masterAgent "tbvAssistant/dto/admin/masterAgent"
 	"tbvAssistant/entity"
@@ -54,10 +55,19 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 	}
 
 	if search != "" {
-		filter["$or"] = []bson.M{
-			{"firstName": bson.M{"$regex": search, "$options": "i"}},
-			{"lastName": bson.M{"$regex": search, "$options": "i"}},
+		words := strings.Fields(search)
+
+		var nameConditions []bson.M
+		for _, word := range words {
+			nameConditions = append(nameConditions, bson.M{
+				"$or": []bson.M{
+					{"firstName": bson.M{"$regex": word, "$options": "i"}},
+					{"lastName": bson.M{"$regex": word, "$options": "i"}},
+				},
+			})
 		}
+
+		filter["$and"] = nameConditions
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
