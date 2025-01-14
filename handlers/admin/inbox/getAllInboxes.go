@@ -30,7 +30,7 @@ var ctx = context.Background()
 // @Param search query string false "search"
 // @Produce json
 // @Success 200 {object} inbox.GetInboxPaginationRes
-// @Router /admin/inboxs/get-all-inboxs [get]
+// @Router /admin/inboxes/get-all-inboxes [get]
 func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
