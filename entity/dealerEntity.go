@@ -11,9 +11,11 @@ type DealerEntity struct {
 	FirstName        string             `json:"firstName" bson:"firstName"`
 	LastName         string             `json:"lastName" bson:"lastName"`
 	Password         string             `json:"password" bson:"password"`
-	PinNumber        *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	PinNumber        *string            `json:"pinNumber" bson:"pinNumber"`
 	Email            string             `json:"email" bson:"email"`
+	IsDeleted        bool               `json:"isDeleted" bson:"isDeleted"`
 	Number           string             `json:"number" bson:"number"`
+	NotesToAdmin     *string            `json:"notesToAdmin" bson:"notesToAdmin"`
 	ZipCode          *string            `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	Image            string             `json:"image" bson:"image"`
 	Role             string             `json:"role" bson:"role"`

@@ -9,7 +9,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary Reset customer Password after OTP Verification
@@ -22,12 +21,15 @@ import (
 // @Router /customerAdmin/reset-password [Put]
 func ResetPasswordAfterOtp(c *fiber.Ctx) error {
 	var (
-		customerColl = database.GetCollection("user")
-		data         customerAuth.ResetPasswordAfterOtpReqDto
-		customer     entity.UserEntity
+		dealerColl          = database.GetCollection("dealer")
+		masterAgentColl     = database.GetCollection("masterAgent")
+		userColl            = database.GetCollection("user")
+		data                customerAuth.ResetPasswordAfterOtpReqDto
+		dealerCustomer      entity.DealerEntity
+		masterAgentCustomer entity.MasterAgentEntity
+		userCustomer        entity.NewUserEntity
 	)
 
-	// Parsing the request body
 	err := c.BodyParser(&data)
 	if err != nil {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
@@ -38,39 +40,80 @@ func ResetPasswordAfterOtp(c *fiber.Ctx) error {
 
 	smallEmail := strings.ToLower(data.Email)
 
-	err = customerColl.FindOne(ctx, bson.M{"email": smallEmail}).Decode(&customer)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return c.Status(404).JSON(customerAuth.CustomerResponseDto{
+	err = dealerColl.FindOne(ctx, bson.M{"email": smallEmail, "isDeleted": false}).Decode(&dealerCustomer)
+	if err == nil {
+		hashedPassword, err := utils.HashPassword(data.NewPassword)
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 				Status:  false,
-				Message: "No customer found",
+				Message: "Failed to hash the password: " + err.Error(),
 			})
 		}
 
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Internal server error, while getting the user: " + err.Error(),
+		_, err = dealerColl.UpdateOne(ctx, bson.M{"_id": dealerCustomer.Id}, bson.M{"$set": bson.M{"password": hashedPassword}})
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+				Status:  false,
+				Message: "Failed to update password in the database: " + err.Error(),
+			})
+		}
+
+		return c.Status(200).JSON(customerAuth.CustomerResponseDto{
+			Status:  true,
+			Message: "Password updated successfully for dealer",
 		})
 	}
 
-	hashedPassword, err := utils.HashPassword(data.NewPassword)
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Failed to hash the password: " + err.Error(),
+	err = masterAgentColl.FindOne(ctx, bson.M{"email": smallEmail, "isDeleted": false}).Decode(&masterAgentCustomer)
+	if err == nil {
+		hashedPassword, err := utils.HashPassword(data.NewPassword)
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+				Status:  false,
+				Message: "Failed to hash the password: " + err.Error(),
+			})
+		}
+
+		_, err = masterAgentColl.UpdateOne(ctx, bson.M{"_id": masterAgentCustomer.Id}, bson.M{"$set": bson.M{"password": hashedPassword}})
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+				Status:  false,
+				Message: "Failed to update password in the database: " + err.Error(),
+			})
+		}
+
+		return c.Status(200).JSON(customerAuth.CustomerResponseDto{
+			Status:  true,
+			Message: "Password updated successfully for master agent",
 		})
 	}
 
-	_, err = customerColl.UpdateOne(ctx, bson.M{"_id": customer.Id}, bson.M{"$set": bson.M{"password": hashedPassword}})
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Failed to update password in the database: " + err.Error(),
+	err = userColl.FindOne(ctx, bson.M{"email": smallEmail, "isDeleted": false}).Decode(&userCustomer)
+	if err == nil {
+		hashedPassword, err := utils.HashPassword(data.NewPassword)
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+				Status:  false,
+				Message: "Failed to hash the password: " + err.Error(),
+			})
+		}
+
+		_, err = userColl.UpdateOne(ctx, bson.M{"_id": userCustomer.Id}, bson.M{"$set": bson.M{"password": hashedPassword}})
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+				Status:  false,
+				Message: "Failed to update password in the database: " + err.Error(),
+			})
+		}
+
+		return c.Status(200).JSON(customerAuth.CustomerResponseDto{
+			Status:  true,
+			Message: "Password updated successfully for user",
 		})
 	}
 
-	return c.Status(200).JSON(customerAuth.CustomerResponseDto{
-		Status:  true,
-		Message: "Password updated successfully after OTP verification",
+	return c.Status(404).JSON(customerAuth.CustomerResponseDto{
+		Status:  false,
+		Message: "No customer found with the provided email.",
 	})
 }

@@ -39,7 +39,9 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 	userColl := database.GetCollection("user")
 
 	filter := bson.M{
-		"role": "sales_member",
+		"role":      "sales_member",
+		"status":    "accepted",
+		"isDeleted": false,
 	}
 
 	if search != "" {

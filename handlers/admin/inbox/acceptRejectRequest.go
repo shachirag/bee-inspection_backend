@@ -1,4 +1,4 @@
-package dealer
+package inbox
 
 import (
 	"context"

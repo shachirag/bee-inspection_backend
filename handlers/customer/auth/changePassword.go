@@ -30,8 +30,7 @@ var ctx = context.Background()
 func ChangeCustomerPassword(c *fiber.Ctx) error {
 
 	var (
-		customerColl = database.GetCollection("user")
-		data         customerAuth.ChangeCustomerPasswordReqDto
+		data customerAuth.ChangeCustomerPasswordReqDto
 	)
 
 	err := c.BodyParser(&data)
@@ -44,6 +43,16 @@ func ChangeCustomerPassword(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	var customerColl *mongo.Collection
+	switch middlewareData.Position {
+	case "dealer":
+		customerColl = database.GetCollection("dealer")
+	case "masterAgent":
+		customerColl = database.GetCollection("masterAgent")
+	default:
+		customerColl = database.GetCollection("user")
+	}
+
 	filter := bson.M{"_id": middlewareData.Id}
 
 	result := customerColl.FindOne(ctx, filter)
@@ -51,13 +60,13 @@ func ChangeCustomerPassword(c *fiber.Ctx) error {
 		if result.Err() == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(customerAuth.ChangeCustomerPasswordResDto{
 				Status:  false,
-				Message: "customer not found",
+				Message: "Customer not found",
 			})
 		}
 
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.ChangeCustomerPasswordResDto{
 			Status:  false,
-			Message: "Error by finding customer ",
+			Message: "Error finding customer",
 		})
 	}
 
@@ -105,7 +114,7 @@ func ChangeCustomerPassword(c *fiber.Ctx) error {
 	if updateRes.MatchedCount == 0 {
 		return c.Status(fiber.StatusNotFound).JSON(customerAuth.ChangeCustomerPasswordResDto{
 			Status:  false,
-			Message: "customer not found",
+			Message: "Customer not found",
 		})
 	}
 

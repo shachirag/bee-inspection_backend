@@ -14,6 +14,7 @@ type UserEntity struct {
 	Image            string      `json:"image" bson:"image"`
 	Number           string      `json:"number" bson:"number"`
 	Role             string      `json:"role" bson:"role"`
+	IsDeleted        bool        `json:"role" bson:"role"`
 	Password         string      `json:"password" bson:"password"`
 	Position         *string     `json:"position,omitempty" bson:"position,omitempty"`
 	PostionShortName *string     `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
@@ -24,6 +25,11 @@ type UserEntity struct {
 	UpdatedAt        time.Time   `json:"updatedAt" bson:"updatedAt"`
 	Permissions      Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
 	SalesPermissions []string    `json:"salesPermissions" bson:"salesPermissions"`
+}
+
+type Store struct {
+	Id        primitive.ObjectID `json:"id" bson:"id"`
+	StoreName string             `json:"storeName" bson:"storeName"`
 }
 
 type OldUserEntity struct {
@@ -44,24 +50,4 @@ type OldUserEntity struct {
 	UpdatedAt        time.Time   `json:"updatedAt" bson:"updatedAt"`
 	Permissions      Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
 	SalesPermissions []string    `json:"salesPermissions" bson:"salesPermissions"`
-}
-
-type Store struct {
-	Id        primitive.ObjectID `json:"id" bson:"id"`
-	StoreName string             `json:"storeName" bson:"storeName"`
-}
-
-type Permissions struct {
-	IncidentExport string     `json:"incidentExport" bson:"incidentExport"`
-	Calculator     Calculator `json:"calculator" bson:"calculator"`
-}
-
-type Calculator struct {
-	Calculator string        `json:"calculator" bson:"calculator"`
-	Sheets     *[]SheetsData `json:"sheets,omitempty" bson:"sheets,omitempty"`
-}
-
-type SheetsData struct {
-	SheetNumber string `json:"sheetNumber" bson:"sheetNumber"`
-	SheetId     string `json:"sheetId" bson:"sheetId"`
 }

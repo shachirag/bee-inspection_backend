@@ -42,7 +42,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 
 	smallEmail := strings.ToLower(data.Email)
 
-	filter := bson.M{"email": smallEmail}
+	filter := bson.M{"email": smallEmail, "isDeleted": false}
 
 	err = customerColl.FindOne(ctx, filter).Decode(&customer)
 	if err != nil {
@@ -70,11 +70,12 @@ func LoginCustomer(c *fiber.Ctx) error {
 	_secret := os.Getenv("JWT_SECRET_KEY")
 	month := (time.Hour * 24) * 30
 	claims := jtoken.MapClaims{
-		"email": smallEmail,
-		"role":  customer.Role,
-		"sub":   customer.Id,
-		"aud":   os.Getenv("MONGODB_APP_SERVICE_ID"),
-		"exp":   time.Now().Add(month * 6).Unix(),
+		"email":    smallEmail,
+		"role":     customer.Role,
+		"position": customer.Position,
+		"sub":      customer.Id,
+		"aud":      os.Getenv("MONGODB_APP_SERVICE_ID"),
+		"exp":      time.Now().Add(month * 6).Unix(),
 	}
 
 	token := jtoken.NewWithClaims(jtoken.SigningMethodHS256, claims)
@@ -105,10 +106,10 @@ func LoginCustomer(c *fiber.Ctx) error {
 		// }
 		customerRes.Position = customer.Position
 		customerRes.PositionShortName = customer.PostionShortName
-		customerRes.StoreId = &customer.Store.Id
-		customerRes.StoreName = &customer.Store.StoreName
-		customerRes.ZipCode = customer.ZipCode
-		customerRes.TspId = customer.TspId
+		// customerRes.StoreId = &customer.Store.Id
+		// customerRes.StoreName = &customer.Store.StoreName
+		// customerRes.ZipCode = customer.ZipCode
+		// customerRes.TspId = customer.TspId
 		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator
 		customerRes.Permissions.IncidentExport = customer.Permissions.IncidentExport
 		customerRes.Permissions.Calculator.Sheets = mapSheetsData(customer.Permissions.Calculator.Sheets)

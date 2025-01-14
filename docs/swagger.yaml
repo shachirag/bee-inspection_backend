@@ -13,6 +13,19 @@ definitions:
       status:
         type: boolean
     type: object
+  customerAuth.Address:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      mainOfficeAddress:
+        type: string
+      state:
+        type: string
+      zipCode:
+        type: string
+    type: object
   customerAuth.Calculator:
     properties:
       calculator:
@@ -62,6 +75,8 @@ definitions:
         type: string
       lastName:
         type: string
+      notesToAdmin:
+        type: string
       number:
         type: string
       permissions:
@@ -76,14 +91,8 @@ definitions:
         items:
           type: string
         type: array
-      storeId:
-        type: string
-      storeName:
-        type: string
-      tspId:
-        type: integer
-      zipCode:
-        type: string
+      storeAddress:
+        $ref: '#/definitions/customerAuth.StoreAddress'
     type: object
   customerAuth.CustomerResponseDto:
     properties:
@@ -154,13 +163,17 @@ definitions:
     type: object
   customerAuth.SignupVerifyOtpReqDto:
     properties:
-      dealer:
-        type: string
+      businessAddress:
+        $ref: '#/definitions/customerAuth.Address'
       email:
         type: string
       firstName:
         type: string
       lastName:
+        type: string
+      mainTspId:
+        type: string
+      notesToAdmin:
         type: string
       otp:
         type: string
@@ -168,16 +181,14 @@ definitions:
         type: string
       phoneNumber:
         type: string
+      pinNumber:
+        type: string
+      position:
+        type: string
       positionShortName:
         type: string
       role:
         type: string
-      storeId:
-        type: string
-      storeZipCode:
-        type: string
-      tspId:
-        type: integer
     type: object
   customerAuth.SignupVerifyOtpResDto:
     properties:
@@ -188,6 +199,19 @@ definitions:
       status:
         type: boolean
       token:
+        type: string
+    type: object
+  customerAuth.StoreAddress:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      mainOfficeAddress:
+        type: string
+      state:
+        type: string
+      zipCode:
         type: string
     type: object
   customerAuth.StoreRes:
@@ -223,6 +247,22 @@ definitions:
         type: string
       otp:
         type: string
+    type: object
+  dealer.AcceptRejectInvitationReqDto:
+    properties:
+      requestId:
+        type: string
+      role:
+        type: string
+      status:
+        type: string
+    type: object
+  dealer.AcceptRejectInvitationResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   dealer.DealersPaginationResponse:
     properties:
@@ -264,6 +304,233 @@ definitions:
         type: integer
       number:
         type: string
+    type: object
+  dealer.SendEmailDealerReqDto:
+    properties:
+      email:
+        type: string
+      role:
+        type: string
+    type: object
+  district.AddDistrictReqDto:
+    properties:
+      dealerId:
+        type: string
+      districtManagerIds:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      storeIds:
+        items:
+          type: string
+        type: array
+    type: object
+  district.AddDistrictResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  district.Dealer:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  district.DistrictDetailRes:
+    properties:
+      dealer:
+        $ref: '#/definitions/district.Dealer'
+      districtManagers:
+        items:
+          $ref: '#/definitions/district.DistrictManagers'
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/district.Stores'
+        type: array
+    type: object
+  district.DistrictDetailResDto:
+    properties:
+      data:
+        $ref: '#/definitions/district.DistrictDetailRes'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  district.DistrictListingRes:
+    properties:
+      dealer:
+        $ref: '#/definitions/district.Dealer'
+      districtManagers:
+        items:
+          $ref: '#/definitions/district.DistrictManagers'
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/district.Stores'
+        type: array
+    type: object
+  district.DistrictListingResDto:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/district.DistrictListingRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  district.DistrictManagers:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  district.Stores:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  inbox.Address:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      mainOfficeAddress:
+        type: string
+      state:
+        type: string
+      zipCode:
+        type: string
+    type: object
+  inbox.Dealer:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+    type: object
+  inbox.GetInboxPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/inbox.InboxPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  inbox.GetInboxRes:
+    properties:
+      displayedOnly:
+        items:
+          type: string
+        type: array
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      number:
+        type: string
+      role:
+        type: string
+    type: object
+  inbox.InboxDetailRes:
+    properties:
+      address:
+        $ref: '#/definitions/inbox.Address'
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      number:
+        type: string
+      pinNumber:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/inbox.Stores'
+        type: array
+    type: object
+  inbox.InboxDetailResDto:
+    properties:
+      data:
+        $ref: '#/definitions/inbox.InboxDetailRes'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  inbox.InboxPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      inboxRes:
+        items:
+          $ref: '#/definitions/inbox.GetInboxRes'
+        type: array
+      perPage:
+        type: integer
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  inbox.MasterAgent:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+    type: object
+  inbox.Stores:
+    properties:
+      businessName:
+        type: string
+      dealer:
+        $ref: '#/definitions/inbox.Dealer'
+      email:
+        type: string
+      id:
+        type: string
+      masterAgent:
+        $ref: '#/definitions/inbox.MasterAgent'
+      tspId:
+        type: integer
     type: object
   incident.AddIncidentReqDto:
     properties:
@@ -1336,6 +1603,51 @@ definitions:
       status:
         type: boolean
     type: object
+  store.AddStoreReqDto:
+    properties:
+      businessAddress:
+        $ref: '#/definitions/store.Address'
+      businessName:
+        type: string
+      contactNumber:
+        type: string
+      dbaName:
+        type: string
+      dealerId:
+        type: string
+      email:
+        type: string
+      landline:
+        type: integer
+      masterAgentId:
+        type: string
+      storePhoneNumber:
+        type: string
+      tspId:
+        type: integer
+      whatsApp:
+        type: string
+    type: object
+  store.AddStoreResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  store.Address:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      mainOfficeAddress:
+        type: string
+      state:
+        type: string
+      zipCode:
+        type: string
+    type: object
   store.Dealer:
     properties:
       firstName:
@@ -1346,6 +1658,35 @@ definitions:
         type: boolean
       lastName:
         type: string
+    type: object
+  store.DealersRes:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  store.GetDealersRes:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/store.DealersRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  store.GetMasterAgentsRes:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/store.MasterAgentsRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   store.GetStoresPaginationRes:
     properties:
@@ -1381,6 +1722,45 @@ definitions:
         type: boolean
       lastName:
         type: string
+    type: object
+  store.MasterAgentsRes:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  store.StoreDetailRes:
+    properties:
+      address:
+        $ref: '#/definitions/store.Address'
+      businessName:
+        type: string
+      dba:
+        type: string
+      dealer:
+        $ref: '#/definitions/store.Dealer'
+      email:
+        type: string
+      id:
+        type: string
+      masterAgent:
+        $ref: '#/definitions/store.MasterAgent'
+      storePhoneNumber:
+        type: string
+      tspId:
+        type: integer
+      whatsapp:
+        type: string
+    type: object
+  store.StoreDetailResDto:
+    properties:
+      data:
+        $ref: '#/definitions/store.StoreDetailRes'
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   store.StoresPaginationResponse:
     properties:
@@ -1771,6 +2151,32 @@ paths:
       summary: Fetch incidents
       tags:
       - admin
+  /admin/districts/get-district-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch district detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: districtId
+        in: query
+        name: districtId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.DistrictDetailResDto'
+      summary: Fetch district detail
+      tags:
+      - admin
   /admin/get-sheets-data:
     get:
       consumes:
@@ -1784,6 +2190,70 @@ paths:
           schema:
             $ref: '#/definitions/websiteUsers.GetSheetsResDto'
       summary: Fetch sheets data
+      tags:
+      - admin
+  /admin/inboxs/get-all-inboxs:
+    get:
+      consumes:
+      - application/json
+      description: get all inboxes
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/inbox.GetInboxPaginationRes'
+      summary: get all inboxes
+      tags:
+      - admin
+  /admin/inboxs/get-inbox-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch inbox detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: inboxId
+        in: query
+        name: inboxId
+        required: true
+        type: string
+      - description: role
+        in: query
+        name: role
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/inbox.InboxDetailResDto'
+      summary: Fetch inbox detail
       tags:
       - admin
   /admin/incidents/export-incidents:
@@ -1922,7 +2392,7 @@ paths:
       summary: Update incident
       tags:
       - admin
-  /admin/masterAgents/get--all-masterAgent:
+  /admin/masterAgents/get-all-masterAgent:
     get:
       consumes:
       - application/json
@@ -2202,6 +2672,21 @@ paths:
       summary: edit sales entry
       tags:
       - admin
+  /admin/salesEntry/get-all-districts:
+    get:
+      consumes:
+      - application/json
+      description: Fetch all districts with store names resolved
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.DistrictListingResDto'
+      summary: Fetch districts
+      tags:
+      - admin
   /admin/salesEntry/get-kitt:
     get:
       consumes:
@@ -2245,6 +2730,36 @@ paths:
           schema:
             $ref: '#/definitions/salesentry.PortTypesResDto'
       summary: Fetch portTypes
+      tags:
+      - admin
+  /admin/salesEntry/get-unused-dealers:
+    get:
+      consumes:
+      - application/json
+      description: Fetch dealers
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/store.GetDealersRes'
+      summary: Fetch dealers
+      tags:
+      - admin
+  /admin/salesEntry/get-unused-masterAgents:
+    get:
+      consumes:
+      - application/json
+      description: Fetch masterAgent
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/store.GetMasterAgentsRes'
+      summary: Fetch masterAgent
       tags:
       - admin
   /admin/salesEntry/listing:
@@ -2306,6 +2821,60 @@ paths:
       summary: swap serial number
       tags:
       - admin
+  /admin/send-email-link:
+    post:
+      consumes:
+      - multipart/form-data
+      description: send Email link
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: dealer
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/dealer.SendEmailDealerReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/incident.UpdateIncidentResDto'
+      summary: send Email link
+      tags:
+      - admin
+  /admin/stores/add-store:
+    post:
+      consumes:
+      - application/json
+      description: add store
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add store
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/store.AddStoreReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/store.AddStoreResDto'
+      summary: add store
+      tags:
+      - admin
   /admin/stores/get-all-stores:
     get:
       consumes:
@@ -2337,6 +2906,32 @@ paths:
           schema:
             $ref: '#/definitions/store.GetStoresPaginationRes'
       summary: Fetch incidents
+      tags:
+      - admin
+  /admin/stores/get-store-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch store detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: inboxId
+        in: query
+        name: storeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/store.StoreDetailResDto'
+      summary: Fetch store detail
       tags:
       - admin
   /admin/websiteUsers/add-permissions:
@@ -2988,6 +3583,60 @@ paths:
       summary: Verify OTP for signup
       tags:
       - customer authorization
+  /customerAdmin/acceptOrRejectRequest:
+    post:
+      consumes:
+      - application/json
+      description: accept or reject request
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/dealer.AcceptRejectInvitationReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.AcceptRejectInvitationResDto'
+      summary: accept or reject request
+      tags:
+      - admin
+  /customerAdmin/add-district:
+    post:
+      consumes:
+      - application/json
+      description: add district
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/district.AddDistrictReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.AddDistrictResDto'
+      summary: add district
+      tags:
+      - admin
   /customerAdmin/forgot-password:
     post:
       consumes:

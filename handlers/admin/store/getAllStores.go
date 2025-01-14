@@ -39,7 +39,9 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 	dealerColl := database.GetCollection("dealer")
 	masterAgentColl := database.GetCollection("masterAgent")
 
-	filter := bson.M{}
+	filter := bson.M{
+		"isDeleted": false,
+	}
 	if search != "" {
 		filter["businessName"] = bson.M{"$regex": search, "$options": "i"}
 	}

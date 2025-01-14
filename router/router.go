@@ -4,6 +4,8 @@ import (
 	"os"
 	"tbvAssistant/handlers"
 	"tbvAssistant/handlers/admin/dealer"
+	"tbvAssistant/handlers/admin/district"
+	"tbvAssistant/handlers/admin/inbox"
 	incidentsHandlers "tbvAssistant/handlers/admin/incidents"
 	"tbvAssistant/handlers/admin/masterAgent"
 	"tbvAssistant/handlers/admin/salesEntry"
@@ -45,7 +47,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdmin.Post("/verify-otp", auth.VerifyOtp)
 	customerAdmin.Put("/reset-password", auth.ResetPasswordAfterOtp)
 	customerAdmin.Post("/resend-otp", auth.ResendOTP)
-	customerAdmin.Post("/acceptOrRejectRequest", dealer.AcceptOrRejectRequest)
+	customerAdmin.Post("/acceptOrRejectRequest", inbox.AcceptOrRejectRequest)
 
 	customerAdminProfile := customerAdmin.Group("/profile")
 	customerAdminProfile.Use(jwt, middlewares.Data)
@@ -116,6 +118,9 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	stores := admin.Group("/stores")
 	// stores.Use(jwt, middlewares.Data)
 	stores.Get("/get-all-stores", storeHandlers.FetchStoresWithPagination)
+	stores.Get("/get-store-detail", storeHandlers.FetchStoreById)
+	stores.Get("/get-unused-dealers", storeHandlers.FetchDealers)
+	stores.Get("/get-unused-masterAgents", storeHandlers.FetchMasterAgents)
 
 	dealers := admin.Group("/dealers")
 	// stores.Use(jwt, middlewares.Data)
@@ -124,4 +129,15 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	masterAgents := admin.Group("/masterAgents")
 	// stores.Use(jwt, middlewares.Data)
 	masterAgents.Get("/get-all-masterAgents", masterAgent.FetchMasterAgentsWithPagination)
+
+	districts := admin.Group("/districts")
+	// stores.Use(jwt, middlewares.Data)
+	districts.Get("/get-all-districts", district.FetchDistricts)
+	districts.Post("/add-district", district.AddDistrict)
+	districts.Get("/get-district-detail", district.FetchDistrictById)
+
+	inboxes := admin.Group("/inboxes")
+	// stores.Use(jwt, middlewares.Data)
+	inboxes.Get("/get-all-inboxes", inbox.FetchAllInboxesWithPagination)
+	inboxes.Get("/get-inbox-detail", inbox.FetchInboxById)
 }

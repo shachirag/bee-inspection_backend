@@ -166,6 +166,7 @@ func ImportStore(c *fiber.Ctx) error {
 				FirstName:    dealerFirstName,
 				LastName:     dealerLastName,
 				Email:        email,
+				IsDeleted:    false,
 				Number:       contactNumber,
 				IsRegistered: false,
 				CreatedAt:    time.Now().UTC(),
@@ -186,6 +187,7 @@ func ImportStore(c *fiber.Ctx) error {
 				LastName:     masterAgentLastName,
 				Email:        "",
 				Password:     "",
+				IsDeleted:    false,
 				LandLine:     "",
 				IsRegistered: false,
 				CreatedAt:    time.Now().UTC(),
@@ -210,6 +212,7 @@ func ImportStore(c *fiber.Ctx) error {
 				Id:   dealerId,
 				Name: dealerName,
 			},
+			IsDeleted:     false,
 			ContactNumber: contactNumber,
 			BusinessAddress: entity.Address{
 				Address: businessAddress,

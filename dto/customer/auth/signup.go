@@ -1,7 +1,5 @@
 package customerAuth
 
-import "go.mongodb.org/mongo-driver/bson/primitive"
-
 type (
 	CustomerReqDto struct {
 		Email       string `json:"email" bson:"email"`
@@ -14,18 +12,27 @@ type (
 )
 
 type SignupVerifyOtpReqDto struct {
-	FirstName         string              `json:"firstName" bson:"firstName"`
-	LastName          string              `json:"lastName" bson:"lastName"`
-	Email             string              `json:"email" bson:"email"`
-	Number            string              `json:"phoneNumber" bson:"phoneNumber"`
-	Role              string              `json:"role" bson:"role"`
-	Postion           *string             `json:"dealer,omitempty" bson:"dealer,omitempty"`
-	PositionShortName *string             `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	StoreId           *primitive.ObjectID `json:"storeId,omitempty" bson:"storeId,omitempty"`
-	ZipCode           *string             `json:"storeZipCode,omitempty" bson:"storeZipCode,omitempty"`
-	TspId             *int64              `json:"tspId,omitempty" bson:"tspId,omitempty"`
-	Password          string              `json:"password" bson:"password"`
-	EnteredOTP        string              `json:"otp" bson:"otp"`
+	FirstName         string   `json:"firstName" bson:"firstName"`
+	LastName          string   `json:"lastName" bson:"lastName"`
+	Email             string   `json:"email" bson:"email"`
+	Number            string   `json:"phoneNumber" bson:"phoneNumber"`
+	PinNumber         *string  `json:"pinNumber" bson:"pinNumber"`
+	Role              string   `json:"role" bson:"role"`
+	Postion           *string  `json:"position,omitempty" bson:"position,omitempty"`
+	PositionShortName *string  `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
+	MainTspId         string   `json:"mainTspId" bon:"mainTspId"`
+	BusinessAddress   *Address `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
+	NotesToAdmin      *string  `json:"notesToAdmin,omitempty" bson:"notesToAdmin,omitempty"`
+	Password          string   `json:"password" bson:"password"`
+	EnteredOTP        string   `json:"otp" bson:"otp"`
+}
+
+type Address struct {
+	MainOfficeAddress string `json:"mainOfficeAddress" bson:"mainOfficeAddress"`
+	Address           string `json:"address" bson:"address"`
+	City              string `json:"city" bson:"city"`
+	State             string `json:"state" bson:"state"`
+	ZipCode           string `json:"zipCode" bson:"zipCode"`
 }
 
 type AddStoreReqDto struct {

@@ -13,6 +13,7 @@ type StoreEntity struct {
 	OwnerTwtNumber   string                 `json:"ownerTwtNumber" bson:"ownerTwtNumber"`
 	DmTwtNumber      string                 `json:"dmTwtNumber" bson:"dmTwtNumber"`
 	Dealer           DealerStoreEntity      `json:"dealer" bson:"dealer"`
+	IsDeleted        bool                   `json:"isDeleted" bson:"isDeleted"`
 	ContactNumber    string                 `json:"contactNumber" bson:"contactNumber"`
 	BusinessAddress  Address                `json:"businessAddress" bson:"businessAddress"`
 	BusinessName     string                 `json:"businessName" bson:"businessName"`
@@ -37,12 +38,4 @@ type MasterAgentStoreEntity struct {
 type DealerStoreEntity struct {
 	Name string             `json:"name" bson:"name"`
 	Id   primitive.ObjectID `json:"id" bson:"id"`
-}
-
-type Address struct {
-	MainOfficeAddress string `json:"mainOfficeAddress" bson:"mainOfficeAddress"`
-	Address           string `json:"address" bson:"address"`
-	City              string `json:"city" bson:"city"`
-	State             string `json:"state" bson:"state"`
-	ZipCode           string `json:"zipCode" bson:"zipCode"`
 }

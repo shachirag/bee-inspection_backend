@@ -14,6 +14,7 @@ type MasterAgentEntity struct {
 	LandLine       string             `json:"landLine" bson:"landLine"`
 	Password       string             `json:"password" bson:"password"`
 	WhatsApp       string             `json:"whatsApp" bson:"whatsApp"`
+	IsDeleted      bool               `json:"isDeleted" bson:"isDeleted"`
 	Number         string             `json:"number" bson:"number"`
 	Email          string             `json:"email" bson:"email"`
 	MasterAgentRep []MasterAgentRep   `json:"masterAgentRep" bson:"masterAgentRep"`

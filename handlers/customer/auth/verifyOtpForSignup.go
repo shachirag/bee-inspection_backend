@@ -32,7 +32,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		customerColl = database.GetCollection("user")
 		data         customerAuth.SignupVerifyOtpReqDto
 		otpData      entity.OtpEntity
-		customer     entity.UserEntity
+		customer     entity.NewUserEntity
 	)
 
 	err := c.BodyParser(&data)
@@ -85,7 +85,8 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"email": strings.ToLower(data.Email),
+		"email":     strings.ToLower(data.Email),
+		"isDeleted": false,
 	}
 
 	exists, err := customerColl.CountDocuments(ctx, filter)
@@ -103,61 +104,40 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		})
 	}
 
-	// accessTokenResponse, err := mongodbrealm.GetOrRefreshMongoDbRealmAccessToken()
-	// if err != nil {
-	// 	return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
-	// 		Status:  false,
-	// 		Message: "Failed to get MongoDB Realm access token: " + err.Error(),
-	// 	})
-	// }
-
-	// realmUserId, err := mongodbrealm.CreateMongoDbRealmUser(smallEmail, data.Password, accessTokenResponse.AccessToken)
-	// if err != nil {
-	// 	return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
-	// 		Status:  false,
-	// 		Message: "Failed to create user in MongoDB Realm: " + err.Error(),
-	// 	})
-	// }
-
 	var store entity.StoreEntity
-	if data.TspId != nil {
-		storeColl := database.GetCollection("store")
-		err = storeColl.FindOne(ctx, bson.M{"tspId": data.TspId}).Decode(&store)
-		if err != nil {
-			if err == mongo.ErrNoDocuments {
-				return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
-					Status:  false,
-					Message: "No store not found with",
-				})
-			}
-			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+	storeColl := database.GetCollection("store")
+	err = storeColl.FindOne(ctx, bson.M{"tspId": data.MainTspId, "isDeleted": false}).Decode(&store)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
 				Status:  false,
-				Message: "Failed to fetch store from MongoDB: " + err.Error(),
+				Message: "No store found with",
 			})
 		}
+		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+			Status:  false,
+			Message: "Failed to fetch store from MongoDB: " + err.Error(),
+		})
 	}
 
 	salesPermissions := []string{"View", "Add/Edit"}
 	id := primitive.NewObjectID().Hex()
-	customer = entity.UserEntity{
-		Id:               id,
-		FirstName:        data.FirstName,
-		LastName:         data.LastName,
-		Email:            smallEmail,
-		Number:           data.Number,
-		Role:             data.Role,
-		Position:         data.Postion,
-		PostionShortName: data.PositionShortName,
-		Store: &entity.Store{
-			Id:        store.Id,
-			StoreName: store.StoreName,
-		},
-		ZipCode:          data.ZipCode,
-		TspId:            data.TspId,
-		Password:         string(hashedPassword),
-		CreatedAt:        time.Now().UTC(),
-		UpdatedAt:        time.Now().UTC(),
-		SalesPermissions: salesPermissions,
+	customer = entity.NewUserEntity{
+		Id:                id,
+		FirstName:         data.FirstName,
+		LastName:          data.LastName,
+		Email:             smallEmail,
+		Number:            data.Number,
+		Role:              data.Role,
+		Position:          data.Postion,
+		PositionShortName: data.PositionShortName,
+		BusinessAddress:   convertAddAddress((*customerAuth.StoreAddress)(data.BusinessAddress)),
+		NotesToAdmin:      data.NotesToAdmin,
+		PinNumber:         data.PinNumber,
+		Password:          string(hashedPassword),
+		CreatedAt:         time.Now().UTC(),
+		UpdatedAt:         time.Now().UTC(),
+		SalesPermissions:  salesPermissions,
 	}
 
 	_, err = customerColl.InsertOne(ctx, customer)
@@ -172,11 +152,12 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 
 	month := (time.Hour * 24) * 30
 	claims := jtoken.MapClaims{
-		"email": smallEmail,
-		"role":  data.Role,
-		"sub":   id,
-		"aud":   os.Getenv("MONGODB_APP_SERVICE_ID"),
-		"exp":   time.Now().Add(month * 6).Unix(),
+		"email":    smallEmail,
+		"role":     data.Role,
+		"position": data.Postion,
+		"sub":      id,
+		"aud":      os.Getenv("MONGODB_APP_SERVICE_ID"),
+		"exp":      time.Now().Add(month * 6).Unix(),
 	}
 
 	token := jtoken.NewWithClaims(jtoken.SigningMethodHS256, claims)
@@ -193,18 +174,49 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		Message: "OTP verified successfully and user data inserted",
 		Token:   _token,
 		Customer: customerAuth.CustomerResDto{
-			Id:        customer.Id,
-			FirstName: data.FirstName,
-			LastName:  data.LastName,
-			Email:     data.Email,
-			Image:     customer.Image,
-			Number:    data.Number,
-			Role:      data.Role,
-			Position:  data.Postion,
-			StoreId:   &store.Id,
-			StoreName: &store.StoreName,
-			ZipCode:   data.ZipCode,
-			TspId:     data.TspId,
+			Id:                customer.Id,
+			FirstName:         data.FirstName,
+			LastName:          data.LastName,
+			Email:             data.Email,
+			Image:             customer.Image,
+			Number:            data.Number,
+			Role:              data.Role,
+			Position:          data.Postion,
+			StoreAddress:      convertAddAddressRes((*customerAuth.StoreAddress)(data.BusinessAddress)),
+			PositionShortName: data.PositionShortName,
+			NotesToAdmin:      data.NotesToAdmin,
 		},
 	})
+}
+
+func convertAddAddressRes(input *customerAuth.StoreAddress) *customerAuth.StoreAddress {
+	if input == nil {
+		return nil
+	}
+
+	keyEventsEntity := customerAuth.StoreAddress{
+		MainOfficeAddress: input.Address,
+		Address:           input.Address,
+		ZipCode:           input.ZipCode,
+		City:              input.City,
+		State:             input.State,
+	}
+
+	return &keyEventsEntity
+}
+
+func convertAddAddress(input *customerAuth.StoreAddress) *entity.Address {
+	if input == nil {
+		return nil
+	}
+
+	keyEventsEntity := entity.Address{
+		MainOfficeAddress: input.Address,
+		Address:           input.Address,
+		ZipCode:           input.ZipCode,
+		City:              input.City,
+		State:             input.State,
+	}
+
+	return &keyEventsEntity
 }

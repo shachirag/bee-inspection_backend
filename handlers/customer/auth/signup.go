@@ -37,7 +37,8 @@ func SignupCustomer(c *fiber.Ctx) error {
 
 	smallEmail := strings.ToLower(data.Email)
 	filter := bson.M{
-		"email": smallEmail,
+		"email":     smallEmail,
+		"isDeleted": false,
 	}
 
 	exists, err := customerColl.CountDocuments(ctx, filter)
@@ -56,7 +57,8 @@ func SignupCustomer(c *fiber.Ctx) error {
 	}
 
 	filter = bson.M{
-		"number": data.PhoneNumber,
+		"number":    data.PhoneNumber,
+		"isDeleted": false,
 	}
 
 	exists, err = customerColl.CountDocuments(ctx, filter)

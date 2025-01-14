@@ -198,10 +198,10 @@ func UpdateCustomer(c *fiber.Ctx) error {
 	if customer.Role != "admin" {
 		customerRes.Position = data.Position
 		customerRes.PositionShortName = data.PositionShortName
-		customerRes.StoreId = &store.Id
-		customerRes.StoreName = &store.StoreName
-		customerRes.ZipCode = data.ZipCode
-		customerRes.TspId = data.TspId
+		// customerRes.StoreId = &store.Id
+		// customerRes.StoreName = &store.StoreName
+		// customerRes.ZipCode = data.ZipCode
+		// customerRes.TspId = data.TspId
 		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator
 		customerRes.Permissions.IncidentExport = customer.Permissions.IncidentExport
 		customerRes.Permissions.Calculator.Sheets = mapSheetsData(customer.Permissions.Calculator.Sheets)

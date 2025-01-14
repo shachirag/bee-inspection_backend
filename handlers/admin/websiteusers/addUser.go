@@ -153,6 +153,7 @@ func AddUser(c *fiber.Ctx) error {
 				Sheets:     sheetEntities,
 			},
 		},
+		IsDeleted:        false,
 		FirstName:        data.FirstName,
 		LastName:         data.LastName,
 		Email:            smallEmail,

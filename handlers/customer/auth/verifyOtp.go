@@ -35,7 +35,6 @@ func VerifyOtp(c *fiber.Ctx) error {
 		})
 	}
 
-	// Error handling
 	if data.EnteredOTP == "" {
 		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,

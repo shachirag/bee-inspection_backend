@@ -3,6 +3,7 @@ package masterAgent
 import (
 	"math"
 	"strconv"
+	"strings"
 	"tbvAssistant/database"
 	masterAgent "tbvAssistant/dto/admin/masterAgent"
 	"tbvAssistant/entity"
@@ -26,7 +27,7 @@ import (
 // @Param isRegistered query bool true "isRegistered"
 // @Produce json
 // @Success 200 {object} masterAgent.GetMasterAgentsPaginationRes
-// @Router /admin/masterAgents/get--all-masterAgent [get]
+// @Router /admin/masterAgents/get-all-masterAgent [get]
 func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
@@ -51,15 +52,24 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 
 	filter := bson.M{
 		"isRegistered": isRegisteredBool,
+		"isDeleted":    false,
 	}
 
 	if search != "" {
-		filter["$or"] = []bson.M{
-			{"firstName": bson.M{"$regex": search, "$options": "i"}},
-			{"lastName": bson.M{"$regex": search, "$options": "i"}},
-		}
-	}
+		words := strings.Fields(search)
 
+		var nameConditions []bson.M
+		for _, word := range words {
+			nameConditions = append(nameConditions, bson.M{
+				"$or": []bson.M{
+					{"firstName": bson.M{"$regex": word, "$options": "i"}},
+					{"lastName": bson.M{"$regex": word, "$options": "i"}},
+				},
+			})
+		}
+
+		filter["$and"] = nameConditions
+	}
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
