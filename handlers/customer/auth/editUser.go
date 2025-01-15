@@ -29,12 +29,14 @@ import (
 // @Success 200 {object} customerAuth.UpdateCustomerResDto
 // @Router /customerAdmin/profile/update-customer [put]
 func UpdateCustomer(c *fiber.Ctx) error {
-
 	var (
-		customerColl = database.GetCollection("user")
-		storeColl    = database.GetCollection("store")
-		customer     entity.UserEntity
-		data         customerAuth.UpdateCustomerReqDto
+		customerColl    = database.GetCollection("user")
+		dealerColl      = database.GetCollection("dealer")
+		masterAgentColl = database.GetCollection("masterAgent")
+		customer        entity.NewUserEntity
+		dealer          entity.DealerEntity
+		masterAgent     entity.MasterAgentEntity
+		data            customerAuth.UpdateCustomerReqDto
 	)
 
 	err := c.BodyParser(&data)
@@ -47,8 +49,21 @@ func UpdateCustomer(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	var selectedColl *mongo.Collection
+	var selectedEntity interface{}
+	if middlewareData.Position == "dealer" {
+		selectedColl = dealerColl
+		selectedEntity = &dealer 
+	} else if middlewareData.Position == "masterAgent" {
+		selectedColl = masterAgentColl
+		selectedEntity = &masterAgent 
+	} else {
+		selectedColl = customerColl
+		selectedEntity = &customer 
+	}
+
 	filter := bson.M{"_id": middlewareData.Id}
-	result := customerColl.FindOne(ctx, filter)
+	result := selectedColl.FindOne(ctx, filter)
 	if result.Err() != nil {
 		if result.Err() == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(customerAuth.UpdateCustomerResDto{
@@ -62,30 +77,12 @@ func UpdateCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	err = result.Decode(&customer)
+	err = result.Decode(selectedEntity)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UpdateCustomerResDto{
 			Status:  false,
 			Message: "Failed to decode customer data: " + err.Error(),
 		})
-	}
-
-	var store entity.StoreEntity
-	if data.StoreId != nil {
-		storeFilter := bson.M{"_id": data.StoreId}
-		err = storeColl.FindOne(ctx, storeFilter).Decode(&store)
-		if err != nil {
-			if err == mongo.ErrNoDocuments {
-				return c.Status(fiber.StatusNotFound).JSON(customerAuth.UpdateCustomerResDto{
-					Status:  false,
-					Message: "store not found",
-				})
-			}
-			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UpdateCustomerResDto{
-				Status:  false,
-				Message: "internal server error " + err.Error(),
-			})
-		}
 	}
 
 	formFile, err := c.FormFile("newCustomerImage")
@@ -124,13 +121,8 @@ func UpdateCustomer(c *fiber.Ctx) error {
 		},
 	}
 
-	if customer.Role != "admin" {
-		update["$set"].(bson.M)["position"] = data.Position
-		update["$set"].(bson.M)["positionShortName"] = data.PositionShortName
-		update["$set"].(bson.M)["store.id"] = store.Id
-		update["$set"].(bson.M)["store.storeName"] = store.StoreName
-		update["$set"].(bson.M)["zipCode"] = data.ZipCode
-		update["$set"].(bson.M)["tspId"] = data.TspId
+	if selectedEntity.(*entity.NewUserEntity).Role != "admin" {
+		update["$set"].(bson.M)["pinNumber"] = data.PinNumber
 	}
 
 	session, err := database.GetMongoClient().StartSession()
@@ -143,34 +135,13 @@ func UpdateCustomer(c *fiber.Ctx) error {
 	defer session.EndSession(ctx)
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-
-		updateRes, err := customerColl.UpdateOne(sessCtx, filter, update)
+		updateRes, err := selectedColl.UpdateOne(sessCtx, filter, update)
 		if err != nil {
 			return nil, errors.New("failed to update customer")
 		}
 
 		if updateRes.MatchedCount == 0 {
 			return nil, errors.New("customer not found")
-		}
-
-		if data.StoreId != nil || data.TspId != nil {
-			salesFilter := bson.M{
-				"user.id": middlewareData.Id,
-			}
-
-			salesUpdate := bson.M{
-				"$set": bson.M{},
-			}
-
-			if data.TspId != nil {
-				salesUpdate["$set"].(bson.M)["user.tspId"] = data.TspId
-			}
-
-			_, err = database.GetCollection("sale").UpdateOne(sessCtx, salesFilter, salesUpdate)
-			if err != nil {
-				return nil, errors.New("failed to update sale")
-			}
-
 		}
 
 		return nil, nil
@@ -184,32 +155,8 @@ func UpdateCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	customerRes := &customerAuth.CustomerResDto{
-		Id:               customer.Id,
-		FirstName:        data.FirstName,
-		LastName:         data.LastName,
-		Email:            customer.Email,
-		Image:            imageURL,
-		Number:           data.Number,
-		Role:             customer.Role,
-		SalesPermissions: customer.SalesPermissions,
-	}
-
-	if customer.Role != "admin" {
-		customerRes.Position = data.Position
-		customerRes.PositionShortName = data.PositionShortName
-		// customerRes.StoreId = &store.Id
-		// customerRes.StoreName = &store.StoreName
-		// customerRes.ZipCode = data.ZipCode
-		// customerRes.TspId = data.TspId
-		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator
-		customerRes.Permissions.IncidentExport = customer.Permissions.IncidentExport
-		customerRes.Permissions.Calculator.Sheets = mapSheetsData(customer.Permissions.Calculator.Sheets)
-	}
-
 	return c.Status(fiber.StatusOK).JSON(customerAuth.UpdateCustomerResDto{
-		Status:   true,
-		Message:  "Customer data updated successfully",
-		Customer: customerRes,
+		Status:  true,
+		Message: "Customer data updated successfully",
 	})
 }

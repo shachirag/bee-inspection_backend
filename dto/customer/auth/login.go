@@ -22,7 +22,7 @@ type CustomerResDto struct {
 	Image             string        `json:"image" bson:"image"`
 	Number            string        `json:"number" bson:"number"`
 	Role              string        `json:"role" bson:"role"`
-	NotesToAdmin      *string       `json:"notesToAdmin,omitempty" bson:"notesToAdmin,omitempty"`
+	PinNumber         *string       `json:"pinNumber" bson:"pinNumber"`
 	Position          *string       `json:"position,omitempty" bson:"position,omitempty"`
 	PositionShortName *string       `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	StoreAddress      *StoreAddress `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`

@@ -184,7 +184,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			Position:          data.Postion,
 			StoreAddress:      convertAddAddressRes((*customerAuth.StoreAddress)(data.BusinessAddress)),
 			PositionShortName: data.PositionShortName,
-			NotesToAdmin:      data.NotesToAdmin,
+			// NotesToAdmin:      data.NotesToAdmin,
 		},
 	})
 }

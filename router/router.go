@@ -123,15 +123,17 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	stores.Get("/get-unused-masterAgents", storeHandlers.FetchMasterAgents)
 
 	dealers := admin.Group("/dealers")
-	stores.Use(jwt, middlewares.Data)
+	// stores.Use(jwt, middlewares.Data)
 	dealers.Get("/get-all-dealers", dealer.FetchDealersWithPagination)
+	dealers.Get("/get-dealer-detail", dealer.FetchDealerById)
 
 	masterAgents := admin.Group("/masterAgents")
-	masterAgents.Use(jwt, middlewares.Data)
+	// masterAgents.Use(jwt, middlewares.Data)
 	masterAgents.Get("/get-all-masterAgents", masterAgent.FetchMasterAgentsWithPagination)
+	masterAgents.Post("/add-masterAgent-representative", masterAgent.AddMasterAgentRepresentative)
 
 	districts := admin.Group("/districts")
-	// districts.Use(jwt, middlewares.Data)
+	districts.Use(jwt, middlewares.Data)
 	districts.Get("/get-all-districts", district.FetchDistricts)
 	districts.Post("/add-district", district.AddDistrict)
 	districts.Get("/get-district-detail", district.FetchDistrictById)

@@ -1,6 +1,7 @@
 package masterAgent
 
 import (
+	"context"
 	"math"
 	"strconv"
 	"strings"
@@ -13,6 +14,8 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
+
+var ctx = context.Background()
 
 // @Summary Fetch masterAgents
 // @Description Fetch masterAgents

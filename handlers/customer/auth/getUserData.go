@@ -17,20 +17,30 @@ import (
 // @Tags customer authorization
 // @Accept application/json
 //
-//	@Param Authorization header	string true	"Authentication header"
+// @Param Authorization header	string true	"Authentication header"
 //
 // @Produce json
 // @Success 200 {object} customerAuth.LoginCustomerResDto
 // @Router /customerAdmin/profile/get-customer-data [get]
 func FetchCustomerById(c *fiber.Ctx) error {
 
-	var customer entity.UserEntity
-
+	var customer interface{}
 	data := middleware.GetMiddlewareData(c)
 
-	customerColl := database.GetCollection("user")
+	var customerColl *mongo.Collection
+	switch data.Position {
+	case "dealer":
+		customerColl = database.GetCollection("dealer")
+		customer = &entity.DealerEntity{}
+	case "masterAgent":
+		customerColl = database.GetCollection("masterAgent")
+		customer = &entity.MasterAgentEntity{}
+	default:
+		customerColl = database.GetCollection("user")
+		customer = &entity.NewUserEntity{}
+	}
 
-	err := customerColl.FindOne(ctx, bson.M{"_id": data.Id}).Decode(&customer)
+	err := customerColl.FindOne(ctx, bson.M{"_id": data.Id}).Decode(customer)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(customerAuth.LoginCustomerResDto{
@@ -44,34 +54,103 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		})
 	}
 
-	customerRes := &customerAuth.CustomerResDto{
-		Id:        customer.Id,
-		FirstName: customer.FirstName,
-		LastName:  customer.LastName,
-		Email:     customer.Email,
-		Image:     customer.Image,
-		Number:    customer.Number,
-		Role:      customer.Role,
-	}
+	var customerRes customerAuth.CustomerResDto
 
-	if customer.Role != "admin" {
-		customerRes.Position = customer.Position
-		customerRes.PositionShortName = customer.PostionShortName
-		// customerRes.StoreId = &customer.Store.Id
-		// customerRes.StoreName = &customer.Store.StoreName
-		// customerRes.ZipCode = customer.ZipCode
-		// customerRes.TspId = customer.TspId
-		customerRes.Permissions.Calculator.Calculator = customer.Permissions.Calculator.Calculator
-		customerRes.Permissions.IncidentExport = customer.Permissions.IncidentExport
-		customerRes.Permissions.Calculator.Sheets = mapSheetsData(customer.Permissions.Calculator.Sheets)
-		customerRes.SalesPermissions = customer.SalesPermissions
+	switch v := customer.(type) {
+	case *entity.DealerEntity:
+		customerRes = mapDealerToResponse(v)
+	case *entity.MasterAgentEntity:
+		customerRes = mapMasterAgentToResponse(v)
+	case *entity.NewUserEntity:
+		customerRes = mapUserToResponse(v)
 	}
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.LoginCustomerResDto{
 		Status:   true,
 		Message:  "customer data retrieved successfully",
-		Customer: customerRes,
+		Customer: &customerRes,
 	})
+}
+
+func mapDealerToResponse(dealer *entity.DealerEntity) customerAuth.CustomerResDto {
+
+	position := "dealer"
+	customerRes := customerAuth.CustomerResDto{
+		Id:                dealer.Id,
+		FirstName:         dealer.FirstName,
+		LastName:          dealer.LastName,
+		Email:             dealer.Email,
+		Image:             dealer.Image,
+		Number:            dealer.Number,
+		Role:              "dealer",
+		Position:          &position,
+		PositionShortName: dealer.PositionShortName,
+	}
+
+	if position != "admin" {
+		customerRes.PinNumber = dealer.PinNumber
+		customerRes.StoreAddress = &customerAuth.StoreAddress{
+			ZipCode:           dealer.Address.ZipCode,
+			MainOfficeAddress: dealer.Address.MainOfficeAddress,
+			State:             dealer.Address.State,
+			City:              dealer.Address.City,
+			Address:           dealer.Address.Address,
+		}
+		customerRes.Permissions.Calculator.Calculator = dealer.Permissions.Calculator.Calculator
+		customerRes.Permissions.IncidentExport = dealer.Permissions.IncidentExport
+		customerRes.Permissions.Calculator.Sheets = mapSheetsData(dealer.Permissions.Calculator.Sheets)
+	}
+
+	return customerRes
+}
+
+func mapMasterAgentToResponse(masterAgent *entity.MasterAgentEntity) customerAuth.CustomerResDto {
+
+	position := "masterAgent"
+	customerRes := customerAuth.CustomerResDto{
+		Id:                masterAgent.Id,
+		FirstName:         masterAgent.FirstName,
+		LastName:          masterAgent.LastName,
+		Email:             masterAgent.Email,
+		Image:             masterAgent.Image,
+		Number:            masterAgent.Number,
+		Role:              position,
+		Position:          &position,
+		PositionShortName: masterAgent.PositionShortName,
+	}
+
+	return customerRes
+
+}
+
+func mapUserToResponse(user *entity.NewUserEntity) customerAuth.CustomerResDto {
+	customerRes := customerAuth.CustomerResDto{
+		Id:                user.Id,
+		FirstName:         user.FirstName,
+		LastName:          user.LastName,
+		Email:             user.Email,
+		Image:             user.Image,
+		Number:            user.Number,
+		Role:              user.Role,
+		Position:          user.Position,
+		PositionShortName: user.PositionShortName,
+	}
+
+	if user.Role != "admin" {
+		customerRes.PinNumber = user.PinNumber
+		customerRes.StoreAddress = &customerAuth.StoreAddress{
+			ZipCode:           user.BusinessAddress.ZipCode,
+			MainOfficeAddress: user.BusinessAddress.MainOfficeAddress,
+			State:             user.BusinessAddress.State,
+			City:              user.BusinessAddress.City,
+			Address:           user.BusinessAddress.Address,
+		}
+		customerRes.Permissions.Calculator.Calculator = user.Permissions.Calculator.Calculator
+		customerRes.Permissions.IncidentExport = user.Permissions.IncidentExport
+		customerRes.Permissions.Calculator.Sheets = mapSheetsData(user.Permissions.Calculator.Sheets)
+	}
+
+	return customerRes
 }
 
 func mapSheetsData(entitySheets *[]entity.SheetsData) *[]customerAuth.SheetsData {

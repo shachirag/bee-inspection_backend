@@ -11,6 +11,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary Signup customer
@@ -22,7 +23,7 @@ import (
 // @Router /customer/signup [post]
 func SignupCustomer(c *fiber.Ctx) error {
 	var (
-		customerColl = database.GetCollection("user")
+		customerColl *mongo.Collection
 		otpColl      = database.GetCollection("otp")
 		data         customerAuth.CustomerReqDto
 	)
@@ -36,12 +37,46 @@ func SignupCustomer(c *fiber.Ctx) error {
 	}
 
 	smallEmail := strings.ToLower(data.Email)
+
+	customerColl = database.GetCollection("dealer")
 	filter := bson.M{
 		"email":     smallEmail,
 		"isDeleted": false,
 	}
 
 	exists, err := customerColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+			Status:  false,
+			Message: err.Error(),
+		})
+	}
+
+	if exists > 0 {
+		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
+			Status:  false,
+			Message: "Email is already in use in dealer collection",
+		})
+	}
+
+	customerColl = database.GetCollection("masterAgent")
+	exists, err = customerColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+			Status:  false,
+			Message: err.Error(),
+		})
+	}
+
+	if exists > 0 {
+		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
+			Status:  false,
+			Message: "Email is already in use in master agent collection",
+		})
+	}
+
+	customerColl = database.GetCollection("user")
+	exists, err = customerColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
@@ -72,7 +107,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 	if exists > 0 {
 		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
-			Message: "phone number is already in use",
+			Message: "Phone number is already in use",
 		})
 	}
 
@@ -89,7 +124,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
-			Message: "failed to store OTP in the database: " + err.Error(),
+			Message: "Failed to store OTP in the database: " + err.Error(),
 		})
 	}
 
@@ -103,6 +138,6 @@ func SignupCustomer(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.CustomerResponseDto{
 		Status:  true,
-		Message: "OTP send successfully",
+		Message: "OTP sent successfully",
 	})
 }

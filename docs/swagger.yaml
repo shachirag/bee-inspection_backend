@@ -75,12 +75,12 @@ definitions:
         type: string
       lastName:
         type: string
-      notesToAdmin:
-        type: string
       number:
         type: string
       permissions:
         $ref: '#/definitions/customerAuth.Permissions'
+      pinNumber:
+        type: string
       position:
         type: string
       positionShortName:
@@ -227,8 +227,6 @@ definitions:
     type: object
   customerAuth.UpdateCustomerResDto:
     properties:
-      data:
-        $ref: '#/definitions/customerAuth.CustomerResDto'
       message:
         type: string
       status:
@@ -259,6 +257,66 @@ definitions:
     type: object
   dealer.AcceptRejectInvitationResDto:
     properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  dealer.Address:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      mainOfficeAddress:
+        type: string
+      state:
+        type: string
+      zipCode:
+        type: string
+    type: object
+  dealer.Dealer:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+    type: object
+  dealer.DealerDetailRes:
+    properties:
+      address:
+        $ref: '#/definitions/dealer.Address'
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+      masterAgentRep:
+        items:
+          $ref: '#/definitions/dealer.MasterAgentRep'
+        type: array
+      number:
+        type: string
+      pinNumber:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/dealer.Stores'
+        type: array
+    type: object
+  dealer.DealerDetailResDto:
+    properties:
+      data:
+        $ref: '#/definitions/dealer.DealerDetailRes'
       message:
         type: string
       status:
@@ -305,12 +363,49 @@ definitions:
       number:
         type: string
     type: object
+  dealer.MasterAgent:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+    type: object
+  dealer.MasterAgentRep:
+    properties:
+      id:
+        type: string
+      repMobile:
+        type: string
+      repName:
+        type: string
+      repPosition:
+        type: string
+    type: object
   dealer.SendEmailDealerReqDto:
     properties:
       email:
         type: string
       role:
         type: string
+    type: object
+  dealer.Stores:
+    properties:
+      businessName:
+        type: string
+      dealer:
+        $ref: '#/definitions/dealer.Dealer'
+      email:
+        type: string
+      id:
+        type: string
+      masterAgent:
+        $ref: '#/definitions/dealer.MasterAgent'
+      tspId:
+        type: integer
     type: object
   district.AddDistrictReqDto:
     properties:
@@ -717,6 +812,24 @@ definitions:
         type: integer
       zipCode:
         type: string
+    type: object
+  masterAgent.AddMasterAgentRepReqDto:
+    properties:
+      masterAgentId:
+        type: string
+      repMobile:
+        type: string
+      repName:
+        type: string
+      repPosition:
+        type: string
+    type: object
+  masterAgent.AddMasterAgentRepResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   masterAgent.GetMasterAgentsPaginationRes:
     properties:
@@ -2113,6 +2226,37 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
+  /admin/dealer/get-dealer-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch inbox detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: id
+        in: query
+        name: id
+        required: true
+        type: string
+      - description: role
+        in: query
+        name: role
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.DealerDetailResDto'
+      summary: Fetch inbox detail
+      tags:
+      - admin
   /admin/dealers/get--all-dealers:
     get:
       consumes:
@@ -2390,6 +2534,33 @@ paths:
           schema:
             $ref: '#/definitions/incident.UpdateIncidentResDto'
       summary: Update incident
+      tags:
+      - admin
+  /admin/masterAgents/add-masterAgent-representative:
+    post:
+      consumes:
+      - application/json
+      description: add master agent represenatative
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/masterAgent.AddMasterAgentRepReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/masterAgent.AddMasterAgentRepResDto'
+      summary: add master agent represenatative
       tags:
       - admin
   /admin/masterAgents/get-all-masterAgent:
@@ -3753,19 +3924,7 @@ paths:
         name: oldImageUrl
         type: string
       - in: formData
-        name: position
-        type: string
-      - in: formData
-        name: positionShortName
-        type: string
-      - in: formData
-        name: storeId
-        type: string
-      - in: formData
-        name: tspId
-        type: integer
-      - in: formData
-        name: zipCode
+        name: pinNumber
         type: string
       - description: customer profile image
         in: formData

@@ -161,17 +161,19 @@ func ImportStore(c *fiber.Ctx) error {
 			dealerId = dealer.Id
 		} else {
 			dealerId = primitive.NewObjectID().Hex()
+			positionShortName := "DLR"
 			user := entity.DealerEntity{
-				Id:           dealerId,
-				FirstName:    dealerFirstName,
-				LastName:     dealerLastName,
-				Email:        email,
-				Password:     "",
-				IsDeleted:    false,
-				Number:       contactNumber,
-				IsRegistered: false,
-				CreatedAt:    time.Now().UTC(),
-				UpdatedAt:    time.Now().UTC(),
+				Id:                dealerId,
+				FirstName:         dealerFirstName,
+				LastName:          dealerLastName,
+				Email:             email,
+				PositionShortName: &positionShortName,
+				Password:          "",
+				IsDeleted:         false,
+				Number:            contactNumber,
+				IsRegistered:      false,
+				CreatedAt:         time.Now().UTC(),
+				UpdatedAt:         time.Now().UTC(),
 			}
 			newUsers = append(newUsers, user)
 			existingDealers[email] = user
@@ -182,17 +184,19 @@ func ImportStore(c *fiber.Ctx) error {
 			masterAgentId = agent.Id
 		} else {
 			masterAgentId = primitive.NewObjectID().Hex()
+			positionShortName := "MA"
 			agent := entity.MasterAgentEntity{
-				Id:           masterAgentId,
-				FirstName:    masterAgentFirstName,
-				LastName:     masterAgentLastName,
-				Email:        "",
-				Password:     "",
-				IsDeleted:    false,
-				LandLine:     "",
-				IsRegistered: false,
-				CreatedAt:    time.Now().UTC(),
-				UpdatedAt:    time.Now().UTC(),
+				Id:                masterAgentId,
+				FirstName:         masterAgentFirstName,
+				LastName:          masterAgentLastName,
+				Email:             "",
+				Password:          "",
+				PositionShortName: &positionShortName,
+				IsDeleted:         false,
+				LandLine:          "",
+				IsRegistered:      false,
+				CreatedAt:         time.Now().UTC(),
+				UpdatedAt:         time.Now().UTC(),
 			}
 			newMasterAgents = append(newMasterAgents, agent)
 			existingMasterAgents[masterAgentName] = agent
@@ -266,7 +270,9 @@ func ImportStore(c *fiber.Ctx) error {
 				"store.manageMultipleStores": len(storeIds) > 1,
 				"isDeleted":                  false,
 				"password":                   "",
+				"masterAgentRep":             []entity.MasterAgentRep{},
 				"isRegistered":               false,
+				"positionShortName":          "MA",
 			},
 		})
 		update.SetUpsert(true)

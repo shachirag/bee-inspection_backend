@@ -7,21 +7,23 @@ import (
 )
 
 type NewUserEntity struct {
-	Id                string   `json:"id" bson:"_id"`
-	FirstName         string   `json:"firstName" bson:"firstName"`
-	LastName          string   `json:"lastName" bson:"lastName"`
-	Email             string   `json:"email" bson:"email"`
-	Image             string   `json:"image" bson:"image"`
-	Number            string   `json:"number" bson:"number"`
-	Status            string   `json:"status" bson:"status"`
-	IsDeleted         bool     `json:"isDeleted" bson:"isDeleted"`
-	IsRegistered      string   `json:"isRegistered" bson:"isRegistered"`
-	Role              string   `json:"role" bson:"role"`
-	Password          string   `json:"password" bson:"password"`
-	Position          *string  `json:"position,omitempty" bson:"position,omitempty"`
-	PositionShortName *string  `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	PinNumber         *string  `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	BusinessAddress   *Address `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
+	Id                string      `json:"id" bson:"_id"`
+	FirstName         string      `json:"firstName" bson:"firstName"`
+	LastName          string      `json:"lastName" bson:"lastName"`
+	Email             string      `json:"email" bson:"email"`
+	Image             string      `json:"image" bson:"image"`
+	Number            string      `json:"number" bson:"number"`
+	Status            string      `json:"status" bson:"status"`
+	IsDeleted         bool        `json:"isDeleted" bson:"isDeleted"`
+	IsRegistered      string      `json:"isRegistered" bson:"isRegistered"`
+	Role              string      `json:"role" bson:"role"`
+	AcceptedBy        *AcceptedBy `json:"acceptedBy,omitempty" bson:"acceptedBy,omitempty"`
+	RejectedBy        *RejectedBy `json:"rejectedBy,omitempty" bson:"rejectedBy,omitempty"`
+	Password          string      `json:"password" bson:"password"`
+	Position          *string     `json:"position,omitempty" bson:"position,omitempty"`
+	PositionShortName *string     `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
+	PinNumber         *string     `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	BusinessAddress   *Address    `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
 	// BusinessName      *string           `json:"businessName,omitempty" bson:"businessName,omitempty"`
 	NotesToAdmin     *string           `json:"notesToAdmin,omitempty" bson:"notesToAdmin,omitempty"`
 	StoreInformation *StoreInformation `json:"store,omitempty" bson:"store,omitempty"`

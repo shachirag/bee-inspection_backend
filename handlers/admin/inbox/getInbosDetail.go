@@ -1,7 +1,6 @@
 package inbox
 
 import (
-	"context"
 	"tbvAssistant/database"
 	inbox "tbvAssistant/dto/admin/inbox"
 	"tbvAssistant/entity"
@@ -31,6 +30,14 @@ func FetchInboxById(c *fiber.Ctx) error {
 		})
 	}
 
+	inboxObjId, err := primitive.ObjectIDFromHex(inboxId)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(inbox.InboxDetailResDto{
+			Status:  false,
+			Message: "failed to convert objectId",
+		})
+	}
+
 	roleId := c.Query("role", "")
 	if roleId == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(inbox.InboxDetailResDto{
@@ -41,8 +48,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 
 	var inboxData entity.InboxEntity
 	inboxColl := database.GetCollection("inbox")
-	ctx := context.Background()
-	err := inboxColl.FindOne(ctx, bson.M{"_id": inboxId}).Decode(&inboxData)
+	err = inboxColl.FindOne(ctx, bson.M{"_id": inboxObjId}).Decode(&inboxData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(inbox.InboxDetailResDto{
