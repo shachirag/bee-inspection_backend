@@ -142,4 +142,5 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	inboxes.Use(jwt, middlewares.Data)
 	inboxes.Get("/get-all-inboxes", inbox.FetchAllInboxesWithPagination)
 	inboxes.Get("/get-inbox-detail", inbox.FetchInboxById)
+	inboxes.Post("/acceptOrRejectRequest", inbox.AcceptOrRejectRequest)
 }

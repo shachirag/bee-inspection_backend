@@ -25,7 +25,7 @@ import (
 // @Param admin body dealer.AcceptRejectInvitationReqDto true "Update data of Incident"
 // @Produce json
 // @Success 200 {object} dealer.AcceptRejectInvitationResDto
-// @Router /customerAdmin/acceptOrRejectRequest [post]
+// @Router /admin/inboxes/acceptOrRejectRequest [post]
 func AcceptOrRejectRequest(c *fiber.Ctx) error {
 	var (
 		data dealer.AcceptRejectInvitationReqDto
