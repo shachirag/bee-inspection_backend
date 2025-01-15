@@ -4,6 +4,7 @@ import (
 	"context"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/district"
+	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"time"
 
@@ -39,6 +40,8 @@ func AddDistrict(c *fiber.Ctx) error {
 		})
 	}
 
+	middlewareData := middleware.GetMiddlewareData(c)
+
 	filter := bson.M{
 		"name": primitive.Regex{Pattern: data.Name, Options: "i"},
 	}
@@ -64,8 +67,12 @@ func AddDistrict(c *fiber.Ctx) error {
 		DealerId:           data.DealerId,
 		StoreIds:           data.StoreIds,
 		DistrictManagerIds: data.DistrictManagerIds,
-		CreatedAt:          time.Now().UTC(),
-		UpdatedAt:          time.Now().UTC(),
+		CreatedBy: entity.CreatedBy{
+			Id:   middlewareData.Id,
+			Type: middlewareData.Position,
+		},
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
 	}
 
 	_, err = districtColl.InsertOne(ctx, districtData)

@@ -66,11 +66,7 @@ func FetchDistrictById(c *fiber.Ctx) error {
 	userColl := database.GetCollection("user")
 	var districtManagers []entity.UserEntity
 	if len(districtData.DistrictManagerIds) > 0 {
-		managerIds := make([]string, len(districtData.DistrictManagerIds))
-		for i, id := range districtData.DistrictManagerIds {
-			managerIds[i] = id.Hex()
-		}
-		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": managerIds}})
+		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": districtData.DistrictManagerIds}})
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictDetailResDto{
 				Status:  false,

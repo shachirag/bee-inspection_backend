@@ -11,7 +11,7 @@ type InboxEntity struct {
 	FirstName     string             `json:"firstName" bson:"firstName"`
 	LastName      string             `json:"lastName" bson:"lastName"`
 	Role          string             `json:"role" bson:"role"`
-	UserId        primitive.ObjectID `json:"userId" bson:"userId"`
+	UserId        string `json:"userId" bson:"userId"`
 	Status        string             `json:"status" bson:"status"`
 	Email         string             `json:"email" bson:"email"`
 	Number        string             `json:"number" bson:"number"`

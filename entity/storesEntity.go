@@ -31,11 +31,11 @@ type StoreEntity struct {
 }
 
 type MasterAgentStoreEntity struct {
-	Id   primitive.ObjectID `json:"id" bson:"id"`
-	Name string             `json:"name" bson:"name"`
+	Id   string `json:"id" bson:"id"`
+	Name string `json:"name" bson:"name"`
 }
 
 type DealerStoreEntity struct {
-	Name string             `json:"name" bson:"name"`
-	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Name string `json:"name" bson:"name"`
+	Id   string `json:"id" bson:"id"`
 }

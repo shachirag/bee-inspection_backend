@@ -39,18 +39,10 @@ func FetchInboxById(c *fiber.Ctx) error {
 		})
 	}
 
-	inboxObjId, err := primitive.ObjectIDFromHex(inboxId)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(inbox.InboxDetailResDto{
-			Status:  false,
-			Message: "Invalid inboxId format",
-		})
-	}
-
 	var inboxData entity.InboxEntity
 	inboxColl := database.GetCollection("inbox")
 	ctx := context.Background()
-	err = inboxColl.FindOne(ctx, bson.M{"_id": inboxObjId}).Decode(&inboxData)
+	err := inboxColl.FindOne(ctx, bson.M{"_id": inboxId}).Decode(&inboxData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(inbox.InboxDetailResDto{
@@ -189,8 +181,8 @@ func fetchStoresByIds(storeIds []primitive.ObjectID) ([]inbox.Stores, error) {
 	defer cursor.Close(ctx)
 
 	var stores []inbox.Stores
-	var dealerIdSet = make(map[primitive.ObjectID]struct{})
-	var masterAgentIdSet = make(map[primitive.ObjectID]struct{})
+	var dealerIdSet = make(map[string]struct{})
+	var masterAgentIdSet = make(map[string]struct{})
 
 	for cursor.Next(ctx) {
 		var storeEntity entity.StoreEntity
@@ -198,12 +190,9 @@ func fetchStoresByIds(storeIds []primitive.ObjectID) ([]inbox.Stores, error) {
 			return nil, err
 		}
 
-		if storeEntity.Dealer.Id != primitive.NilObjectID {
-			dealerIdSet[storeEntity.Dealer.Id] = struct{}{}
-		}
-		if storeEntity.MasterAgent.Id != primitive.NilObjectID {
-			masterAgentIdSet[storeEntity.MasterAgent.Id] = struct{}{}
-		}
+		dealerIdSet[storeEntity.Dealer.Id] = struct{}{}
+
+		masterAgentIdSet[storeEntity.MasterAgent.Id] = struct{}{}
 
 		stores = append(stores, inbox.Stores{
 			Id:           storeEntity.Id,
@@ -219,7 +208,7 @@ func fetchStoresByIds(storeIds []primitive.ObjectID) ([]inbox.Stores, error) {
 		})
 	}
 
-	dealerIds := make([]primitive.ObjectID, 0, len(dealerIdSet))
+	dealerIds := make([]string, 0, len(dealerIdSet))
 	for id := range dealerIdSet {
 		dealerIds = append(dealerIds, id)
 	}
@@ -235,7 +224,7 @@ func fetchStoresByIds(storeIds []primitive.ObjectID) ([]inbox.Stores, error) {
 		}
 	}
 
-	masterAgentIds := make([]primitive.ObjectID, 0, len(masterAgentIdSet))
+	masterAgentIds := make([]string, 0, len(masterAgentIdSet))
 	for id := range masterAgentIdSet {
 		masterAgentIds = append(masterAgentIds, id)
 	}
@@ -251,12 +240,12 @@ func fetchStoresByIds(storeIds []primitive.ObjectID) ([]inbox.Stores, error) {
 		}
 	}
 
-	dealerMap := make(map[primitive.ObjectID]entity.DealerEntity)
+	dealerMap := make(map[string]entity.DealerEntity)
 	for _, dealer := range dealers {
 		dealerMap[dealer.Id] = dealer
 	}
 
-	masterAgentMap := make(map[primitive.ObjectID]entity.MasterAgentEntity)
+	masterAgentMap := make(map[string]entity.MasterAgentEntity)
 	for _, masterAgent := range masterAgents {
 		masterAgentMap[masterAgent.Id] = masterAgent
 	}

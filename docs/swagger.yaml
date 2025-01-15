@@ -2192,7 +2192,7 @@ paths:
       summary: Fetch sheets data
       tags:
       - admin
-  /admin/inboxs/get-all-inboxs:
+  /admin/inboxes/get-all-inboxes:
     get:
       consumes:
       - application/json

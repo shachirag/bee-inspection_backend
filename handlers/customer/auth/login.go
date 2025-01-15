@@ -95,6 +95,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 		Image:     customer.Image,
 		Number:    customer.Number,
 		Role:      customer.Role,
+		Position:  customer.Position,
 	}
 
 	if customer.Role != "admin" {
@@ -104,7 +105,6 @@ func LoginCustomer(c *fiber.Ctx) error {
 		// 	storeId = customer.Store.Id
 		// 	storeName = customer.Store.StoreName
 		// }
-		customerRes.Position = customer.Position
 		customerRes.PositionShortName = customer.PostionShortName
 		// customerRes.StoreId = &customer.Store.Id
 		// customerRes.StoreName = &customer.Store.StoreName

@@ -139,7 +139,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/admin/inboxs/get-all-inboxs": {
+        "/admin/inboxes/get-all-inboxes": {
             "get": {
                 "description": "get all inboxes",
                 "consumes": [

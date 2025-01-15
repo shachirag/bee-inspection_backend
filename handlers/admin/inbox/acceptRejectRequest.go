@@ -12,7 +12,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -131,14 +130,14 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 	})
 }
 
-func updateDealerData(ctx context.Context, id primitive.ObjectID, status string, data middleware.MiddlwareDto) error {
+func updateDealerData(ctx context.Context, id string, status string, data middleware.MiddlwareDto) error {
 	filter := bson.M{"_id": id}
 	update := bson.M{"$set": bson.M{"status": status}}
 
 	if status == "rejected" {
 		update["$set"].(bson.M)["rejectedBy"] = bson.M{
 			"id":   data.Id,
-			"role": data.Role,
+			"role": data.Position,
 		}
 	}
 
@@ -146,7 +145,7 @@ func updateDealerData(ctx context.Context, id primitive.ObjectID, status string,
 		update["$set"].(bson.M)["isRegistered"] = true
 		update["$set"].(bson.M)["acceptedBy"] = bson.M{
 			"id":   data.Id,
-			"role": data.Role,
+			"role": data.Position,
 		}
 	}
 
@@ -158,14 +157,14 @@ func updateDealerData(ctx context.Context, id primitive.ObjectID, status string,
 	return nil
 }
 
-func updateMasterAgentData(ctx context.Context, id primitive.ObjectID, status string, data middleware.MiddlwareDto) error {
+func updateMasterAgentData(ctx context.Context, id string, status string, data middleware.MiddlwareDto) error {
 	filter := bson.M{"_id": id}
 	update := bson.M{"$set": bson.M{"status": status}}
 
 	if status == "rejected" {
 		update["$set"].(bson.M)["rejectedBy"] = bson.M{
 			"id":   data.Id,
-			"role": data.Role,
+			"role": data.Position,
 		}
 	}
 
@@ -173,7 +172,7 @@ func updateMasterAgentData(ctx context.Context, id primitive.ObjectID, status st
 		update["$set"].(bson.M)["isRegistered"] = true
 		update["$set"].(bson.M)["acceptedBy"] = bson.M{
 			"id":   data.Id,
-			"role": data.Role,
+			"role": data.Position,
 		}
 	}
 
@@ -185,14 +184,14 @@ func updateMasterAgentData(ctx context.Context, id primitive.ObjectID, status st
 	return nil
 }
 
-func updateUserData(ctx context.Context, id primitive.ObjectID, status string, data middleware.MiddlwareDto) error {
+func updateUserData(ctx context.Context, id string, status string, data middleware.MiddlwareDto) error {
 	filter := bson.M{"_id": id}
 	update := bson.M{"$set": bson.M{"status": status}}
 
 	if status == "rejected" {
 		update["$set"].(bson.M)["rejectedBy"] = bson.M{
 			"id":   data.Id,
-			"role": data.Role,
+			"role": data.Position,
 		}
 	}
 
@@ -200,7 +199,7 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, status string, d
 		update["$set"].(bson.M)["isRegistered"] = true
 		update["$set"].(bson.M)["acceptedBy"] = bson.M{
 			"id":   data.Id,
-			"role": data.Role,
+			"role": data.Position,
 		}
 	}
 

@@ -156,16 +156,17 @@ func ImportStore(c *fiber.Ctx) error {
 
 		dealerFirstName, dealerLastName := splitName(dealerName)
 		masterAgentFirstName, masterAgentLastName := splitName(masterAgentName)
-		var dealerId primitive.ObjectID
+		var dealerId string
 		if dealer, exists := existingDealers[email]; exists {
 			dealerId = dealer.Id
 		} else {
-			dealerId = primitive.NewObjectID()
+			dealerId = primitive.NewObjectID().Hex()
 			user := entity.DealerEntity{
 				Id:           dealerId,
 				FirstName:    dealerFirstName,
 				LastName:     dealerLastName,
 				Email:        email,
+				Password:     "",
 				IsDeleted:    false,
 				Number:       contactNumber,
 				IsRegistered: false,
@@ -176,11 +177,11 @@ func ImportStore(c *fiber.Ctx) error {
 			existingDealers[email] = user
 		}
 
-		var masterAgentId primitive.ObjectID
+		var masterAgentId string
 		if agent, exists := existingMasterAgents[masterAgentName]; exists {
 			masterAgentId = agent.Id
 		} else {
-			masterAgentId = primitive.NewObjectID()
+			masterAgentId = primitive.NewObjectID().Hex()
 			agent := entity.MasterAgentEntity{
 				Id:           masterAgentId,
 				FirstName:    masterAgentFirstName,
@@ -248,6 +249,8 @@ func ImportStore(c *fiber.Ctx) error {
 			"$set": bson.M{
 				"store.storeIds":             storeIds,
 				"store.manageMultipleStores": len(storeIds) > 1,
+				"isDeleted":                  false,
+				"password":                   "",
 			},
 		})
 		update.SetUpsert(true)
@@ -261,6 +264,9 @@ func ImportStore(c *fiber.Ctx) error {
 			"$set": bson.M{
 				"store.storeIds":             storeIds,
 				"store.manageMultipleStores": len(storeIds) > 1,
+				"isDeleted":                  false,
+				"password":                   "",
+				"isRegistered":               false,
 			},
 		})
 		update.SetUpsert(true)

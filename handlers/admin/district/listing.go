@@ -41,7 +41,7 @@ func FetchDistricts(c *fiber.Ctx) error {
 	}
 
 	storeIdsMap := map[primitive.ObjectID]struct{}{}
-	dealerIdsMap := map[primitive.ObjectID]struct{}{}
+	dealerIdsMap := map[string]struct{}{}
 
 	for _, districtData := range districts {
 		for _, storeId := range districtData.StoreIds {
@@ -55,7 +55,7 @@ func FetchDistricts(c *fiber.Ctx) error {
 		storeIds = append(storeIds, id)
 	}
 
-	var dealerIds []primitive.ObjectID
+	var dealerIds []string
 	for id := range dealerIdsMap {
 		dealerIds = append(dealerIds, id)
 	}
@@ -84,7 +84,7 @@ func FetchDistricts(c *fiber.Ctx) error {
 		}
 	}
 
-	dealerMap := make(map[primitive.ObjectID]string)
+	dealerMap := make(map[string]string)
 	if len(dealerIds) > 0 {
 		cursor, err = dealerColl.Find(ctx, bson.M{"_id": bson.M{"$in": dealerIds}})
 		if err != nil {
@@ -108,7 +108,7 @@ func FetchDistricts(c *fiber.Ctx) error {
 		}
 	}
 
-	districtManagerIdsMap := map[primitive.ObjectID]struct{}{}
+	districtManagerIdsMap := map[string]struct{}{}
 	for _, districtData := range districts {
 		for _, districtManagerId := range districtData.DistrictManagerIds {
 			districtManagerIdsMap[districtManagerId] = struct{}{}
@@ -117,7 +117,7 @@ func FetchDistricts(c *fiber.Ctx) error {
 
 	var districtManagerIds []string
 	for id := range districtManagerIdsMap {
-		districtManagerIds = append(districtManagerIds, id.Hex())
+		districtManagerIds = append(districtManagerIds, id)
 	}
 
 	districtManagerMap := make(map[string]string)
@@ -158,9 +158,9 @@ func FetchDistricts(c *fiber.Ctx) error {
 
 		var districtManagers []district.DistrictManagers
 		for _, districtManagerId := range districtData.DistrictManagerIds {
-			if name, exists := districtManagerMap[districtManagerId.Hex()]; exists {
+			if name, exists := districtManagerMap[districtManagerId]; exists {
 				districtManagers = append(districtManagers, district.DistrictManagers{
-					Id:   districtManagerId.Hex(),
+					Id:   districtManagerId,
 					Name: name,
 				})
 			}

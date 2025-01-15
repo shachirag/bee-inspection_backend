@@ -60,7 +60,7 @@ func AddMasterAgent(c *fiber.Ctx) error {
 	}
 
 	agentData := entity.MasterAgentEntity{
-		Id:             primitive.NewObjectID(),
+		Id:             primitive.NewObjectID().Hex(),
 		FirstName:      data.Name,
 		IsDeleted:      false,
 		OfficeAddress:  data.OfficeAddress,

@@ -11,7 +11,7 @@ type DistrictListingRes struct {
 }
 
 type Dealer struct {
-	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Id   string `json:"id" bson:"id"`
 	Name string             `json:"name" bson:"name"`
 }
 

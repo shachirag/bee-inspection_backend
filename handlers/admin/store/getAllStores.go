@@ -10,7 +10,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -73,12 +72,12 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
-	dealerIdSet := make(map[primitive.ObjectID]struct{})
+	dealerIdSet := make(map[string]struct{})
 	for _, store := range stores {
 		dealerIdSet[store.Dealer.Id] = struct{}{}
 	}
 
-	dealerIdsList := []primitive.ObjectID{}
+	dealerIdsList := []string{}
 	for id := range dealerIdSet {
 		dealerIdsList = append(dealerIdsList, id)
 	}
@@ -102,12 +101,12 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	masterAgentIdSet := make(map[primitive.ObjectID]struct{})
+	masterAgentIdSet := make(map[string]struct{})
 	for _, store := range stores {
 		masterAgentIdSet[store.MasterAgent.Id] = struct{}{}
 	}
 
-	masterAgentIdsList := []primitive.ObjectID{}
+	masterAgentIdsList := []string{}
 	for id := range masterAgentIdSet {
 		masterAgentIdsList = append(masterAgentIdsList, id)
 	}
@@ -131,12 +130,12 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	dealerMap := make(map[primitive.ObjectID]entity.DealerEntity)
+	dealerMap := make(map[string]entity.DealerEntity)
 	for _, dealer := range dealers {
 		dealerMap[dealer.Id] = dealer
 	}
 
-	masterAgentMap := make(map[primitive.ObjectID]entity.MasterAgentEntity)
+	masterAgentMap := make(map[string]entity.MasterAgentEntity)
 	for _, masterAgent := range masterAgents {
 		masterAgentMap[masterAgent.Id] = masterAgent
 	}
