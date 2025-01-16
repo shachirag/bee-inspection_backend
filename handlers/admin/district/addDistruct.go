@@ -3,6 +3,7 @@ package district
 import (
 	"context"
 	"tbvAssistant/database"
+	"tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/dto/admin/district"
 	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
@@ -11,6 +12,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 var ctx = context.Background()
@@ -61,6 +63,7 @@ func AddDistrict(c *fiber.Ctx) error {
 		})
 	}
 
+	districtId := primitive.NewObjectID()
 	districtData := entity.DistrictEntity{
 		Id:                 primitive.NewObjectID(),
 		Name:               data.Name,
@@ -75,11 +78,130 @@ func AddDistrict(c *fiber.Ctx) error {
 		UpdatedAt: time.Now().UTC(),
 	}
 
-	_, err = districtColl.InsertOne(ctx, districtData)
+	session, err := database.GetMongoClient().StartSession()
 	if err != nil {
-		return c.Status(500).JSON(district.AddDistrictResDto{
+		return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
 			Status:  false,
-			Message: "Failed to insert district data: " + err.Error(),
+			Message: "Failed to start session",
+		})
+	}
+	defer session.EndSession(ctx)
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+		_, err = districtColl.InsertOne(sessCtx, districtData)
+		if err != nil {
+			return nil, err
+		}
+
+		dealerFilter := bson.M{
+			"_id": data.DealerId,
+		}
+
+		dealerUpdate := bson.M{
+			"$push": bson.M{
+				"store.districtStores": bson.M{
+					"districtId": districtId,
+					"storeIds":   data.StoreIds,
+				},
+			},
+		}
+
+		_, err = database.GetCollection("dealer").UpdateOne(sessCtx, dealerFilter, dealerUpdate)
+		if err != nil {
+			return nil, err
+		}
+
+		dealerPullFilter := bson.M{
+			"_id": data.DealerId,
+		}
+
+		dealerPullUpdate := bson.M{
+			"$pull": bson.M{
+				"store.storeIds": bson.M{"$in": data.StoreIds},
+			},
+		}
+
+		_, err = database.GetCollection("dealer").UpdateOne(sessCtx, dealerPullFilter, dealerPullUpdate)
+		if err != nil {
+			return nil, err
+		}
+
+		var districtBulkOps []mongo.WriteModel
+		for _, storeId := range data.StoreIds {
+			storeFilter := bson.M{
+				"_id": storeId,
+			}
+
+			storeUpdate := bson.M{
+				"$set": bson.M{
+					"districtId": districtId,
+				},
+			}
+
+			districtBulkOps = append(districtBulkOps, mongo.NewUpdateOneModel().SetFilter(storeFilter).SetUpdate(storeUpdate))
+		}
+
+		if len(districtBulkOps) > 0 {
+			_, err = database.GetCollection("store").BulkWrite(sessCtx, districtBulkOps)
+			if err != nil {
+				return nil, err
+			}
+		}
+
+		var districtManagerBulkOps []mongo.WriteModel
+		for _, managerId := range data.DistrictManagerIds {
+			managerFilter := bson.M{
+				"_id": managerId,
+			}
+
+			managerUpdate := bson.M{
+				"$push": bson.M{
+					"store.districtStores": bson.M{
+						"districtId": districtId,
+						"storeIds":   data.StoreIds,
+					},
+				},
+			}
+
+			districtManagerBulkOps = append(districtManagerBulkOps, mongo.NewUpdateOneModel().SetFilter(managerFilter).SetUpdate(managerUpdate))
+		}
+
+		if len(districtManagerBulkOps) > 0 {
+			_, err = database.GetCollection("user").BulkWrite(sessCtx, districtManagerBulkOps)
+			if err != nil {
+				return nil, err
+			}
+		}
+
+		var districtManagerPullBulkOps []mongo.WriteModel
+		for _, managerId := range data.DistrictManagerIds {
+			managerFilter := bson.M{
+				"_id": managerId,
+			}
+
+			managerUpdate := bson.M{
+				"$pull": bson.M{
+					"store.storeIds": bson.M{"$in": data.StoreIds},
+				},
+			}
+
+			districtManagerPullBulkOps = append(districtManagerPullBulkOps, mongo.NewUpdateOneModel().SetFilter(managerFilter).SetUpdate(managerUpdate))
+		}
+
+		if len(districtManagerPullBulkOps) > 0 {
+			_, err = database.GetCollection("user").BulkWrite(sessCtx, districtManagerPullBulkOps)
+			if err != nil {
+				return nil, err
+			}
+		}
+
+		return nil, nil
+	}
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(district.AddDistrictResDto{
+			Status:  false,
+			Message: err.Error(),
 		})
 	}
 
@@ -87,5 +209,4 @@ func AddDistrict(c *fiber.Ctx) error {
 		Status:  true,
 		Message: "District added successfully.",
 	})
-
 }

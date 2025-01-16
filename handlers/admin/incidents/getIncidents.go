@@ -261,7 +261,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 				response.IncidentsRes[i].User.Email = user.Email
 				response.IncidentsRes[i].User.Image = user.Image
 				response.IncidentsRes[i].User.Number = user.Number
-				response.IncidentsRes[i].User.Role = user.Role
+				// response.IncidentsRes[i].User.Role = user.Role
 				response.IncidentsRes[i].User.Position = user.Position
 				response.IncidentsRes[i].User.StoreId = &storeId
 				response.IncidentsRes[i].User.StoreName = &storeName

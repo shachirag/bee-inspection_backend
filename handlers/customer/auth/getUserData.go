@@ -82,7 +82,6 @@ func mapDealerToResponse(dealer *entity.DealerEntity) customerAuth.CustomerResDt
 		Email:             dealer.Email,
 		Image:             dealer.Image,
 		Number:            dealer.Number,
-		Role:              "dealer",
 		Position:          &position,
 		PositionShortName: dealer.PositionShortName,
 	}
@@ -96,9 +95,7 @@ func mapDealerToResponse(dealer *entity.DealerEntity) customerAuth.CustomerResDt
 			City:              dealer.Address.City,
 			Address:           dealer.Address.Address,
 		}
-		customerRes.Permissions.Calculator.Calculator = dealer.Permissions.Calculator.Calculator
-		customerRes.Permissions.IncidentExport = dealer.Permissions.IncidentExport
-		customerRes.Permissions.Calculator.Sheets = mapSheetsData(dealer.Permissions.Calculator.Sheets)
+		customerRes.Permissions = mapPermissions(dealer.Permissions)
 	}
 
 	return customerRes
@@ -114,10 +111,10 @@ func mapMasterAgentToResponse(masterAgent *entity.MasterAgentEntity) customerAut
 		Email:             masterAgent.Email,
 		Image:             masterAgent.Image,
 		Number:            masterAgent.Number,
-		Role:              position,
 		Position:          &position,
 		PositionShortName: masterAgent.PositionShortName,
 	}
+	customerRes.Permissions = mapPermissions(masterAgent.Permissions)
 
 	return customerRes
 
@@ -131,12 +128,11 @@ func mapUserToResponse(user *entity.NewUserEntity) customerAuth.CustomerResDto {
 		Email:             user.Email,
 		Image:             user.Image,
 		Number:            user.Number,
-		Role:              user.Role,
 		Position:          user.Position,
 		PositionShortName: user.PositionShortName,
 	}
 
-	if user.Role != "admin" {
+	if user.Position != nil && *user.Position != "admin" {
 		customerRes.PinNumber = user.PinNumber
 		customerRes.StoreAddress = &customerAuth.StoreAddress{
 			ZipCode:           user.BusinessAddress.ZipCode,
@@ -145,9 +141,7 @@ func mapUserToResponse(user *entity.NewUserEntity) customerAuth.CustomerResDto {
 			City:              user.BusinessAddress.City,
 			Address:           user.BusinessAddress.Address,
 		}
-		customerRes.Permissions.Calculator.Calculator = user.Permissions.Calculator.Calculator
-		customerRes.Permissions.IncidentExport = user.Permissions.IncidentExport
-		customerRes.Permissions.Calculator.Sheets = mapSheetsData(user.Permissions.Calculator.Sheets)
+		customerRes.Permissions = mapPermissions(user.Permissions)
 	}
 
 	return customerRes

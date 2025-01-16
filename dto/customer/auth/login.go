@@ -15,19 +15,42 @@ type LoginCustomerResDto struct {
 }
 
 type CustomerResDto struct {
-	Id                string        `json:"id" bson:"_id"`
-	FirstName         string        `json:"firstName" bson:"firstName"`
-	LastName          string        `json:"lastName" bson:"lastName"`
-	Email             string        `json:"email" bson:"email"`
-	Image             string        `json:"image" bson:"image"`
-	Number            string        `json:"number" bson:"number"`
-	Role              string        `json:"role" bson:"role"`
-	PinNumber         *string       `json:"pinNumber" bson:"pinNumber"`
-	Position          *string       `json:"position,omitempty" bson:"position,omitempty"`
-	PositionShortName *string       `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	StoreAddress      *StoreAddress `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`
-	Permissions       Permissions   `json:"permissions" bson:"permissions"`
-	SalesPermissions  []string      `json:"salesPermissions" bson:"salesPermissions"`
+	Id                string         `json:"id" bson:"_id"`
+	FirstName         string         `json:"firstName" bson:"firstName"`
+	LastName          string         `json:"lastName" bson:"lastName"`
+	Email             string         `json:"email" bson:"email"`
+	Image             string         `json:"image" bson:"image"`
+	Number            string         `json:"number" bson:"number"`
+	// Role              string         `json:"role" bson:"role"`
+	PinNumber         *string        `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	Position          *string        `json:"position,omitempty" bson:"position,omitempty"`
+	PositionShortName *string        `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
+	StoreAddress      *StoreAddress  `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`
+	Permissions       *[]Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
+}
+
+type Permissions struct {
+	IncidentReport []string              `json:"incidentReport" bson:"incidentReport"`
+	Sales          []string              `json:"sales" bson:"sales"`
+	Calculator     CalculatorPermissions `json:"calculator" bson:"calculator"`
+	Other          Other                 `json:"other" bson:"other"`
+}
+
+type Other struct {
+	Store                 []string `json:"store" bson:"store"`
+	MasterAgent           []string `json:"masterAgent" bson:"masterAgent"`
+	Dealer                []string `json:"dealer" bson:"dealer"`
+	District              []string `json:"district" bson:"district"`
+	DistrictManager       []string `json:"districtManager" bson:"districtManager"`
+	StoreManager          []string `json:"storeManager" bson:"storeManager"`
+	StoreAssociateManager []string `json:"storeAssociateManager" bson:"storeAssociateManager"`
+	StoreAssociate        []string `json:"storeAssociate" bson:"storeAssociate"`
+	Operations            []string `json:"operations" bson:"operations"`
+}
+
+type CalculatorPermissions struct {
+	Calculator string        `json:"calculator" bson:"calculator"`
+	Sheets     *[]SheetsData `json:"sheets,omitempty" bson:"sheets,omitempty"`
 }
 
 type StoreAddress struct {
@@ -41,11 +64,6 @@ type StoreAddress struct {
 type Store struct {
 	Id        primitive.ObjectID `json:"id" bson:"id"`
 	StoreName string             `json:"storeName" bson:"storeName"`
-}
-
-type Permissions struct {
-	IncidentExport string     `json:"incidentExport" bson:"incidentExport"`
-	Calculator     Calculator `json:"calculator" bson:"calculator"`
 }
 
 type Calculator struct {

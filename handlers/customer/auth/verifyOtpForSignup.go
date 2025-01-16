@@ -1,17 +1,18 @@
 package auth
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
+	"tbvAssistant/entity/subEntity"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 	jtoken "github.com/golang-jwt/jwt/v4"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"golang.org/x/crypto/bcrypt"
@@ -32,7 +33,6 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		customerColl = database.GetCollection("user")
 		data         customerAuth.SignupVerifyOtpReqDto
 		otpData      entity.OtpEntity
-		customer     entity.NewUserEntity
 	)
 
 	err := c.BodyParser(&data)
@@ -76,6 +76,33 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		})
 	}
 
+	storeFilter := bson.M{
+		"tspId": data.MainTspId,
+	}
+	result := database.GetCollection("store").FindOne(ctx, storeFilter)
+	if result.Err() != nil {
+		if result.Err() == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "store not found",
+			})
+		}
+
+		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+			Status:  false,
+			Message: "Error finding store",
+		})
+	}
+
+	var storeData entity.StoreEntity
+	err = result.Decode(&storeData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.ChangeCustomerPasswordResDto{
+			Status:  false,
+			Message: "Failed to decode store data: " + err.Error(),
+		})
+	}
+
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(data.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
@@ -84,68 +111,244 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{
-		"email":     strings.ToLower(data.Email),
-		"isDeleted": false,
-	}
-
-	exists, err := customerColl.CountDocuments(ctx, filter)
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.SignupVerifyOtpResDto{
-			Status:  false,
-			Message: err.Error(),
-		})
-	}
-
-	if exists > 0 {
+	if data.Position == nil {
 		return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
 			Status:  false,
-			Message: "Email is already in use",
+			Message: "Position is required",
 		})
 	}
 
-	var store entity.StoreEntity
-	storeColl := database.GetCollection("store")
-	err = storeColl.FindOne(ctx, bson.M{"tspId": data.MainTspId, "isDeleted": false}).Decode(&store)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
+	var userId string
+	var positionShortName *string
+	var userImage string
+	var permissions *[]customerAuth.Permissions
+	switch *data.Position {
+	case "dealer":
+		dealerAuthFilter := bson.M{"_id": storeData.Id}
+		dealerResult := database.GetCollection("dealer").FindOne(ctx, dealerAuthFilter)
+		if dealerResult.Err() == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
 				Status:  false,
-				Message: "No store found with",
+				Message: "Dealer not found for the provided store ID",
 			})
 		}
-		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
-			Status:  false,
-			Message: "Failed to fetch store from MongoDB: " + err.Error(),
-		})
-	}
+		dealerColl := database.GetCollection("dealer")
+		filter := bson.M{
+			"email":     strings.ToLower(data.Email),
+			"isDeleted": false,
+		}
 
-	salesPermissions := []string{"View", "Add/Edit"}
-	id := primitive.NewObjectID().Hex()
-	customer = entity.NewUserEntity{
-		Id:                id,
-		FirstName:         data.FirstName,
-		LastName:          data.LastName,
-		Email:             smallEmail,
-		Number:            data.Number,
-		Role:              data.Role,
-		Position:          data.Postion,
-		PositionShortName: data.PositionShortName,
-		BusinessAddress:   convertAddAddress((*customerAuth.StoreAddress)(data.BusinessAddress)),
-		NotesToAdmin:      data.NotesToAdmin,
-		PinNumber:         data.PinNumber,
-		Password:          string(hashedPassword),
-		CreatedAt:         time.Now().UTC(),
-		UpdatedAt:         time.Now().UTC(),
-		SalesPermissions:  salesPermissions,
-	}
+		exists, err := dealerColl.CountDocuments(ctx, filter)
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: err.Error(),
+			})
+		}
 
-	_, err = customerColl.InsertOne(ctx, customer)
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.SignupVerifyOtpResDto{
-			Status:  false,
-			Message: "Failed to insert user data: " + err.Error(),
-		})
+		if exists > 0 {
+			return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Email is already in use",
+			})
+		}
+
+		dealerFilter := bson.M{
+			"email": smallEmail,
+		}
+		result := database.GetCollection("dealer").FindOne(ctx, dealerFilter)
+		if result.Err() != nil {
+			if result.Err() == mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
+					Status:  false,
+					Message: "dealer not found",
+				})
+			}
+
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Error finding dealer",
+			})
+		}
+
+		var dealerEntityData entity.DealerEntity
+		err = result.Decode(&dealerEntityData)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.ChangeCustomerPasswordResDto{
+				Status:  false,
+				Message: "Failed to decode dealer data: " + err.Error(),
+			})
+		}
+		dealerEntity := subEntity.DealerSubEntity{
+			FirstName: data.FirstName,
+			LastName:  data.LastName,
+			Number:    data.Number,
+			Address:   convertAddAddress((*customerAuth.StoreAddress)(data.BusinessAddress)),
+			PinNumber: data.PinNumber,
+			Password:  string(hashedPassword),
+			UpdatedAt: time.Now().UTC(),
+		}
+		_, err = dealerColl.UpdateOne(ctx, bson.M{"email": smallEmail}, bson.M{"$set": dealerEntity}, options.Update().SetUpsert(true))
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Failed to update dealer data: " + err.Error(),
+			})
+		}
+		userId = dealerEntityData.Id
+		userImage = dealerEntityData.Image
+		positionShortName = dealerEntityData.PositionShortName
+		permissions = mapPermissions(dealerEntityData.Permissions)
+	case "masterAgent":
+		masterAgentColl := database.GetCollection("masterAgent")
+		masterAgentAuthFilter := bson.M{"_id": storeData.Id}
+		masterAgentResult := masterAgentColl.FindOne(ctx, masterAgentAuthFilter)
+		if masterAgentResult.Err() == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "MasterAgent not found for the provided store ID",
+			})
+		}
+		filter := bson.M{
+			"email":     strings.ToLower(data.Email),
+			"isDeleted": false,
+		}
+
+		exists, err := masterAgentColl.CountDocuments(ctx, filter)
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: err.Error(),
+			})
+		}
+
+		if exists > 0 {
+			return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Email is already in use",
+			})
+		}
+		masterAgentFilter := bson.M{"email": smallEmail}
+		result := masterAgentColl.FindOne(ctx, masterAgentFilter)
+		if result.Err() != nil {
+			if result.Err() == mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
+					Status:  false,
+					Message: "Master agent not found",
+				})
+			}
+
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Error finding master agent",
+			})
+		}
+
+		var masterAgentEntityData entity.MasterAgentEntity
+		err = result.Decode(&masterAgentEntityData)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Failed to decode master agent data: " + err.Error(),
+			})
+		}
+		masterAgentEntity := subEntity.MasterAgentSubEntity{
+			FirstName: data.FirstName,
+			LastName:  data.LastName,
+			Number:    data.Number,
+			// BusinessAddress: convertAddAddress((*customerAuth.StoreAddress)(data.BusinessAddress)),
+			PinNumber: data.PinNumber,
+			Password:  string(hashedPassword),
+			UpdatedAt: time.Now().UTC(),
+		}
+		_, err = masterAgentColl.UpdateOne(ctx, bson.M{"email": smallEmail}, bson.M{"$set": masterAgentEntity}, options.Update().SetUpsert(true))
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Failed to update master agent data: " + err.Error(),
+			})
+		}
+		userId = masterAgentEntityData.Id
+		userImage = masterAgentEntityData.Image
+		positionShortName = masterAgentEntityData.PositionShortName
+		permissions = mapPermissions(masterAgentEntityData.Permissions)
+	default:
+		userColl := database.GetCollection("user")
+		userAuthFilter := bson.M{
+			"_id": storeData.Id,
+		}
+
+		userResult := userColl.FindOne(ctx, userAuthFilter)
+		if userResult.Err() == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: fmt.Sprintf("%s not found for the provided store ID", *data.Position),
+			})
+		}
+
+		filter := bson.M{
+			"email":     strings.ToLower(data.Email),
+			"isDeleted": false,
+		}
+
+		exists, err := userColl.CountDocuments(ctx, filter)
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: err.Error(),
+			})
+		}
+
+		if exists > 0 {
+			return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Email is already in use",
+			})
+		}
+		userFilter := bson.M{"email": smallEmail}
+		result := userColl.FindOne(ctx, userFilter)
+		if result.Err() != nil {
+			if result.Err() == mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
+					Status:  false,
+					Message: "user not found",
+				})
+			}
+
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Error finding user",
+			})
+		}
+
+		var userData entity.NewUserEntity
+		err = result.Decode(&userData)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Failed to decode user data: " + err.Error(),
+			})
+		}
+		customerEntity := subEntity.NewUserSubEntity{
+			FirstName:       data.FirstName,
+			LastName:        data.LastName,
+			Number:          data.Number,
+			BusinessAddress: convertAddAddress((*customerAuth.StoreAddress)(data.BusinessAddress)),
+			PinNumber:       data.PinNumber,
+			Password:        string(hashedPassword),
+			UpdatedAt:       time.Now().UTC(),
+		}
+		_, err = customerColl.UpdateOne(ctx, bson.M{"email": smallEmail}, bson.M{"$set": customerEntity}, options.Update().SetUpsert(true))
+		if err != nil {
+			return c.Status(500).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: "Failed to update user data: " + err.Error(),
+			})
+		}
+		userId = userData.Id
+		userImage = userData.Image
+		positionShortName = userData.PositionShortName
+		permissions = mapPermissions(userData.Permissions)
 	}
 
 	_secret := os.Getenv("JWT_SECRET_KEY")
@@ -153,9 +356,8 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 	month := (time.Hour * 24) * 30
 	claims := jtoken.MapClaims{
 		"email":    smallEmail,
-		"role":     data.Role,
-		"position": data.Postion,
-		"sub":      id,
+		"position": data.Position,
+		"sub":      userId,
 		"aud":      os.Getenv("MONGODB_APP_SERVICE_ID"),
 		"exp":      time.Now().Add(month * 6).Unix(),
 	}
@@ -174,17 +376,16 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		Message: "OTP verified successfully and user data inserted",
 		Token:   _token,
 		Customer: customerAuth.CustomerResDto{
-			Id:                customer.Id,
+			Id:                userId,
 			FirstName:         data.FirstName,
 			LastName:          data.LastName,
 			Email:             data.Email,
-			Image:             customer.Image,
+			Image:             userImage,
 			Number:            data.Number,
-			Role:              data.Role,
-			Position:          data.Postion,
+			Position:          data.Position,
 			StoreAddress:      convertAddAddressRes((*customerAuth.StoreAddress)(data.BusinessAddress)),
-			PositionShortName: data.PositionShortName,
-			// NotesToAdmin:      data.NotesToAdmin,
+			PositionShortName: positionShortName,
+			Permissions:       permissions,
 		},
 	})
 }
@@ -205,12 +406,12 @@ func convertAddAddressRes(input *customerAuth.StoreAddress) *customerAuth.StoreA
 	return &keyEventsEntity
 }
 
-func convertAddAddress(input *customerAuth.StoreAddress) *entity.Address {
+func convertAddAddress(input *customerAuth.StoreAddress) *subEntity.Address {
 	if input == nil {
 		return nil
 	}
 
-	keyEventsEntity := entity.Address{
+	keyEventsEntity := subEntity.Address{
 		MainOfficeAddress: input.Address,
 		Address:           input.Address,
 		ZipCode:           input.ZipCode,

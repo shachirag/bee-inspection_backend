@@ -21,6 +21,7 @@ type StoreEntity struct {
 	MasterAgent      MasterAgentStoreEntity `json:"masterAgent" bson:"masterAgent"`
 	MaTwt            string                 `json:"maTwt" bson:"maTwt"`
 	StorePhoneNumber string                 `json:"storePhoneNumber" bson:"storePhoneNumber"`
+	DistrictId       primitive.ObjectID     `json:"districtId" bson:"districtId"`
 	WhatsApp         string                 `json:"whatsApp" bson:"whatsApp"`
 	StaticIp         string                 `json:"staticIp" bson:"staticIp"`
 	DbaName          string                 `json:"dbaName" bson:"dbaName"`

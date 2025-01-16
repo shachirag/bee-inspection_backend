@@ -141,24 +141,24 @@ func AddUser(c *fiber.Ctx) error {
 		})
 	}
 
-	sheetEntities := ConvertSheetsForPermissions(&sheets)
+	// sheetEntities := ConvertSheetsForPermissions(&sheets)
 
 	id := primitive.NewObjectID().Hex()
 	customer = entity.UserEntity{
 		Id: id,
-		Permissions: entity.Permissions{
-			IncidentExport: data.IncidentExport,
-			Calculator: entity.Calculator{
-				Calculator: data.Calculator,
-				Sheets:     sheetEntities,
-			},
-		},
+		// Permissions: entity.Permissions{
+		// 	IncidentExport: data.IncidentExport,
+		// 	Calculator: entity.Calculator{
+		// 		Calculator: data.Calculator,
+		// 		Sheets:     sheetEntities,
+		// 	},
+		// },
 		IsDeleted:        false,
 		FirstName:        data.FirstName,
 		LastName:         data.LastName,
 		Email:            smallEmail,
 		Number:           data.Number,
-		Role:             "sales_member",
+		// Role:             "sales_member",
 		Position:         data.Position,
 		SalesPermissions: data.SalesPermissions,
 		PostionShortName: data.PositionShortName,

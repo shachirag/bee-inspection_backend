@@ -12,19 +12,17 @@ type (
 )
 
 type SignupVerifyOtpReqDto struct {
-	FirstName         string   `json:"firstName" bson:"firstName"`
-	LastName          string   `json:"lastName" bson:"lastName"`
-	Email             string   `json:"email" bson:"email"`
-	Number            string   `json:"phoneNumber" bson:"phoneNumber"`
-	PinNumber         *string  `json:"pinNumber" bson:"pinNumber"`
-	Role              string   `json:"role" bson:"role"`
-	Postion           *string  `json:"position,omitempty" bson:"position,omitempty"`
-	PositionShortName *string  `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	MainTspId         string   `json:"mainTspId" bon:"mainTspId"`
-	BusinessAddress   *Address `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
-	NotesToAdmin      *string  `json:"notesToAdmin,omitempty" bson:"notesToAdmin,omitempty"`
-	Password          string   `json:"password" bson:"password"`
-	EnteredOTP        string   `json:"otp" bson:"otp"`
+	FirstName       string   `json:"firstName" bson:"firstName"`
+	LastName        string   `json:"lastName" bson:"lastName"`
+	Email           string   `json:"email" bson:"email"`
+	Number          string   `json:"phoneNumber" bson:"phoneNumber"`
+	PinNumber       *string  `json:"pinNumber" bson:"pinNumber"`
+	Position        *string  `json:"position,omitempty" bson:"position,omitempty"`
+	MainTspId       int64    `json:"mainTspId" bon:"mainTspId"`
+	BusinessAddress *Address `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
+	Password        string   `json:"password" bson:"password"`
+	EnteredOTP      string   `json:"otp" bson:"otp"`
+	// Role              string   `json:"role" bson:"role"`
 }
 
 type Address struct {

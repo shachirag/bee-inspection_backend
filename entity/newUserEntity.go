@@ -15,8 +15,8 @@ type NewUserEntity struct {
 	Number            string      `json:"number" bson:"number"`
 	Status            string      `json:"status" bson:"status"`
 	IsDeleted         bool        `json:"isDeleted" bson:"isDeleted"`
-	IsRegistered      string      `json:"isRegistered" bson:"isRegistered"`
-	Role              string      `json:"role" bson:"role"`
+	IsRegistered      bool        `json:"isRegistered" bson:"isRegistered"`
+	// Role              string      `json:"role" bson:"role"`
 	AcceptedBy        *AcceptedBy `json:"acceptedBy,omitempty" bson:"acceptedBy,omitempty"`
 	RejectedBy        *RejectedBy `json:"rejectedBy,omitempty" bson:"rejectedBy,omitempty"`
 	Password          string      `json:"password" bson:"password"`
@@ -29,8 +29,18 @@ type NewUserEntity struct {
 	StoreInformation *StoreInformation `json:"store,omitempty" bson:"store,omitempty"`
 	CreatedAt        time.Time         `json:"createdAt" bson:"createdAt"`
 	UpdatedAt        time.Time         `json:"updatedAt" bson:"updatedAt"`
-	Permissions      Permissions       `json:"permissions,omitempty" bson:"permissions,omitempty"`
-	SalesPermissions []string          `json:"salesPermissions" bson:"salesPermissions"`
+	Permissions      *[]Permissions    `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	ComesUnder       ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
+}
+
+type ComesUnder struct {
+	DealerId                *string `json:"dealerId,omitempty" bson:"dealerId,omitempty"`
+	MasterAgentId           *string `json:"masterAgentId,omitempty" bson:"masterAgentId,omitempty"`
+	DistrictManagerId       *string `json:"districtManagerId,omitempty" bson:"districtManagerId,omitempty"`
+	StoreManagerId          *string `json:"storeManagerId,omitempty" bson:"storeManagerId,omitempty"`
+	StoreAssociateManagerId *string `json:"storeAssociateManagerId,omitempty" bson:"storeAssociateManagerId,omitempty"`
+	StoreAssociateId        *string `json:"storeAssociateId,omitempty" bson:"storeAssociateId,omitempty"`
+	Opertaions              *string `json:"operations,omitempty" bson:"operations,omitempty"`
 }
 
 type Address struct {
@@ -42,18 +52,36 @@ type Address struct {
 }
 
 type StoreInformation struct {
-	ManageMultipleStores      *bool                `json:"manageMultipleStores,omitempty" bson:"manageMultipleStores,omitempty"`
-	AssociateMultipleStores   *bool                `json:"associateMultipleStores,omitempty" bson:"associateMultipleStores,omitempty"`
-	OperateWithMultilpeStores *bool                `json:"operateWithMultilpeStores,omitempty" bson:"operateWithMultilpeStores,omitempty"`
-	StoreIds                  []primitive.ObjectID `json:"storeIds" bson:"storeIds"`
+	ManageMultipleStores bool                 `json:"manageMultipleStores" bson:"manageMultipleStores"`
+	StoreIds             []primitive.ObjectID `json:"storeIds" bson:"storeIds"`
+	DistrictStores       *[]DistrictStores    `json:"districtStores,omitempty" bson:"districtStores,omitempty"`
+}
+
+type DistrictStores struct {
+	Id       primitive.ObjectID   `json:"id" bson:"id"`
+	StoreIds []primitive.ObjectID `json:"storeIds" bson:"storeIds"`
 }
 
 type Permissions struct {
-	IncidentExport string     `json:"incidentExport" bson:"incidentExport"`
-	Calculator     Calculator `json:"calculator" bson:"calculator"`
+	IncidentReport []string              `json:"incidentReport" bson:"incidentReport"`
+	Sales          []string              `json:"sales" bson:"sales"`
+	Calculator     CalculatorPermissions `json:"calculator" bson:"calculator"`
+	Other          Other                 `json:"other" bson:"other"`
 }
 
-type Calculator struct {
+type Other struct {
+	Store                 []string `json:"store" bson:"store"`
+	MasterAgent           []string `json:"masterAgent" bson:"masterAgent"`
+	Dealer                []string `json:"dealer" bson:"dealer"`
+	District              []string `json:"district" bson:"district"`
+	DistrictManager       []string `json:"districtManager" bson:"districtManager"`
+	StoreManager          []string `json:"storeManager" bson:"storeManager"`
+	StoreAssociateManager []string `json:"storeAssociateManager" bson:"storeAssociateManager"`
+	StoreAssociate        []string `json:"storeAssociate" bson:"storeAssociate"`
+	Operations            []string `json:"operations" bson:"operations"`
+}
+
+type CalculatorPermissions struct {
 	Calculator string        `json:"calculator" bson:"calculator"`
 	Sheets     *[]SheetsData `json:"sheets,omitempty" bson:"sheets,omitempty"`
 }

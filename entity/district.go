@@ -11,7 +11,7 @@ type DistrictEntity struct {
 	Name               string               `json:"name" bson:"name"`
 	DealerId           string               `json:"dealerId" bson:"dealerId"`
 	StoreIds           []primitive.ObjectID `json:"storeIds" bson:"storeIds"`
-	DistrictManagerIds []string `json:"districtManagerIds" bson:"districtManagerIds"`
+	DistrictManagerIds []string             `json:"districtManagerIds" bson:"districtManagerIds"`
 	IsDeleted          bool                 `json:"isDeleted" bson:"isDeleted"`
 	CreatedBy          CreatedBy            `json:"createdBy" bson:"createdBy"`
 	CreatedAt          time.Time            `json:"createdAt" bson:"createdAt"`

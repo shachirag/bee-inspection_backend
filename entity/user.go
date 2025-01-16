@@ -13,7 +13,7 @@ type UserEntity struct {
 	Email            string      `json:"email" bson:"email"`
 	Image            string      `json:"image" bson:"image"`
 	Number           string      `json:"number" bson:"number"`
-	Role             string      `json:"role" bson:"role"`
+	// Role             string      `json:"role" bson:"role"`
 	IsDeleted        bool        `json:"isDeleted" bson:"isDeleted"`
 	Password         string      `json:"password" bson:"password"`
 	Position         *string     `json:"position,omitempty" bson:"position,omitempty"`

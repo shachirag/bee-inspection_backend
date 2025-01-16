@@ -42,7 +42,7 @@ func AddPermission(c *fiber.Ctx) error {
 		})
 	}
 
-	var user entity.UserEntity
+	var user entity.NewUserEntity
 	err := database.GetCollection("user").FindOne(ctx, bson.M{"_id": userId}).Decode(&user)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
@@ -139,7 +139,7 @@ func AddPermission(c *fiber.Ctx) error {
 		}
 	}
 
-	if user.Role != "admin" {
+	if *user.Position != "admin" && user.Position != nil {
 		update["$set"].(bson.M)["position"] = data.Position
 		update["$set"].(bson.M)["positionShortName"] = data.PositionShortName
 		update["$set"].(bson.M)["store.id"] = store.Id

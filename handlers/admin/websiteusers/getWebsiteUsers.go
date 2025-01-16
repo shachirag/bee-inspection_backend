@@ -112,7 +112,7 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 			Email:             userData.Email,
 			Image:             userData.Image,
 			Number:            userData.Number,
-			Role:              userData.Role,
+			// Role:              userData.Role,
 			Position:          userData.Position,
 			PositionShortName: userData.PostionShortName,
 			Store: &websiteUsers.Store{
@@ -121,13 +121,13 @@ func FetchWebsiteUsersWithPagination(c *fiber.Ctx) error {
 			},
 			ZipCode: userData.ZipCode,
 			TspId:   userData.TspId,
-			Permissions: websiteUsers.Permissions{
-				IncidentExport: userData.Permissions.IncidentExport,
-				Calculator: websiteUsers.Calculator{
-					Calculator: userData.Permissions.Calculator.Calculator,
-					Sheets:     mapSheetsData(userData.Permissions.Calculator.Sheets),
-				},
-			},
+			// Permissions: websiteUsers.Permissions{
+			// 	// IncidentExport: userData.Permissions.IncidentExport,
+			// 	Calculator: websiteUsers.Calculator{
+			// 		Calculator: userData.Permissions.Calculator.Calculator,
+			// 		Sheets:     mapSheetsData(userData.Permissions.Calculator.Sheets),
+			// 	},
+			// },
 			SalesPermissions: userData.SalesPermissions,
 		}
 

@@ -25,7 +25,7 @@ import (
 // @Param admin body dealer.AcceptRejectInvitationReqDto true "Update data of Incident"
 // @Produce json
 // @Success 200 {object} dealer.AcceptRejectInvitationResDto
-// @Router /admin/inboxes/acceptOrRejectRequest [post]
+// @Router /customerAdmin/inboxes/acceptOrRejectRequest [post]
 func AcceptOrRejectRequest(c *fiber.Ctx) error {
 	var (
 		data dealer.AcceptRejectInvitationReqDto
@@ -89,12 +89,14 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 		}
 
 		inboxUpdate := bson.M{
-			"status": data.Status,
+			"$set": bson.M{
+				"status": data.Status,
+			},
 		}
 
 		_, err := database.GetCollection("inbox").UpdateOne(sessCtx, inboxFilter, inboxUpdate)
 		if err != nil {
-			return nil, errors.New("failed to update inbox")
+			return nil, errors.New("failed to update inbox" + err.Error())
 		}
 
 		return nil, nil
@@ -118,7 +120,7 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 	}
 
 	message := ""
-	if data.Status == "" {
+	if data.Status == "accepted" {
 		message = "invitation accepted"
 	} else {
 		message = "invitation rejected"

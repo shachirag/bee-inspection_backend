@@ -52,7 +52,7 @@ type UserDetails struct {
 	Email     string              `json:"email" bson:"email"`
 	Image     string              `json:"image" bson:"image"`
 	Number    string              `json:"number" bson:"number"`
-	Role      string              `json:"role" bson:"role"`
+	// Role      string              `json:"role" bson:"role"`
 	Position  *string             `json:"position,omitempty" bson:"position,omitempty"`
 	StoreName *string             `json:"storeName,omitempty" bson:"storeName,omitempty"`
 	StoreId   *primitive.ObjectID `json:"StoreId,omitempty" bson:"StoreId,omitempty"`

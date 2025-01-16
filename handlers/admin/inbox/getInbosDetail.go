@@ -20,7 +20,7 @@ import (
 // @Param role query string true "role"
 // @Produce json
 // @Success 200 {object} inbox.InboxDetailResDto
-// @Router /admin/inboxs/get-inbox-detail [get]
+// @Router /customerAdmin/inboxs/get-inbox-detail [get]
 func FetchInboxById(c *fiber.Ctx) error {
 	inboxId := c.Query("inboxId", "")
 	if inboxId == "" {
@@ -91,12 +91,23 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           dealerData.Address.ZipCode,
 		}
 		if dealerData.Store != nil {
-			storeDetails, err = fetchStoresByIds(dealerData.Store.StoreIds)
-			if err != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
-					Status:  false,
-					Message: "Failed to fetch store details: " + err.Error(),
-				})
+			districtStoreIds := []primitive.ObjectID{}
+			if dealerData.Store.DistrictStores != nil {
+				for _, districtStore := range *dealerData.Store.DistrictStores {
+					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
+				}
+			}
+			storeIds := dealerData.Store.StoreIds
+
+			combinedStoreIds := append(districtStoreIds, storeIds...)
+			if len(combinedStoreIds) > 0 {
+				storeDetails, err = fetchStoresByIds(combinedStoreIds)
+				if err != nil {
+					return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
+						Status:  false,
+						Message: "Failed to fetch store details: " + err.Error(),
+					})
+				}
 			}
 		}
 	case "masterAgent":
@@ -149,12 +160,23 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.BusinessAddress.ZipCode,
 		}
 		if userData.StoreInformation != nil {
-			storeDetails, err = fetchStoresByIds(userData.StoreInformation.StoreIds)
-			if err != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
-					Status:  false,
-					Message: "Failed to fetch store details: " + err.Error(),
-				})
+			districtStoreIds := []primitive.ObjectID{}
+			if userData.StoreInformation.DistrictStores != nil {
+				for _, districtStore := range *userData.StoreInformation.DistrictStores {
+					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
+				}
+			}
+			storeIds := userData.StoreInformation.StoreIds
+
+			combinedStoreIds := append(districtStoreIds, storeIds...)
+			if len(combinedStoreIds) > 0 {
+				storeDetails, err = fetchStoresByIds(combinedStoreIds)
+				if err != nil {
+					return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
+						Status:  false,
+						Message: "Failed to fetch store details: " + err.Error(),
+					})
+				}
 			}
 		}
 	}

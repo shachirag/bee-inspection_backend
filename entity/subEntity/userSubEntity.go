@@ -1,0 +1,78 @@
+package subEntity
+
+import (
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+type NewUserSubEntity struct {
+	FirstName        string            `json:"firstName" bson:"firstName"`
+	LastName         string            `json:"lastName" bson:"lastName"`
+	Number           string            `json:"number" bson:"number"`
+	Password         string            `json:"password" bson:"password"`
+	PinNumber        *string           `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	BusinessAddress  *Address          `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
+	NotesToAdmin     *string           `json:"notesToAdmin,omitempty" bson:"notesToAdmin,omitempty"`
+	StoreInformation *StoreInformation `json:"store,omitempty" bson:"store,omitempty"`
+	UpdatedAt        time.Time         `json:"updatedAt" bson:"updatedAt"`
+	ComesUnder       ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
+}
+
+type ComesUnder struct {
+	DealerId                *string `json:"dealerId,omitempty" bson:"dealerId,omitempty"`
+	MasterAgentId           *string `json:"masterAgentId,omitempty" bson:"masterAgentId,omitempty"`
+	DistrictManagerId       *string `json:"districtManagerId,omitempty" bson:"districtManagerId,omitempty"`
+	StoreManagerId          *string `json:"storeManagerId,omitempty" bson:"storeManagerId,omitempty"`
+	StoreAssociateManagerId *string `json:"storeAssociateManagerId,omitempty" bson:"storeAssociateManagerId,omitempty"`
+	StoreAssociateId        *string `json:"storeAssociateId,omitempty" bson:"storeAssociateId,omitempty"`
+	Opertaions              *string `json:"operations,omitempty" bson:"operations,omitempty"`
+}
+
+type Address struct {
+	MainOfficeAddress string `json:"mainOfficeAddress" bson:"mainOfficeAddress"`
+	Address           string `json:"address" bson:"address"`
+	City              string `json:"city" bson:"city"`
+	State             string `json:"state" bson:"state"`
+	ZipCode           string `json:"zipCode" bson:"zipCode"`
+}
+
+type StoreInformation struct {
+	ManageMultipleStores bool                 `json:"manageMultipleStores" bson:"manageMultipleStores"`
+	StoreIds             []primitive.ObjectID `json:"storeIds" bson:"storeIds"`
+	DistrictStores       *[]DistrictStores    `json:"districtStores,omitempty" bson:"districtStores,omitempty"`
+}
+
+type DistrictStores struct {
+	Id       primitive.ObjectID   `json:"id" bson:"id"`
+	StoreIds []primitive.ObjectID `json:"storeIds" bson:"storeIds"`
+}
+
+type Permissions struct {
+	IncidentReport []string              `json:"incidentReport" bson:"incidentReport"`
+	Sales          []string              `json:"sales" bson:"sales"`
+	Calculator     CalculatorPermissions `json:"calculator" bson:"calculator"`
+	Other          Other                 `json:"other" bson:"other"`
+}
+
+type Other struct {
+	Store                 []string `json:"store" bson:"store"`
+	MasterAgent           []string `json:"masterAgent" bson:"masterAgent"`
+	Dealer                []string `json:"dealer" bson:"dealer"`
+	District              []string `json:"district" bson:"district"`
+	DistrictManager       []string `json:"districtManager" bson:"districtManager"`
+	StoreManager          []string `json:"storeManager" bson:"storeManager"`
+	StoreAssociateManager []string `json:"storeAssociateManager" bson:"storeAssociateManager"`
+	StoreAssociate        []string `json:"storeAssociate" bson:"storeAssociate"`
+	Operations            []string `json:"operations" bson:"operations"`
+}
+
+type CalculatorPermissions struct {
+	Calculator string        `json:"calculator" bson:"calculator"`
+	Sheets     *[]SheetsData `json:"sheets,omitempty" bson:"sheets,omitempty"`
+}
+
+type SheetsData struct {
+	SheetNumber string `json:"sheetNumber" bson:"sheetNumber"`
+	SheetId     string `json:"sheetId" bson:"sheetId"`
+}

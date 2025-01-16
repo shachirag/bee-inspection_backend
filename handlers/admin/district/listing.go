@@ -16,7 +16,7 @@ import (
 // @Accept application/json
 // @Produce json
 // @Success 200 {object} district.DistrictListingResDto
-// @Router /admin/salesEntry/get-all-districts [get]
+// @Router /customerAdmin/district/get-all-districts [get]
 func FetchDistricts(c *fiber.Ctx) error {
 	districtColl := database.GetCollection("district")
 	storeColl := database.GetCollection("store")

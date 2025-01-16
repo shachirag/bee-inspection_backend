@@ -26,7 +26,7 @@ definitions:
       zipCode:
         type: string
     type: object
-  customerAuth.Calculator:
+  customerAuth.CalculatorPermissions:
     properties:
       calculator:
         type: string
@@ -78,19 +78,16 @@ definitions:
       number:
         type: string
       permissions:
-        $ref: '#/definitions/customerAuth.Permissions'
+        items:
+          $ref: '#/definitions/customerAuth.Permissions'
+        type: array
       pinNumber:
+        description: Role              string         `json:"role" bson:"role"`
         type: string
       position:
         type: string
       positionShortName:
         type: string
-      role:
-        type: string
-      salesPermissions:
-        items:
-          type: string
-        type: array
       storeAddress:
         $ref: '#/definitions/customerAuth.StoreAddress'
     type: object
@@ -133,12 +130,59 @@ definitions:
       token:
         type: string
     type: object
+  customerAuth.Other:
+    properties:
+      dealer:
+        items:
+          type: string
+        type: array
+      district:
+        items:
+          type: string
+        type: array
+      districtManager:
+        items:
+          type: string
+        type: array
+      masterAgent:
+        items:
+          type: string
+        type: array
+      operations:
+        items:
+          type: string
+        type: array
+      store:
+        items:
+          type: string
+        type: array
+      storeAssociate:
+        items:
+          type: string
+        type: array
+      storeAssociateManager:
+        items:
+          type: string
+        type: array
+      storeManager:
+        items:
+          type: string
+        type: array
+    type: object
   customerAuth.Permissions:
     properties:
       calculator:
-        $ref: '#/definitions/customerAuth.Calculator'
-      incidentExport:
-        type: string
+        $ref: '#/definitions/customerAuth.CalculatorPermissions'
+      incidentReport:
+        items:
+          type: string
+        type: array
+      other:
+        $ref: '#/definitions/customerAuth.Other'
+      sales:
+        items:
+          type: string
+        type: array
     type: object
   customerAuth.ResendOtpReqDto:
     properties:
@@ -173,8 +217,6 @@ definitions:
         type: string
       mainTspId:
         type: string
-      notesToAdmin:
-        type: string
       otp:
         type: string
       password:
@@ -184,10 +226,6 @@ definitions:
       pinNumber:
         type: string
       position:
-        type: string
-      positionShortName:
-        type: string
-      role:
         type: string
     type: object
   customerAuth.SignupVerifyOtpResDto:
@@ -337,6 +375,44 @@ definitions:
       totalPages:
         type: integer
     type: object
+  dealer.District:
+    properties:
+      id:
+        type: string
+      storeIds:
+        items:
+          type: string
+        type: array
+    type: object
+  dealer.DistrictStores:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  dealer.DistrictStoresRes:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/dealer.DistrictStores'
+        type: array
+    type: object
+  dealer.DistrictStoresResDto:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/dealer.DistrictStoresRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   dealer.GetDealersPaginationRes:
     properties:
       data:
@@ -387,10 +463,25 @@ definitions:
     type: object
   dealer.SendEmailDealerReqDto:
     properties:
+      districts:
+        items:
+          $ref: '#/definitions/dealer.District'
+        type: array
       email:
         type: string
       role:
         type: string
+      storeIds:
+        items:
+          type: string
+        type: array
+    type: object
+  dealer.SendEmailDealerResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   dealer.Stores:
     properties:
@@ -776,8 +867,7 @@ definitions:
       number:
         type: string
       position:
-        type: string
-      role:
+        description: Role      string              `json:"role" bson:"role"`
         type: string
       storeName:
         type: string
@@ -803,8 +893,6 @@ definitions:
       position:
         type: string
       positionShortName:
-        type: string
-      role:
         type: string
       store:
         $ref: '#/definitions/tbvAssistant_dto_admin_incidents.Store'
@@ -2100,7 +2188,7 @@ definitions:
       status:
         type: boolean
     type: object
-  websiteUsers.Calculator:
+  websiteUsers.CalculatorPermissions:
     properties:
       calculator:
         type: string
@@ -2151,12 +2239,13 @@ definitions:
       number:
         type: string
       permissions:
-        $ref: '#/definitions/websiteUsers.Permissions'
+        items:
+          $ref: '#/definitions/websiteUsers.Permissions'
+        type: array
       position:
+        description: Role              string         `json:"role" bson:"role"`
         type: string
       positionShortName:
-        type: string
-      role:
         type: string
       salesPermissions:
         items:
@@ -2172,9 +2261,15 @@ definitions:
   websiteUsers.Permissions:
     properties:
       calculator:
-        $ref: '#/definitions/websiteUsers.Calculator'
-      incidentExport:
-        type: string
+        $ref: '#/definitions/websiteUsers.CalculatorPermissions'
+      incidentReport:
+        items:
+          type: string
+        type: array
+      sales:
+        items:
+          type: string
+        type: array
     type: object
   websiteUsers.SheetsData:
     properties:
@@ -2295,32 +2390,6 @@ paths:
       summary: Fetch incidents
       tags:
       - admin
-  /admin/districts/get-district-detail:
-    get:
-      consumes:
-      - application/json
-      description: Fetch district detail
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: districtId
-        in: query
-        name: districtId
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/district.DistrictDetailResDto'
-      summary: Fetch district detail
-      tags:
-      - admin
   /admin/get-sheets-data:
     get:
       consumes:
@@ -2334,70 +2403,6 @@ paths:
           schema:
             $ref: '#/definitions/websiteUsers.GetSheetsResDto'
       summary: Fetch sheets data
-      tags:
-      - admin
-  /admin/inboxes/get-all-inboxes:
-    get:
-      consumes:
-      - application/json
-      description: get all inboxes
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: Page no. to fetch the products for 1
-        in: query
-        name: page
-        type: integer
-      - description: Limit of products to fetch is 15
-        in: query
-        name: perPage
-        type: integer
-      - description: search
-        in: query
-        name: search
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/inbox.GetInboxPaginationRes'
-      summary: get all inboxes
-      tags:
-      - admin
-  /admin/inboxs/get-inbox-detail:
-    get:
-      consumes:
-      - application/json
-      description: Fetch inbox detail
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: inboxId
-        in: query
-        name: inboxId
-        required: true
-        type: string
-      - description: role
-        in: query
-        name: role
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/inbox.InboxDetailResDto'
-      summary: Fetch inbox detail
       tags:
       - admin
   /admin/incidents/export-incidents:
@@ -2843,21 +2848,6 @@ paths:
       summary: edit sales entry
       tags:
       - admin
-  /admin/salesEntry/get-all-districts:
-    get:
-      consumes:
-      - application/json
-      description: Fetch all districts with store names resolved
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/district.DistrictListingResDto'
-      summary: Fetch districts
-      tags:
-      - admin
   /admin/salesEntry/get-kitt:
     get:
       consumes:
@@ -2990,33 +2980,6 @@ paths:
           schema:
             $ref: '#/definitions/salesentry.SwapSerialNumberRes'
       summary: swap serial number
-      tags:
-      - admin
-  /admin/send-email-link:
-    post:
-      consumes:
-      - multipart/form-data
-      description: send Email link
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: dealer
-        in: body
-        name: admin
-        required: true
-        schema:
-          $ref: '#/definitions/dealer.SendEmailDealerReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/incident.UpdateIncidentResDto'
-      summary: send Email link
       tags:
       - admin
   /admin/stores/add-store:
@@ -3754,33 +3717,6 @@ paths:
       summary: Verify OTP for signup
       tags:
       - customer authorization
-  /customerAdmin/acceptOrRejectRequest:
-    post:
-      consumes:
-      - application/json
-      description: accept or reject request
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: Update data of Incident
-        in: body
-        name: admin
-        required: true
-        schema:
-          $ref: '#/definitions/dealer.AcceptRejectInvitationReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/dealer.AcceptRejectInvitationResDto'
-      summary: accept or reject request
-      tags:
-      - admin
   /customerAdmin/add-district:
     post:
       consumes:
@@ -3808,6 +3744,47 @@ paths:
       summary: add district
       tags:
       - admin
+  /customerAdmin/district/get-all-districts:
+    get:
+      consumes:
+      - application/json
+      description: Fetch all districts with store names resolved
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.DistrictListingResDto'
+      summary: Fetch districts
+      tags:
+      - admin
+  /customerAdmin/district/get-district-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch district detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: districtId
+        in: query
+        name: districtId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.DistrictDetailResDto'
+      summary: Fetch district detail
+      tags:
+      - admin
   /customerAdmin/forgot-password:
     post:
       consumes:
@@ -3830,6 +3807,97 @@ paths:
       summary: Forgot Password
       tags:
       - customer authorization
+  /customerAdmin/inboxes/acceptOrRejectRequest:
+    post:
+      consumes:
+      - application/json
+      description: accept or reject request
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/dealer.AcceptRejectInvitationReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.AcceptRejectInvitationResDto'
+      summary: accept or reject request
+      tags:
+      - admin
+  /customerAdmin/inboxes/get-all-inboxes:
+    get:
+      consumes:
+      - application/json
+      description: get all inboxes
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/inbox.GetInboxPaginationRes'
+      summary: get all inboxes
+      tags:
+      - admin
+  /customerAdmin/inboxs/get-inbox-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch inbox detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: inboxId
+        in: query
+        name: inboxId
+        required: true
+        type: string
+      - description: role
+        in: query
+        name: role
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/inbox.InboxDetailResDto'
+      summary: Fetch inbox detail
+      tags:
+      - admin
   /customerAdmin/login:
     post:
       consumes:
@@ -3985,6 +4053,21 @@ paths:
       summary: Reset customer Password after OTP Verification
       tags:
       - customer authorization
+  /customerAdmin/userRole/fetchDistrictStores:
+    get:
+      consumes:
+      - application/json
+      description: Fetch districts stores
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.DistrictStoresResDto'
+      summary: Fetch districts stores
+      tags:
+      - admin
   /customerAdmin/verify-otp:
     post:
       consumes:
@@ -4007,6 +4090,33 @@ paths:
       summary: Verify customer OTP
       tags:
       - customer authorization
+  /cutomerAdmin/send-email-link:
+    post:
+      consumes:
+      - multipart/form-data
+      description: send Email link
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: dealer
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/dealer.SendEmailDealerReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.SendEmailDealerResDto'
+      summary: send Email link
+      tags:
+      - admin
   /fix-grammer:
     post:
       consumes:

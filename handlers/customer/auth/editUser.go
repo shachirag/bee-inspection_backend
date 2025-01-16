@@ -53,13 +53,13 @@ func UpdateCustomer(c *fiber.Ctx) error {
 	var selectedEntity interface{}
 	if middlewareData.Position == "dealer" {
 		selectedColl = dealerColl
-		selectedEntity = &dealer 
+		selectedEntity = &dealer
 	} else if middlewareData.Position == "masterAgent" {
 		selectedColl = masterAgentColl
-		selectedEntity = &masterAgent 
+		selectedEntity = &masterAgent
 	} else {
 		selectedColl = customerColl
-		selectedEntity = &customer 
+		selectedEntity = &customer
 	}
 
 	filter := bson.M{"_id": middlewareData.Id}
@@ -121,8 +121,10 @@ func UpdateCustomer(c *fiber.Ctx) error {
 		},
 	}
 
-	if selectedEntity.(*entity.NewUserEntity).Role != "admin" {
-		update["$set"].(bson.M)["pinNumber"] = data.PinNumber
+	if selectedEntity.(*entity.NewUserEntity).Position != nil {
+		if *selectedEntity.(*entity.NewUserEntity).Position != "admin" {
+			update["$set"].(bson.M)["pinNumber"] = data.PinNumber
+		}
 	}
 
 	session, err := database.GetMongoClient().StartSession()

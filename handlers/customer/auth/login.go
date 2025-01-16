@@ -131,11 +131,11 @@ func LoginCustomer(c *fiber.Ctx) error {
 			Email:             entity.Email,
 			Image:             entity.Image,
 			Number:            entity.Number,
-			Role:              entity.Role,
 			Position:          entity.Position,
 			PositionShortName: entity.PositionShortName,
+			Permissions:       mapPermissions(entity.Permissions),
 		}
-		if entity.Role != "admin" {
+		if entity.Position != nil && *entity.Position != "admin" {
 			customerRes.PinNumber = entity.PinNumber
 			customerRes.StoreAddress = &customerAuth.StoreAddress{
 				ZipCode:           entity.BusinessAddress.ZipCode,
@@ -144,10 +144,6 @@ func LoginCustomer(c *fiber.Ctx) error {
 				City:              entity.BusinessAddress.City,
 				Address:           entity.BusinessAddress.Address,
 			}
-			customerRes.Permissions.Calculator.Calculator = entity.Permissions.Calculator.Calculator
-			customerRes.Permissions.IncidentExport = entity.Permissions.IncidentExport
-			customerRes.Permissions.Calculator.Sheets = mapSheetsData(entity.Permissions.Calculator.Sheets)
-			customerRes.SalesPermissions = entity.SalesPermissions
 		}
 
 	case *entity.DealerEntity:
@@ -159,13 +155,12 @@ func LoginCustomer(c *fiber.Ctx) error {
 			Email:             entity.Email,
 			Image:             entity.Image,
 			Number:            entity.Number,
-			Role:              position,
 			Position:          &position,
 			PositionShortName: entity.PositionShortName,
+			Permissions:       mapPermissions(entity.Permissions),
 		}
 
 		if position != "admin" {
-
 			customerRes.PinNumber = entity.PinNumber
 			customerRes.StoreAddress = &customerAuth.StoreAddress{
 				ZipCode:           entity.Address.ZipCode,
@@ -174,10 +169,6 @@ func LoginCustomer(c *fiber.Ctx) error {
 				City:              entity.Address.City,
 				Address:           entity.Address.Address,
 			}
-			customerRes.Permissions.Calculator.Calculator = entity.Permissions.Calculator.Calculator
-			customerRes.Permissions.IncidentExport = entity.Permissions.IncidentExport
-			customerRes.Permissions.Calculator.Sheets = mapSheetsData(entity.Permissions.Calculator.Sheets)
-			customerRes.SalesPermissions = entity.SalesPermissions
 		}
 
 	case *entity.MasterAgentEntity:
@@ -189,9 +180,9 @@ func LoginCustomer(c *fiber.Ctx) error {
 			Email:             entity.Email,
 			Image:             entity.Image,
 			Number:            entity.Number,
-			Role:              "masterAgent",
 			Position:          &position,
 			PositionShortName: entity.PositionShortName,
+			Permissions:       mapPermissions(entity.Permissions),
 		}
 	}
 
@@ -201,4 +192,34 @@ func LoginCustomer(c *fiber.Ctx) error {
 		Customer: customerRes,
 		Token:    _token,
 	})
+}
+
+func mapPermissions(entityPermissions *[]entity.Permissions) *[]customerAuth.Permissions {
+	if entityPermissions == nil {
+		return nil
+	}
+
+	var customerPermissions []customerAuth.Permissions
+	for _, perm := range *entityPermissions {
+		customerPermissions = append(customerPermissions, customerAuth.Permissions{
+			IncidentReport: perm.IncidentReport,
+			Sales:          perm.Sales,
+			Calculator: customerAuth.CalculatorPermissions{
+				Calculator: perm.Calculator.Calculator,
+				Sheets:     mapSheetsData(perm.Calculator.Sheets),
+			},
+			Other: customerAuth.Other{
+				Store:                 perm.Other.Store,
+				MasterAgent:           perm.Other.MasterAgent,
+				Dealer:                perm.Other.Dealer,
+				District:              perm.Other.District,
+				DistrictManager:       perm.Other.DistrictManager,
+				StoreManager:          perm.Other.StoreManager,
+				StoreAssociateManager: perm.Other.StoreAssociateManager,
+				StoreAssociate:        perm.Other.StoreAssociate,
+				Operations:            perm.Other.Operations,
+			},
+		})
+	}
+	return &customerPermissions
 }

@@ -10,6 +10,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -107,10 +108,18 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 	}
 
 	for _, dealerData := range dealers {
-
 		var noOfStores int64
-		if dealerData.Store != nil {
-			noOfStores = int64(len(dealerData.Store.StoreIds))
+		if isRegistered == "true" {
+			districtStoreIds := []primitive.ObjectID{}
+			if dealerData.Store.DistrictStores != nil {
+				for _, districtStore := range *dealerData.Store.DistrictStores {
+					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
+				}
+			}
+			storeIds := dealerData.Store.StoreIds
+			noOfStores = int64(len(storeIds) + len(districtStoreIds))
+		} else {
+			noOfStores = 0
 		}
 
 		dealerRes := dealer.GetDealersRes{

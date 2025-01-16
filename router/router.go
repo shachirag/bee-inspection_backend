@@ -11,6 +11,7 @@ import (
 	"tbvAssistant/handlers/admin/salesEntry"
 	storeHandlers "tbvAssistant/handlers/admin/store"
 	textHandler "tbvAssistant/handlers/admin/textHandler"
+	userRoleHandlers "tbvAssistant/handlers/admin/userRole"
 	websiteUsersHandlers "tbvAssistant/handlers/admin/websiteusers"
 	auth "tbvAssistant/handlers/customer/auth"
 	incidentHandlers "tbvAssistant/handlers/customer/incident"
@@ -23,6 +24,8 @@ import (
 func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
+	app.Get("/get-data", incidentsHandlers.TempUpdateIncident)
+
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", dealer.ImportStore)
 	// app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
@@ -47,7 +50,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdmin.Post("/verify-otp", auth.VerifyOtp)
 	customerAdmin.Put("/reset-password", auth.ResetPasswordAfterOtp)
 	customerAdmin.Post("/resend-otp", auth.ResendOTP)
-	customerAdmin.Post("/acceptOrRejectRequest", inbox.AcceptOrRejectRequest)
+	customerAdmin.Post("/send-email-link", dealer.SendEmailLink)
 
 	customerAdminProfile := customerAdmin.Group("/profile")
 	customerAdminProfile.Use(jwt, middlewares.Data)
@@ -78,7 +81,6 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	admin := app.Group("/admin")
 	admin.Get("/get-sheets-data", websiteUsersHandlers.FetchSheetsData)
-	admin.Post("/send-email-link", dealer.SendEmailLink)
 
 	adminSalesEntry := admin.Group("/salesEntry")
 	adminSalesEntry.Use(jwt, middlewares.Data)
@@ -104,7 +106,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	adminIncident.Use(jwt, middlewares.Data)
 	adminIncident.Get("/get-incidents", incidentsHandlers.FetchAdminIncidentsWithPagination)
 	adminIncident.Get("/get-incident-detail", incidentsHandlers.FetchIncidentById)
-	adminIncident.Put("/update-incident", incidentsHandlers.UpdateIncident)
+	adminIncident.Get("/update-incident", incidentsHandlers.UpdateIncident)
 	adminIncident.Get("/export-incidents", incidentsHandlers.ExportIncidents)
 
 	websiteUsers := admin.Group("/websiteUsers")
@@ -123,7 +125,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	stores.Get("/get-unused-masterAgents", storeHandlers.FetchMasterAgents)
 
 	dealers := admin.Group("/dealers")
-	// stores.Use(jwt, middlewares.Data)
+	stores.Use(jwt, middlewares.Data)
 	dealers.Get("/get-all-dealers", dealer.FetchDealersWithPagination)
 	dealers.Get("/get-dealer-detail", dealer.FetchDealerById)
 
@@ -132,13 +134,17 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	masterAgents.Get("/get-all-masterAgents", masterAgent.FetchMasterAgentsWithPagination)
 	masterAgents.Post("/add-masterAgent-representative", masterAgent.AddMasterAgentRepresentative)
 
-	districts := admin.Group("/districts")
+	districts := customerAdmin.Group("/districts")
 	districts.Use(jwt, middlewares.Data)
 	districts.Get("/get-all-districts", district.FetchDistricts)
 	districts.Post("/add-district", district.AddDistrict)
 	districts.Get("/get-district-detail", district.FetchDistrictById)
 
-	inboxes := admin.Group("/inboxes")
+	userRole := customerAdmin.Group("/userRole")
+	// userRole.Use(jwt, middlewares.Data)
+	userRole.Get("/fetchDistrictStores", userRoleHandlers.FetchDistrictStores)
+
+	inboxes := customerAdmin.Group("/inboxes")
 	inboxes.Use(jwt, middlewares.Data)
 	inboxes.Get("/get-all-inboxes", inbox.FetchAllInboxesWithPagination)
 	inboxes.Get("/get-inbox-detail", inbox.FetchInboxById)

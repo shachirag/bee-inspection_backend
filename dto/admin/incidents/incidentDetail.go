@@ -22,7 +22,6 @@ type UserInfo struct {
 	Email             string  `json:"email" bson:"email"`
 	Image             string  `json:"image" bson:"image"`
 	Number            string  `json:"number" bson:"number"`
-	Role              string  `json:"role" bson:"role"`
 	Position          *string `json:"position,omitempty" bson:"position,omitempty"`
 	PositionShortName *string `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	Store             *Store  `json:"store,omitempty" bson:"store,omitempty"`

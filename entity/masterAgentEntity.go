@@ -19,11 +19,13 @@ type MasterAgentEntity struct {
 	Number            string            `json:"number" bson:"number"`
 	PinNumber         *string           `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	PositionShortName *string           `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
+	Position          *string           `json:"position,omitempty" bson:"position,omitempty"`
 	Email             string            `json:"email" bson:"email"`
 	MasterAgentRep    *[]MasterAgentRep `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
-	TspId             int64             `json:"tspId" bson:"tspId"`
 	Store             *StoreMasterAgent `json:"store,omitempty" bson:"store,omitempty"`
 	IsRegistered      bool              `json:"isRegistered,omitempty" bson:"isRegistered,omitempty"`
+	Permissions       *[]Permissions    `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	Status            string            `json:"status" bson:"status"`
 	CreatedAt         time.Time         `json:"createdAt" bson:"createdAt"`
 	UpdatedAt         time.Time         `json:"updatedAt" bson:"updatedAt"`
 }

@@ -86,7 +86,6 @@ func FetchIncidentById(c *fiber.Ctx) error {
 				Email:             user.Email,
 				Image:             user.Image,
 				Number:            user.Number,
-				Role:              user.Role,
 				Position:          user.Position,
 				PositionShortName: user.PostionShortName,
 				ZipCode:           user.ZipCode,

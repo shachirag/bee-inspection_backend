@@ -82,12 +82,23 @@ func FetchDealerById(c *fiber.Ctx) error {
 			ZipCode:           dealerData.Address.ZipCode,
 		}
 		if dealerData.Store != nil {
-			storeDetails, err = fetchStoresByIds(dealerData.Store.StoreIds)
-			if err != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(dealer.DealerDetailResDto{
-					Status:  false,
-					Message: "Failed to fetch store details: " + err.Error(),
-				})
+			districtStoreIds := []primitive.ObjectID{}
+			if dealerData.Store.DistrictStores != nil {
+				for _, districtStore := range *dealerData.Store.DistrictStores {
+					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
+				}
+			}
+			storeIds := dealerData.Store.StoreIds
+
+			combinedStoreIds := append(districtStoreIds, storeIds...)
+			if len(combinedStoreIds) > 0 {
+				storeDetails, err = fetchStoresByIds(combinedStoreIds)
+				if err != nil {
+					return c.Status(fiber.StatusInternalServerError).JSON(dealer.DealerDetailResDto{
+						Status:  false,
+						Message: "Failed to fetch store details: " + err.Error(),
+					})
+				}
 			}
 		}
 	case "masterAgent":

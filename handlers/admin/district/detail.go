@@ -19,7 +19,7 @@ import (
 // @Param districtId query string true "districtId"
 // @Produce json
 // @Success 200 {object} district.DistrictDetailResDto
-// @Router /admin/districts/get-district-detail [get]
+// @Router /customerAdmin/district/get-district-detail [get]
 func FetchDistrictById(c *fiber.Ctx) error {
 	districtId := c.Query("districtId", "")
 	if districtId == "" {
