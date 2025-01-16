@@ -124,14 +124,6 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 	var permissions *[]customerAuth.Permissions
 	switch *data.Position {
 	case "dealer":
-		dealerAuthFilter := bson.M{"_id": storeData.Id}
-		dealerResult := database.GetCollection("dealer").FindOne(ctx, dealerAuthFilter)
-		if dealerResult.Err() == mongo.ErrNoDocuments {
-			return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
-				Status:  false,
-				Message: "Dealer not found for the provided store ID",
-			})
-		}
 		dealerColl := database.GetCollection("dealer")
 		filter := bson.M{
 			"email":     strings.ToLower(data.Email),
@@ -156,6 +148,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		dealerFilter := bson.M{
 			"email": smallEmail,
 		}
+		
 		result := database.GetCollection("dealer").FindOne(ctx, dealerFilter)
 		if result.Err() != nil {
 			if result.Err() == mongo.ErrNoDocuments {
@@ -179,6 +172,33 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 				Message: "Failed to decode dealer data: " + err.Error(),
 			})
 		}
+
+		isAuthorized := false
+		if dealerEntityData.Store != nil {
+			for _, storeId := range dealerEntityData.Store.StoreIds {
+				if storeId == storeData.Id {
+					isAuthorized = true
+					break
+				}
+			}
+
+			if !isAuthorized && dealerEntityData.Store.DistrictStores != nil {
+				for _, districtStore := range *dealerEntityData.Store.DistrictStores {
+					if districtStore.Id == storeData.Id {
+						isAuthorized = true
+						break
+					}
+				}
+			}
+		}
+
+		if !isAuthorized {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: fmt.Sprintf("%s not found for the provided store ID", *data.Position),
+			})
+		}
+
 		dealerEntity := subEntity.DealerSubEntity{
 			FirstName: data.FirstName,
 			LastName:  data.LastName,
@@ -201,14 +221,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		permissions = mapPermissions(dealerEntityData.Permissions)
 	case "masterAgent":
 		masterAgentColl := database.GetCollection("masterAgent")
-		masterAgentAuthFilter := bson.M{"_id": storeData.Id}
-		masterAgentResult := masterAgentColl.FindOne(ctx, masterAgentAuthFilter)
-		if masterAgentResult.Err() == mongo.ErrNoDocuments {
-			return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
-				Status:  false,
-				Message: "MasterAgent not found for the provided store ID",
-			})
-		}
+
 		filter := bson.M{
 			"email":     strings.ToLower(data.Email),
 			"isDeleted": false,
@@ -252,6 +265,24 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 				Message: "Failed to decode master agent data: " + err.Error(),
 			})
 		}
+
+		isAuthorized := false
+		if masterAgentEntityData.Store != nil {
+			for _, storeId := range masterAgentEntityData.Store.StoreIds {
+				if storeId == storeData.Id {
+					isAuthorized = true
+					break
+				}
+			}
+		}
+
+		if !isAuthorized {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: fmt.Sprintf("%s not found for the provided store ID", *data.Position),
+			})
+		}
+
 		masterAgentEntity := subEntity.MasterAgentSubEntity{
 			FirstName: data.FirstName,
 			LastName:  data.LastName,
@@ -274,17 +305,6 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		permissions = mapPermissions(masterAgentEntityData.Permissions)
 	default:
 		userColl := database.GetCollection("user")
-		userAuthFilter := bson.M{
-			"_id": storeData.Id,
-		}
-
-		userResult := userColl.FindOne(ctx, userAuthFilter)
-		if userResult.Err() == mongo.ErrNoDocuments {
-			return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
-				Status:  false,
-				Message: fmt.Sprintf("%s not found for the provided store ID", *data.Position),
-			})
-		}
 
 		filter := bson.M{
 			"email":     strings.ToLower(data.Email),
@@ -329,6 +349,33 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 				Message: "Failed to decode user data: " + err.Error(),
 			})
 		}
+
+		isAuthorized := false
+		if userData.StoreInformation != nil {
+			for _, storeId := range userData.StoreInformation.StoreIds {
+				if storeId == storeData.Id {
+					isAuthorized = true
+					break
+				}
+			}
+
+			if !isAuthorized && userData.StoreInformation.DistrictStores != nil {
+				for _, districtStore := range *userData.StoreInformation.DistrictStores {
+					if districtStore.Id == storeData.Id {
+						isAuthorized = true
+						break
+					}
+				}
+			}
+		}
+
+		if !isAuthorized {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
+				Status:  false,
+				Message: fmt.Sprintf("%s not found for the provided store ID", *data.Position),
+			})
+		}
+
 		customerEntity := subEntity.NewUserSubEntity{
 			FirstName:       data.FirstName,
 			LastName:        data.LastName,
