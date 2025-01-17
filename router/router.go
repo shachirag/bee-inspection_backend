@@ -130,7 +130,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	dealers.Get("/get-dealer-detail", dealer.FetchDealerById)
 
 	masterAgents := admin.Group("/masterAgents")
-	// masterAgents.Use(jwt, middlewares.Data)
+	masterAgents.Use(jwt, middlewares.Data)
 	masterAgents.Get("/get-all-masterAgents", masterAgent.FetchMasterAgentsWithPagination)
 	masterAgents.Post("/add-masterAgent-representative", masterAgent.AddMasterAgentRepresentative)
 

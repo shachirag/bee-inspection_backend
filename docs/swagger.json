@@ -3187,6 +3187,9 @@
                     "type": "string"
                 },
                 "mainTspId": {
+                    "type": "integer"
+                },
+                "officeAddress": {
                     "type": "string"
                 },
                 "otp": {
@@ -3202,6 +3205,9 @@
                     "type": "string"
                 },
                 "position": {
+                    "type": "string"
+                },
+                "whatsweb": {
                     "type": "string"
                 }
             }

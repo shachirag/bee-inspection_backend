@@ -15,6 +15,8 @@ type SignupVerifyOtpReqDto struct {
 	FirstName       string   `json:"firstName" bson:"firstName"`
 	LastName        string   `json:"lastName" bson:"lastName"`
 	Email           string   `json:"email" bson:"email"`
+	OfficeAddress   *string  `json:"officeAddress" bson:"officeAddress"`
+	Whatsweb        *string  `json:"whatsweb" bson:"whatsweb"`
 	Number          string   `json:"phoneNumber" bson:"phoneNumber"`
 	PinNumber       *string  `json:"pinNumber" bson:"pinNumber"`
 	Position        *string  `json:"position,omitempty" bson:"position,omitempty"`

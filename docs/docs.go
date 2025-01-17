@@ -3194,6 +3194,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "mainTspId": {
+                    "type": "integer"
+                },
+                "officeAddress": {
                     "type": "string"
                 },
                 "otp": {
@@ -3209,6 +3212,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "position": {
+                    "type": "string"
+                },
+                "whatsweb": {
                     "type": "string"
                 }
             }

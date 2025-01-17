@@ -216,6 +216,8 @@ definitions:
       lastName:
         type: string
       mainTspId:
+        type: integer
+      officeAddress:
         type: string
       otp:
         type: string
@@ -226,6 +228,8 @@ definitions:
       pinNumber:
         type: string
       position:
+        type: string
+      whatsweb:
         type: string
     type: object
   customerAuth.SignupVerifyOtpResDto:
