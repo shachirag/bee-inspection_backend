@@ -41,6 +41,8 @@ func SendEmailLink(c *fiber.Ctx) error {
 		})
 	}
 
+	// middlewareData := middleware.GetMiddlewareData(c)
+
 	encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
 	encodedRole := base64.StdEncoding.EncodeToString([]byte(data.Role))
 	emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
@@ -256,6 +258,9 @@ func SendEmailLink(c *fiber.Ctx) error {
 			StoreInformation: &entity.StoreInformation{
 				StoreIds:       storeIds,
 				DistrictStores: &districtStores,
+			},
+			ComesUnder: entity.ComesUnder{
+				// AdminId: &middlewareData.Id,
 			},
 			Position:          &data.Role,
 			PositionShortName: &positionShortName,

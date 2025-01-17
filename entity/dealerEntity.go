@@ -25,7 +25,6 @@ type DealerEntity struct {
 	Status            string         `json:"status" bson:"status"`
 	Permissions       *[]Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
 	Address           *Address       `json:"address,omitempty" bson:"address,omitempty"`
-	CreatedBy         CreatedBy      `json:"createdBy" bson:"createdBy"`
 	AcceptedBy        *AcceptedBy    `json:"acceptedBy,omitempty" bson:"acceptedBy,omitempty"`
 	RejectedBy        *RejectedBy    `json:"rejectedBy,omitempty" bson:"rejectedBy,omitempty"`
 	CreatedAt         time.Time      `json:"createdAt" bson:"createdAt"`

@@ -7,15 +7,15 @@ import (
 )
 
 type NewUserEntity struct {
-	Id                string      `json:"id" bson:"_id"`
-	FirstName         string      `json:"firstName" bson:"firstName"`
-	LastName          string      `json:"lastName" bson:"lastName"`
-	Email             string      `json:"email" bson:"email"`
-	Image             string      `json:"image" bson:"image"`
-	Number            string      `json:"number" bson:"number"`
-	Status            string      `json:"status" bson:"status"`
-	IsDeleted         bool        `json:"isDeleted" bson:"isDeleted"`
-	IsRegistered      bool        `json:"isRegistered" bson:"isRegistered"`
+	Id           string `json:"id" bson:"_id"`
+	FirstName    string `json:"firstName" bson:"firstName"`
+	LastName     string `json:"lastName" bson:"lastName"`
+	Email        string `json:"email" bson:"email"`
+	Image        string `json:"image" bson:"image"`
+	Number       string `json:"number" bson:"number"`
+	Status       string `json:"status" bson:"status"`
+	IsDeleted    bool   `json:"isDeleted" bson:"isDeleted"`
+	IsRegistered bool   `json:"isRegistered" bson:"isRegistered"`
 	// Role              string      `json:"role" bson:"role"`
 	AcceptedBy        *AcceptedBy `json:"acceptedBy,omitempty" bson:"acceptedBy,omitempty"`
 	RejectedBy        *RejectedBy `json:"rejectedBy,omitempty" bson:"rejectedBy,omitempty"`
