@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"tbvAssistant/database"
@@ -271,6 +272,7 @@ func processDealer(sessCtx context.Context, data customerAuth.SignupVerifyOtpReq
 	filter := bson.M{
 		"email":     strings.ToLower(data.Email),
 		"isDeleted": false,
+		"status":    "accepted",
 	}
 
 	exists, err := dealerColl.CountDocuments(sessCtx, filter)
@@ -282,7 +284,7 @@ func processDealer(sessCtx context.Context, data customerAuth.SignupVerifyOtpReq
 		return "", "", nil, nil, errors.New("email is already in use")
 	}
 
-	dealerFilter := bson.M{"email": strings.ToLower(data.Email)}
+	dealerFilter := bson.M{"email": strings.ToLower(data.Email), "isDeleted": false}
 	result := dealerColl.FindOne(sessCtx, dealerFilter)
 	if result.Err() != nil {
 		if result.Err() == mongo.ErrNoDocuments {
@@ -295,7 +297,7 @@ func processDealer(sessCtx context.Context, data customerAuth.SignupVerifyOtpReq
 	if err := result.Decode(&dealerEntityData); err != nil {
 		return "", "", nil, nil, err
 	}
-
+	fmt.Println("dealerEntityData", dealerEntityData)
 	// // Authorization logic
 	// isAuthorized := isStoreAuthorized(dealerEntityData.Store, storeData.Id)
 	// if !isAuthorized {
@@ -312,7 +314,7 @@ func processDealer(sessCtx context.Context, data customerAuth.SignupVerifyOtpReq
 		UpdatedAt: time.Now().UTC(),
 	}
 
-	_, err = dealerColl.UpdateOne(sessCtx, bson.M{"email": strings.ToLower(data.Email)}, bson.M{"$set": dealerEntity}, options.Update().SetUpsert(true))
+	_, err = dealerColl.UpdateOne(sessCtx, bson.M{"email": strings.ToLower(data.Email), "isDeleted": false}, bson.M{"$set": dealerEntity}, options.Update().SetUpsert(true))
 	if err != nil {
 		return "", "", nil, nil, err
 	}
@@ -325,6 +327,7 @@ func processMasterAgent(sessCtx context.Context, data customerAuth.SignupVerifyO
 	filter := bson.M{
 		"email":     strings.ToLower(data.Email),
 		"isDeleted": false,
+		"status":    "accepted",
 	}
 
 	exists, err := masterAgentColl.CountDocuments(sessCtx, filter)
@@ -371,7 +374,7 @@ func processMasterAgent(sessCtx context.Context, data customerAuth.SignupVerifyO
 		UpdatedAt: time.Now().UTC(),
 	}
 
-	_, err = masterAgentColl.UpdateOne(sessCtx, bson.M{"email": strings.ToLower(data.Email)}, bson.M{"$set": masterAgentEntity}, options.Update().SetUpsert(true))
+	_, err = masterAgentColl.UpdateOne(sessCtx, bson.M{"email": strings.ToLower(data.Email), "isDeleted": false}, bson.M{"$set": masterAgentEntity}, options.Update().SetUpsert(true))
 	if err != nil {
 		return "", "", nil, nil, err
 	}
@@ -384,6 +387,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 	filter := bson.M{
 		"email":     strings.ToLower(data.Email),
 		"isDeleted": false,
+		"status":    "accepted",
 	}
 
 	exists, err := userColl.CountDocuments(sessCtx, filter)
@@ -424,7 +428,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		UpdatedAt:       time.Now().UTC(),
 	}
 
-	_, err = userColl.UpdateOne(sessCtx, bson.M{"email": strings.ToLower(data.Email)}, bson.M{"$set": customerEntity}, options.Update().SetUpsert(true))
+	_, err = userColl.UpdateOne(sessCtx, bson.M{"email": strings.ToLower(data.Email), "isDeleted": false}, bson.M{"$set": customerEntity}, options.Update().SetUpsert(true))
 	if err != nil {
 		return "", "", nil, nil, err
 	}

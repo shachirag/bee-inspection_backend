@@ -29,8 +29,8 @@ func ForgotPassword(c *fiber.Ctx) error {
 		userColl            = database.GetCollection("user")
 		otpColl             = database.GetCollection("otp")
 		data                customerAuth.CustomerForgotPasswordReqDto
-		dealerCustomer      entity.DealerEntity     
-		masterAgentCustomer entity.MasterAgentEntity 
+		dealerCustomer      entity.DealerEntity
+		masterAgentCustomer entity.MasterAgentEntity
 		userCustomer        entity.NewUserEntity
 	)
 
@@ -44,7 +44,7 @@ func ForgotPassword(c *fiber.Ctx) error {
 
 	smallEmail := strings.ToLower(data.Email)
 
-	filter := bson.M{"email": smallEmail, "isDeleted": false}
+	filter := bson.M{"email": smallEmail, "isDeleted": false, "status": "accepted"}
 	err = dealerColl.FindOne(ctx, filter).Decode(&dealerCustomer)
 	if err == nil {
 		return handleOtpGenerationAndEmail(smallEmail, dealerCustomer.FirstName+" "+dealerCustomer.LastName, otpColl, c, "dealer")

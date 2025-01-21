@@ -69,19 +69,196 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 	defer session.EndSession(ctx)
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-		var updateErr error
+		var (
+			storeFilter bson.M
+			storeUpdate bson.M
+		)
 
 		switch data.Role {
 		case "dealer":
-			updateErr = updateDealerData(sessCtx, inboxData.UserId, data.Status, middlewareData)
-		case "masterAgent":
-			updateErr = updateMasterAgentData(sessCtx, inboxData.UserId, data.Status, middlewareData)
-		default:
-			updateErr = updateUserData(sessCtx, inboxData.UserId, data.Status, middlewareData)
-		}
+			dealerEntity, updateErr := updateDealerData(sessCtx, inboxData.UserId, data.Status, middlewareData)
+			if updateErr != nil {
+				return nil, updateErr
+			}
 
-		if updateErr != nil {
-			return nil, updateErr
+			cursor, err := database.GetCollection("user").Find(ctx, bson.M{"comesUnder.dealerId": dealerEntity.Id})
+			if err != nil {
+				return nil, errors.New("failed to fetch users: " + err.Error())
+			}
+			defer cursor.Close(ctx)
+
+			districtManagerIds := []string{}
+			storeManagerIds := []string{}
+			storeAssociateManagerIds := []string{}
+			storeAssociateIds := []string{}
+			operationsIds := []string{}
+
+			for cursor.Next(ctx) {
+				var userEntity entity.NewUserEntity
+				if err := cursor.Decode(&userEntity); err != nil {
+					return nil, errors.New("failed to decode user data: " + err.Error())
+				}
+
+				if userEntity.Position != nil {
+					switch *userEntity.Position {
+					case "districtManager":
+						districtManagerIds = append(districtManagerIds, userEntity.Id)
+					case "storeManager":
+						storeManagerIds = append(storeManagerIds, userEntity.Id)
+					case "storeAssociateManager":
+						storeAssociateManagerIds = append(storeAssociateManagerIds, userEntity.Id)
+					case "storeAssociate":
+						storeAssociateIds = append(storeAssociateIds, userEntity.Id)
+					case "operations":
+						operationsIds = append(operationsIds, userEntity.Id)
+					}
+				}
+			}
+
+			if err := cursor.Err(); err != nil {
+				return nil, errors.New("cursor error: " + err.Error())
+			}
+
+			storeFilter = bson.M{
+				"": "",
+			}
+
+			storeUpdate = bson.M{
+				"$set": bson.M{
+					"districtManagers":       districtManagerIds,
+					"storeManagers":          storeManagerIds,
+					"storeAssociateManagers": storeAssociateManagerIds,
+					"storeAssociates":        storeAssociateIds,
+					"operations":             operationsIds,
+				},
+			}
+		case "masterAgent":
+			masterAgentEntity, updateErr := updateMasterAgentData(sessCtx, inboxData.UserId, data.Status, middlewareData)
+			if updateErr != nil {
+				return nil, updateErr
+			}
+
+			cursor, err := database.GetCollection("user").Find(ctx, bson.M{"comesUnder.masterAgentId": masterAgentEntity.Id})
+			if err != nil {
+				return nil, errors.New("failed to fetch users: " + err.Error())
+			}
+			defer cursor.Close(ctx)
+
+			districtManagerIds := []string{}
+			storeManagerIds := []string{}
+			storeAssociateManagerIds := []string{}
+			storeAssociateIds := []string{}
+			operationsIds := []string{}
+
+			for cursor.Next(ctx) {
+				var userEntity entity.NewUserEntity
+				if err := cursor.Decode(&userEntity); err != nil {
+					return nil, errors.New("failed to decode user data: " + err.Error())
+				}
+
+				if userEntity.Position != nil {
+					switch *userEntity.Position {
+					case "districtManager":
+						districtManagerIds = append(districtManagerIds, userEntity.Id)
+					case "storeManager":
+						storeManagerIds = append(storeManagerIds, userEntity.Id)
+					case "storeAssociateManager":
+						storeAssociateManagerIds = append(storeAssociateManagerIds, userEntity.Id)
+					case "storeAssociate":
+						storeAssociateIds = append(storeAssociateIds, userEntity.Id)
+					case "operations":
+						operationsIds = append(operationsIds, userEntity.Id)
+					}
+				}
+			}
+
+			if err := cursor.Err(); err != nil {
+				return nil, errors.New("cursor error: " + err.Error())
+			}
+
+			storeFilter = bson.M{
+				"": "",
+			}
+
+			storeUpdate = bson.M{
+				"$set": bson.M{
+					"districtManagers":       districtManagerIds,
+					"storeManagers":          storeManagerIds,
+					"storeAssociateManagers": storeAssociateManagerIds,
+					"storeAssociates":        storeAssociateIds,
+					"operations":             operationsIds,
+				},
+			}
+		default:
+			userEntity, updateErr := updateUserData(sessCtx, inboxData.UserId, data.Status, middlewareData)
+			if updateErr != nil {
+				return nil, updateErr
+			}
+
+			var userId string
+			if userEntity.Position != nil && *userEntity.Position == "districtManager" {
+				userId = userEntity.Id
+			} else if userEntity.Position != nil && *userEntity.Position == "storeManager" {
+				userId = userEntity.Id
+			} else if userEntity.Position != nil && *userEntity.Position == "storeAssociateManager" {
+				userId = userEntity.Id
+			} else if userEntity.Position != nil && *userEntity.Position == "storeAssociate" {
+				userId = userEntity.Id
+			} else if userEntity.Position != nil && *userEntity.Position == "operations" {
+				userId = userEntity.Id
+			}
+
+			cursor, err := database.GetCollection("user").Find(ctx, bson.M{"comesUnder.masterAgentId": userId})
+			if err != nil {
+				return nil, errors.New("failed to fetch users: " + err.Error())
+			}
+			defer cursor.Close(ctx)
+
+			districtManagerIds := []string{}
+			storeManagerIds := []string{}
+			storeAssociateManagerIds := []string{}
+			storeAssociateIds := []string{}
+			operationsIds := []string{}
+
+			for cursor.Next(ctx) {
+				var userEntity entity.NewUserEntity
+				if err := cursor.Decode(&userEntity); err != nil {
+					return nil, errors.New("failed to decode user data: " + err.Error())
+				}
+
+				if userEntity.Position != nil {
+					switch *userEntity.Position {
+					case "districtManager":
+						districtManagerIds = append(districtManagerIds, userEntity.Id)
+					case "storeManager":
+						storeManagerIds = append(storeManagerIds, userEntity.Id)
+					case "storeAssociateManager":
+						storeAssociateManagerIds = append(storeAssociateManagerIds, userEntity.Id)
+					case "storeAssociate":
+						storeAssociateIds = append(storeAssociateIds, userEntity.Id)
+					case "operations":
+						operationsIds = append(operationsIds, userEntity.Id)
+					}
+				}
+			}
+
+			if err := cursor.Err(); err != nil {
+				return nil, errors.New("cursor error: " + err.Error())
+			}
+
+			storeFilter = bson.M{
+				"": "",
+			}
+
+			storeUpdate = bson.M{
+				"$set": bson.M{
+					"districtManagers":       districtManagerIds,
+					"storeManagers":          storeManagerIds,
+					"storeAssociateManagers": storeAssociateManagerIds,
+					"storeAssociates":        storeAssociateIds,
+					"operations":             operationsIds,
+				},
+			}
 		}
 
 		inboxFilter := bson.M{
@@ -97,6 +274,11 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 		_, err := database.GetCollection("inbox").UpdateOne(sessCtx, inboxFilter, inboxUpdate)
 		if err != nil {
 			return nil, errors.New("failed to update inbox" + err.Error())
+		}
+
+		_, err = database.GetCollection("store").UpdateOne(sessCtx, storeFilter, storeUpdate)
+		if err != nil {
+			return nil, errors.New("failed to update store" + err.Error())
 		}
 
 		return nil, nil
@@ -132,8 +314,18 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 	})
 }
 
-func updateDealerData(ctx context.Context, id string, status string, data middleware.MiddlwareDto) error {
+func updateDealerData(ctx context.Context, id string, status string, data middleware.MiddlwareDto) (*entity.DealerEntity, error) {
 	filter := bson.M{"_id": id}
+
+	var dealerEntity entity.DealerEntity
+	err := database.GetCollection("dealer").FindOne(ctx, bson.M{"_id": id}).Decode(&dealerEntity)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, errors.New("dealer not found")
+		}
+		return nil, errors.New("failed to fetch dealer")
+	}
+
 	update := bson.M{"$set": bson.M{"status": status}}
 
 	if status == "rejected" {
@@ -151,16 +343,26 @@ func updateDealerData(ctx context.Context, id string, status string, data middle
 		}
 	}
 
-	_, err := database.GetCollection("dealer").UpdateOne(ctx, filter, update)
+	_, err = database.GetCollection("dealer").UpdateOne(ctx, filter, update)
 	if err != nil {
-		return errors.New("failed to update dealer")
+		return nil, errors.New("failed to update dealer")
 	}
 
-	return nil
+	return &dealerEntity, nil
 }
 
-func updateMasterAgentData(ctx context.Context, id string, status string, data middleware.MiddlwareDto) error {
+func updateMasterAgentData(ctx context.Context, id string, status string, data middleware.MiddlwareDto) (*entity.MasterAgentEntity, error) {
 	filter := bson.M{"_id": id}
+
+	var masterAgentEntity entity.MasterAgentEntity
+	err := database.GetCollection("masterAgent").FindOne(ctx, bson.M{"_id": id}).Decode(&masterAgentEntity)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, errors.New("masterAgent not found")
+		}
+		return nil, errors.New("failed to fetch masterAgent")
+	}
+
 	update := bson.M{"$set": bson.M{"status": status}}
 
 	if status == "rejected" {
@@ -178,16 +380,26 @@ func updateMasterAgentData(ctx context.Context, id string, status string, data m
 		}
 	}
 
-	_, err := database.GetCollection("masterAgent").UpdateOne(ctx, filter, update)
+	_, err = database.GetCollection("masterAgent").UpdateOne(ctx, filter, update)
 	if err != nil {
-		return errors.New("failed to update masterAgent")
+		return nil, errors.New("failed to update masterAgent")
 	}
 
-	return nil
+	return &masterAgentEntity, nil
 }
 
-func updateUserData(ctx context.Context, id string, status string, data middleware.MiddlwareDto) error {
+func updateUserData(ctx context.Context, id string, status string, data middleware.MiddlwareDto) (*entity.NewUserEntity, error) {
 	filter := bson.M{"_id": id}
+
+	var userEntity entity.NewUserEntity
+	err := database.GetCollection("user").FindOne(ctx, bson.M{"_id": id}).Decode(&userEntity)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, errors.New("user not found")
+		}
+		return nil, errors.New("failed to fetch user")
+	}
+
 	update := bson.M{"$set": bson.M{"status": status}}
 
 	if status == "rejected" {
@@ -205,10 +417,10 @@ func updateUserData(ctx context.Context, id string, status string, data middlewa
 		}
 	}
 
-	_, err := database.GetCollection("user").UpdateOne(ctx, filter, update)
+	_, err = database.GetCollection("user").UpdateOne(ctx, filter, update)
 	if err != nil {
-		return errors.New("failed to update user")
+		return nil, errors.New("failed to update user")
 	}
 
-	return nil
+	return &userEntity, nil
 }

@@ -7,30 +7,28 @@ import (
 )
 
 type NewUserEntity struct {
-	Id           string `json:"id" bson:"_id"`
-	FirstName    string `json:"firstName" bson:"firstName"`
-	LastName     string `json:"lastName" bson:"lastName"`
-	Email        string `json:"email" bson:"email"`
-	Image        string `json:"image" bson:"image"`
-	Number       string `json:"number" bson:"number"`
-	Status       string `json:"status" bson:"status"`
-	IsDeleted    bool   `json:"isDeleted" bson:"isDeleted"`
-	IsRegistered bool   `json:"isRegistered" bson:"isRegistered"`
-	// Role              string      `json:"role" bson:"role"`
-	AcceptedBy        *AcceptedBy `json:"acceptedBy,omitempty" bson:"acceptedBy,omitempty"`
-	RejectedBy        *RejectedBy `json:"rejectedBy,omitempty" bson:"rejectedBy,omitempty"`
-	Password          string      `json:"password" bson:"password"`
-	Position          *string     `json:"position,omitempty" bson:"position,omitempty"`
-	PositionShortName *string     `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	PinNumber         *string     `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	BusinessAddress   *Address    `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
-	// BusinessName      *string           `json:"businessName,omitempty" bson:"businessName,omitempty"`
-	NotesToAdmin     *string           `json:"notesToAdmin,omitempty" bson:"notesToAdmin,omitempty"`
-	StoreInformation *StoreInformation `json:"store,omitempty" bson:"store,omitempty"`
-	CreatedAt        time.Time         `json:"createdAt" bson:"createdAt"`
-	UpdatedAt        time.Time         `json:"updatedAt" bson:"updatedAt"`
-	Permissions      *[]Permissions    `json:"permissions,omitempty" bson:"permissions,omitempty"`
-	ComesUnder       ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
+	Id                string            `json:"id" bson:"_id"`
+	FirstName         string            `json:"firstName" bson:"firstName"`
+	LastName          string            `json:"lastName" bson:"lastName"`
+	Email             string            `json:"email" bson:"email"`
+	Image             string            `json:"image" bson:"image"`
+	Number            string            `json:"number" bson:"number"`
+	Status            string            `json:"status" bson:"status"`
+	IsDeleted         bool              `json:"isDeleted" bson:"isDeleted"`
+	IsRegistered      bool              `json:"isRegistered" bson:"isRegistered"`
+	AcceptedBy        *AcceptedBy       `json:"acceptedBy,omitempty" bson:"acceptedBy,omitempty"`
+	RejectedBy        *RejectedBy       `json:"rejectedBy,omitempty" bson:"rejectedBy,omitempty"`
+	Password          string            `json:"password" bson:"password"`
+	Position          *string           `json:"position,omitempty" bson:"position,omitempty"`
+	PositionShortName *string           `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
+	PinNumber         *string           `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	BusinessAddress   *Address          `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
+	NotesToAdmin      *string           `json:"notesToAdmin,omitempty" bson:"notesToAdmin,omitempty"`
+	StoreInformation  *StoreInformation `json:"store,omitempty" bson:"store,omitempty"`
+	CreatedAt         time.Time         `json:"createdAt" bson:"createdAt"`
+	UpdatedAt         time.Time         `json:"updatedAt" bson:"updatedAt"`
+	Permissions       *[]Permissions    `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	ComesUnder        ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
 }
 
 type ComesUnder struct {

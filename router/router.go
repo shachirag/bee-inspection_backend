@@ -50,7 +50,11 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdmin.Post("/verify-otp", auth.VerifyOtp)
 	customerAdmin.Put("/reset-password", auth.ResetPasswordAfterOtp)
 	customerAdmin.Post("/resend-otp", auth.ResendOTP)
-	customerAdmin.Post("/send-email-link", dealer.SendEmailLink)
+
+	customerAdminCommon := customerAdmin.Group("/common")
+	// customerAdminCommon.Use(jwt, middlewares.Data)
+	customerAdminCommon.Post("/send-email-link", dealer.SendEmailLink)
+	customerAdminCommon.Get("/get-permissions", dealer.FetchPermissions)
 
 	customerAdminProfile := customerAdmin.Group("/profile")
 	customerAdminProfile.Use(jwt, middlewares.Data)
@@ -141,7 +145,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	districts.Get("/get-district-detail", district.FetchDistrictById)
 
 	userRole := customerAdmin.Group("/userRole")
-	// userRole.Use(jwt, middlewares.Data)
+	userRole.Use(jwt, middlewares.Data)
 	userRole.Get("/fetchDistrictStores", userRoleHandlers.FetchDistrictStores)
 
 	inboxes := customerAdmin.Group("/inboxes")

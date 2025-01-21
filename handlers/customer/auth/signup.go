@@ -42,6 +42,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 	filter := bson.M{
 		"email":     smallEmail,
 		"isDeleted": false,
+		"status":    "accepted",
 	}
 
 	exists, err := customerColl.CountDocuments(ctx, filter)

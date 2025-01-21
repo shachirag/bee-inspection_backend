@@ -48,7 +48,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 
 	var selectedEntity interface{}
 
-	filter := bson.M{"email": smallEmail, "isDeleted": false}
+	filter := bson.M{"email": smallEmail, "isDeleted": false, "status": "accepted"}
 
 	err = customerColl.FindOne(ctx, filter).Decode(&customer)
 	if err == nil {

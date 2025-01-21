@@ -40,7 +40,7 @@ func ResetPasswordAfterOtp(c *fiber.Ctx) error {
 
 	smallEmail := strings.ToLower(data.Email)
 
-	err = dealerColl.FindOne(ctx, bson.M{"email": smallEmail, "isDeleted": false}).Decode(&dealerCustomer)
+	err = dealerColl.FindOne(ctx, bson.M{"email": smallEmail, "isDeleted": false, "status": "accepted"}).Decode(&dealerCustomer)
 	if err == nil {
 		hashedPassword, err := utils.HashPassword(data.NewPassword)
 		if err != nil {
@@ -64,7 +64,7 @@ func ResetPasswordAfterOtp(c *fiber.Ctx) error {
 		})
 	}
 
-	err = masterAgentColl.FindOne(ctx, bson.M{"email": smallEmail, "isDeleted": false}).Decode(&masterAgentCustomer)
+	err = masterAgentColl.FindOne(ctx, bson.M{"email": smallEmail, "isDeleted": false, "status": "accepted"}).Decode(&masterAgentCustomer)
 	if err == nil {
 		hashedPassword, err := utils.HashPassword(data.NewPassword)
 		if err != nil {
@@ -88,7 +88,7 @@ func ResetPasswordAfterOtp(c *fiber.Ctx) error {
 		})
 	}
 
-	err = userColl.FindOne(ctx, bson.M{"email": smallEmail, "isDeleted": false}).Decode(&userCustomer)
+	err = userColl.FindOne(ctx, bson.M{"email": smallEmail, "isDeleted": false, "status": "accepted"}).Decode(&userCustomer)
 	if err == nil {
 		hashedPassword, err := utils.HashPassword(data.NewPassword)
 		if err != nil {
