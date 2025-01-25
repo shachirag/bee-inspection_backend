@@ -20,6 +20,45 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/admin/dealer/get-all-listings": {
+            "get": {
+                "description": "Fetch dealer listings",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch dealer listings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "dealerId",
+                        "name": "dealerId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "listingType",
+                        "name": "listingType",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.GetDistrictManagerRes"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/dealer/get-dealer-detail": {
             "get": {
                 "description": "Fetch inbox detail",
@@ -1055,6 +1094,45 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/store.AddStoreResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/stores/get-all-listings": {
+            "get": {
+                "description": "Fetch store listings",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch store listings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "dealerId",
+                        "name": "dealerId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "listingType",
+                        "name": "listingType",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.GetDistrictManagerRes"
                         }
                     }
                 }
@@ -2165,6 +2243,37 @@ const docTemplate = `{
                 }
             }
         },
+        "/customerAdmin/common/get-permissions": {
+            "get": {
+                "description": "Fetch permissions",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch permissions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "role",
+                        "name": "role",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.GetPermissionsResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customerAdmin/district/get-all-districts": {
             "get": {
                 "description": "Fetch all districts with store names resolved",
@@ -2693,7 +2802,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/cutomerAdmin/send-email-link": {
+        "/cutomerAdmin/common/send-email-link": {
             "post": {
                 "description": "send Email link",
                 "consumes": [
@@ -3351,6 +3460,26 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.AllPermissions": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "type": "string"
+                },
+                "incidentReport": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "sales": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "dealer.Dealer": {
             "type": "object",
             "properties": {
@@ -3446,17 +3575,29 @@ const docTemplate = `{
                 }
             }
         },
-        "dealer.District": {
+        "dealer.DistrictManagerRes": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "firstStoreName": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
-                "storeIds": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
+                "lastName": {
+                    "type": "string"
+                },
+                "numbOfStores": {
+                    "type": "integer"
+                },
+                "number": {
+                    "type": "string"
                 }
             }
         },
@@ -3545,6 +3686,37 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.GetDistrictManagerRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.DistrictManagerRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "dealer.GetPermissionsResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/dealer.PermissionsResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "dealer.MasterAgent": {
             "type": "object",
             "properties": {
@@ -3579,26 +3751,31 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.PermissionsResponse": {
+            "type": "object",
+            "properties": {
+                "allPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.AllPermissions"
+                    }
+                },
+                "defaultPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.AllPermissions"
+                    }
+                }
+            }
+        },
         "dealer.SendEmailDealerReqDto": {
             "type": "object",
             "properties": {
-                "districts": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/dealer.District"
-                    }
-                },
                 "email": {
                     "type": "string"
                 },
                 "role": {
                     "type": "string"
-                },
-                "storeIds": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
                 }
             }
         },

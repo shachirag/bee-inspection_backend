@@ -28,7 +28,7 @@ type NewUserEntity struct {
 	CreatedAt         time.Time         `json:"createdAt" bson:"createdAt"`
 	UpdatedAt         time.Time         `json:"updatedAt" bson:"updatedAt"`
 	Permissions       *[]Permissions    `json:"permissions,omitempty" bson:"permissions,omitempty"`
-	ComesUnder        ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
+	// ComesUnder        ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
 }
 
 type ComesUnder struct {

@@ -317,6 +317,19 @@ definitions:
       zipCode:
         type: string
     type: object
+  dealer.AllPermissions:
+    properties:
+      calculator:
+        type: string
+      incidentReport:
+        items:
+          type: string
+        type: array
+      sales:
+        items:
+          type: string
+        type: array
+    type: object
   dealer.Dealer:
     properties:
       firstName:
@@ -379,14 +392,22 @@ definitions:
       totalPages:
         type: integer
     type: object
-  dealer.District:
+  dealer.DistrictManagerRes:
     properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      firstStoreName:
+        type: string
       id:
         type: string
-      storeIds:
-        items:
-          type: string
-        type: array
+      lastName:
+        type: string
+      numbOfStores:
+        type: integer
+      number:
+        type: string
     type: object
   dealer.DistrictStores:
     properties:
@@ -443,6 +464,26 @@ definitions:
       number:
         type: string
     type: object
+  dealer.GetDistrictManagerRes:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/dealer.DistrictManagerRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  dealer.GetPermissionsResDto:
+    properties:
+      data:
+        $ref: '#/definitions/dealer.PermissionsResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   dealer.MasterAgent:
     properties:
       firstName:
@@ -465,20 +506,23 @@ definitions:
       repPosition:
         type: string
     type: object
+  dealer.PermissionsResponse:
+    properties:
+      allPermissions:
+        items:
+          $ref: '#/definitions/dealer.AllPermissions'
+        type: array
+      defaultPermissions:
+        items:
+          $ref: '#/definitions/dealer.AllPermissions'
+        type: array
+    type: object
   dealer.SendEmailDealerReqDto:
     properties:
-      districts:
-        items:
-          $ref: '#/definitions/dealer.District'
-        type: array
       email:
         type: string
       role:
         type: string
-      storeIds:
-        items:
-          type: string
-        type: array
     type: object
   dealer.SendEmailDealerResDto:
     properties:
@@ -2325,6 +2369,32 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
+  /admin/dealer/get-all-listings:
+    get:
+      consumes:
+      - application/json
+      description: Fetch dealer listings
+      parameters:
+      - description: dealerId
+        in: query
+        name: dealerId
+        required: true
+        type: string
+      - description: listingType
+        in: query
+        name: listingType
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.GetDistrictManagerRes'
+      summary: Fetch dealer listings
+      tags:
+      - admin
   /admin/dealer/get-dealer-detail:
     get:
       consumes:
@@ -3011,6 +3081,32 @@ paths:
           schema:
             $ref: '#/definitions/store.AddStoreResDto'
       summary: add store
+      tags:
+      - admin
+  /admin/stores/get-all-listings:
+    get:
+      consumes:
+      - application/json
+      description: Fetch store listings
+      parameters:
+      - description: dealerId
+        in: query
+        name: dealerId
+        required: true
+        type: string
+      - description: listingType
+        in: query
+        name: listingType
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.GetDistrictManagerRes'
+      summary: Fetch store listings
       tags:
       - admin
   /admin/stores/get-all-stores:
@@ -3748,6 +3844,26 @@ paths:
       summary: add district
       tags:
       - admin
+  /customerAdmin/common/get-permissions:
+    get:
+      consumes:
+      - application/json
+      description: Fetch permissions
+      parameters:
+      - description: role
+        in: query
+        name: role
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.GetPermissionsResDto'
+      summary: Fetch permissions
+      tags:
+      - admin
   /customerAdmin/district/get-all-districts:
     get:
       consumes:
@@ -4094,7 +4210,7 @@ paths:
       summary: Verify customer OTP
       tags:
       - customer authorization
-  /cutomerAdmin/send-email-link:
+  /cutomerAdmin/common/send-email-link:
     post:
       consumes:
       - multipart/form-data

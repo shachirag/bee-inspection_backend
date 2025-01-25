@@ -19,7 +19,7 @@ type DealerEntity struct {
 	ZipCode           *string        `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	Image             string         `json:"image" bson:"image"`
 	IsRegistered      bool           `json:"isRegistered" bson:"isRegistered"`
-	ComesUnder        ComesUnder     `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
+	// ComesUnder        ComesUnder     `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
 	PositionShortName *string        `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	Position          *string        `json:"position,omitempty" bson:"position,omitempty"`
 	Store             *StoreDealer   `json:"store,omitempty" bson:"store,omitempty"`

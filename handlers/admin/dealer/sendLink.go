@@ -85,47 +85,47 @@ func SendEmailLink(c *fiber.Ctx) error {
 
 	var newEntity entity.NewUserEntity
 	var positionShortName string
-	var comesUnder entity.ComesUnder
+	// var comesUnder entity.ComesUnder
 	switch data.Role {
 	case "districtManager":
 		positionShortName = "DM"
-		comesUnder = entity.ComesUnder{
-			DealerId:      &storeData.Dealer.Id,
-			MasterAgentId: &storeData.MasterAgent.Id,
-		}
+		// comesUnder = entity.ComesUnder{
+		// 	DealerId:      &storeData.Dealer.Id,
+		// 	MasterAgentId: &storeData.MasterAgent.Id,
+		// }
 	case "storeManager":
 		positionShortName = "RSM"
-		comesUnder = entity.ComesUnder{
-			DealerId:          &storeData.Dealer.Id,
-			MasterAgentId:     &storeData.MasterAgent.Id,
-			DistrictManagerId: userData.ComesUnder.DistrictManagerId,
-		}
+		// comesUnder = entity.ComesUnder{
+		// 	DealerId:          &storeData.Dealer.Id,
+		// 	MasterAgentId:     &storeData.MasterAgent.Id,
+		// 	DistrictManagerId: userData.ComesUnder.DistrictManagerId,
+		// }
 	case "storeAssociateManager":
 		positionShortName = "RAM"
-		comesUnder = entity.ComesUnder{
-			DealerId:          &storeData.Dealer.Id,
-			MasterAgentId:     &storeData.MasterAgent.Id,
-			DistrictManagerId: userData.ComesUnder.DistrictManagerId,
-			StoreManagerId:    userData.ComesUnder.StoreManagerId,
-		}
+		// comesUnder = entity.ComesUnder{
+		// 	DealerId:          &storeData.Dealer.Id,
+		// 	MasterAgentId:     &storeData.MasterAgent.Id,
+		// 	DistrictManagerId: userData.ComesUnder.DistrictManagerId,
+		// 	StoreManagerId:    userData.ComesUnder.StoreManagerId,
+		// }
 	case "storeAssociate":
 		positionShortName = "RSA"
-		comesUnder = entity.ComesUnder{
-			MasterAgentId:           &storeData.MasterAgent.Id,
-			DistrictManagerId:       userData.ComesUnder.DistrictManagerId,
-			StoreManagerId:          userData.ComesUnder.StoreManagerId,
-			StoreAssociateManagerId: userData.ComesUnder.StoreAssociateManagerId,
-		}
+		// comesUnder = entity.ComesUnder{
+		// 	MasterAgentId:           &storeData.MasterAgent.Id,
+		// 	DistrictManagerId:       userData.ComesUnder.DistrictManagerId,
+		// 	StoreManagerId:          userData.ComesUnder.StoreManagerId,
+		// 	StoreAssociateManagerId: userData.ComesUnder.StoreAssociateManagerId,
+		// }
 	case "operations":
 		positionShortName = "OPS"
-		comesUnder = entity.ComesUnder{
-			DealerId:                &storeData.Dealer.Id,
-			MasterAgentId:           &storeData.MasterAgent.Id,
-			DistrictManagerId:       userData.ComesUnder.DistrictManagerId,
-			StoreManagerId:          userData.ComesUnder.StoreManagerId,
-			StoreAssociateManagerId: userData.ComesUnder.StoreAssociateManagerId,
-			StoreAssociateId:        userData.ComesUnder.StoreAssociateId,
-		}
+		// comesUnder = entity.ComesUnder{
+		// 	DealerId:                &storeData.Dealer.Id,
+		// 	MasterAgentId:           &storeData.MasterAgent.Id,
+		// 	DistrictManagerId:       userData.ComesUnder.DistrictManagerId,
+		// 	StoreManagerId:          userData.ComesUnder.StoreManagerId,
+		// 	StoreAssociateManagerId: userData.ComesUnder.StoreAssociateManagerId,
+		// 	StoreAssociateId:        userData.ComesUnder.StoreAssociateId,
+		// }
 	}
 
 	var districtStores []entity.DistrictStores
@@ -156,7 +156,7 @@ func SendEmailLink(c *fiber.Ctx) error {
 			StoreIds:       storeIds,
 			DistrictStores: &districtStores,
 		},
-		ComesUnder:        comesUnder,
+		// ComesUnder:        comesUnder,
 		Position:          &data.Role,
 		PositionShortName: &positionShortName,
 		IsDeleted:         false,
@@ -184,59 +184,6 @@ func SendEmailLink(c *fiber.Ctx) error {
 			if err == mongo.ErrNoDocuments {
 				_, insertErr := database.GetCollection("user").InsertOne(sessCtx, newEntity)
 				if insertErr != nil {
-					return nil, err
-				}
-
-				selfFilter := bson.M{
-					"_id": middlewareData.Id,
-				}
-
-				var targetCollection string
-				switch middlewareData.Position {
-				case "dealer":
-					targetCollection = "dealer"
-				case "masterAgent":
-					targetCollection = "masterAgent"
-				default:
-					targetCollection = "user"
-				}
-
-				selfUpdate := bson.M{}
-				switch data.Role {
-				case "districtManager":
-					selfUpdate = bson.M{
-						"$push": bson.M{
-							"districtManagers": userId,
-						},
-					}
-				case "storeManager":
-					selfUpdate = bson.M{
-						"$push": bson.M{
-							"storeManagers": userId,
-						},
-					}
-				case "storeAssociateManager":
-					selfUpdate = bson.M{
-						"$push": bson.M{
-							"storeAssociateManagers": userId,
-						},
-					}
-				case "storeAssociate":
-					selfUpdate = bson.M{
-						"$push": bson.M{
-							"storeAssociates": userId,
-						},
-					}
-				case "operations":
-					selfUpdate = bson.M{
-						"$push": bson.M{
-							"operations": userId,
-						},
-					}
-				}
-
-				_, updateErr := database.GetCollection(targetCollection).UpdateOne(sessCtx, selfFilter, selfUpdate)
-				if updateErr != nil {
 					return nil, err
 				}
 			} else {

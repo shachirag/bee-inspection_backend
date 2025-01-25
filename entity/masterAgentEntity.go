@@ -26,7 +26,7 @@ type MasterAgentEntity struct {
 	IsRegistered      bool              `json:"isRegistered,omitempty" bson:"isRegistered,omitempty"`
 	Permissions       *[]Permissions    `json:"permissions,omitempty" bson:"permissions,omitempty"`
 	Status            string            `json:"status" bson:"status"`
-	ComesUnder        ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
+	// ComesUnder        ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
 	CreatedAt         time.Time         `json:"createdAt" bson:"createdAt"`
 	UpdatedAt         time.Time         `json:"updatedAt" bson:"updatedAt"`
 }

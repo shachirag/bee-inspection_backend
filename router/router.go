@@ -28,6 +28,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", dealer.ImportStore)
+	app.Post("/webhook", dealer.ZohoWebhook)
 	// app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
 	// app.Post("/update-sale-to-int", scripts.UpdateSimToInt64)
 
@@ -127,11 +128,13 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	stores.Get("/get-store-detail", storeHandlers.FetchStoreById)
 	stores.Get("/get-unused-dealers", storeHandlers.FetchDealers)
 	stores.Get("/get-unused-masterAgents", storeHandlers.FetchMasterAgents)
+	stores.Get("/get-all-listings", storeHandlers.FetchStoreTabListing)
 
 	dealers := admin.Group("/dealers")
-	stores.Use(jwt, middlewares.Data)
+	// stores.Use(jwt, middlewares.Data)
 	dealers.Get("/get-all-dealers", dealer.FetchDealersWithPagination)
 	dealers.Get("/get-dealer-detail", dealer.FetchDealerById)
+	dealers.Get("/get-all-listings", dealer.FetchDealerTabListing)
 
 	masterAgents := admin.Group("/masterAgents")
 	masterAgents.Use(jwt, middlewares.Data)

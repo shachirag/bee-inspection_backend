@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"strings"
 	"tbvAssistant/database"
@@ -297,7 +296,6 @@ func processDealer(sessCtx context.Context, data customerAuth.SignupVerifyOtpReq
 	if err := result.Decode(&dealerEntityData); err != nil {
 		return "", "", nil, nil, err
 	}
-	fmt.Println("dealerEntityData", dealerEntityData)
 	// // Authorization logic
 	// isAuthorized := isStoreAuthorized(dealerEntityData.Store, storeData.Id)
 	// if !isAuthorized {

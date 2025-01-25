@@ -97,7 +97,11 @@ func FetchInboxById(c *fiber.Ctx) error {
 					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
 				}
 			}
-			storeIds := dealerData.Store.StoreIds
+
+			storeIds := []primitive.ObjectID{}
+			if dealerData.Store != nil {
+				storeIds = dealerData.Store.StoreIds
+			}
 
 			combinedStoreIds := append(districtStoreIds, storeIds...)
 			if len(combinedStoreIds) > 0 {
@@ -166,7 +170,11 @@ func FetchInboxById(c *fiber.Ctx) error {
 					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
 				}
 			}
-			storeIds := userData.StoreInformation.StoreIds
+
+			storeIds := []primitive.ObjectID{}
+			if userData.StoreInformation != nil {
+				storeIds = userData.StoreInformation.StoreIds
+			}
 
 			combinedStoreIds := append(districtStoreIds, storeIds...)
 			if len(combinedStoreIds) > 0 {
