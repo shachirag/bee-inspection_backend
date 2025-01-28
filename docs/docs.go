@@ -22,7 +22,7 @@ const docTemplate = `{
     "paths": {
         "/admin/dealer/get-all-listings": {
             "get": {
-                "description": "Fetch dealer listings",
+                "description": "Fetch listings",
                 "consumes": [
                     "application/json"
                 ],
@@ -30,14 +30,21 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "admin"
+                    "customer"
                 ],
-                "summary": "Fetch dealer listings",
+                "summary": "Fetch listings",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "dealerId",
-                        "name": "dealerId",
+                        "description": "roleId",
+                        "name": "roleId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "role",
+                        "name": "role",
                         "in": "query",
                         "required": true
                     },

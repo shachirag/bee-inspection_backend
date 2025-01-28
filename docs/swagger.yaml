@@ -2373,11 +2373,16 @@ paths:
     get:
       consumes:
       - application/json
-      description: Fetch dealer listings
+      description: Fetch listings
       parameters:
-      - description: dealerId
+      - description: roleId
         in: query
-        name: dealerId
+        name: roleId
+        required: true
+        type: string
+      - description: role
+        in: query
+        name: role
         required: true
         type: string
       - description: listingType
@@ -2392,9 +2397,9 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/dealer.GetDistrictManagerRes'
-      summary: Fetch dealer listings
+      summary: Fetch listings
       tags:
-      - admin
+      - customer
   /admin/dealer/get-dealer-detail:
     get:
       consumes:
