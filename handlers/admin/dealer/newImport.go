@@ -183,6 +183,8 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 			"$setOnInsert": bson.M{
 				"_id":           primitive.NewObjectID(),
 				"role":          role,
+				"createdAt":     time.Now().UTC(),
+				"updatedAt":     time.Now().UTC(),
 				"roleShortName": getRoleShortName,
 				"login":         bson.M{"email": email, "password": ""},
 				"status":        bson.M{"isDeleted": false, "isBlocked": false, "registation.isRegistered": false, "registation.registrationRequestStatus": "pending"},
@@ -218,6 +220,8 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 				"_id":           primitive.NewObjectID(),
 				"role":          role,
 				"roleShortName": getRoleShortName,
+				"createdAt":     time.Now().UTC(),
+				"updatedAt":     time.Now().UTC(),
 				"login":         bson.M{"email": email, "password": ""},
 				"status":        bson.M{"isDeleted": false, "isBlocked": false, "registation.isRegistered": false, "registation.registrationRequestStatus": "pending"},
 				"address.mainOfficeAddress": bson.M{
@@ -248,10 +252,6 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 	err := collection.FindOneAndUpdate(ctx, filter, update, opts).Decode(&result)
 	if err != nil {
 		return primitive.NilObjectID
-	}
-
-	if role == "dealer" {
-		return result.Id
 	}
 
 	return result.Id
