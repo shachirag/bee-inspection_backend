@@ -33,3 +33,5 @@ type NewAddress struct {
 	State             string `json:"state" bson:"state"`
 	ZipCode           string `json:"zipCode" bson:"zipCode"`
 }
+
+

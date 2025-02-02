@@ -31,16 +31,6 @@ type NewUserEntity struct {
 	// ComesUnder        ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
 }
 
-type ComesUnder struct {
-	DealerId                *string `json:"dealerId,omitempty" bson:"dealerId,omitempty"`
-	MasterAgentId           *string `json:"masterAgentId,omitempty" bson:"masterAgentId,omitempty"`
-	DistrictManagerId       *string `json:"districtManagerId,omitempty" bson:"districtManagerId,omitempty"`
-	StoreManagerId          *string `json:"storeManagerId,omitempty" bson:"storeManagerId,omitempty"`
-	StoreAssociateManagerId *string `json:"storeAssociateManagerId,omitempty" bson:"storeAssociateManagerId,omitempty"`
-	StoreAssociateId        *string `json:"storeAssociateId,omitempty" bson:"storeAssociateId,omitempty"`
-	Opertaions              *string `json:"operations,omitempty" bson:"operations,omitempty"`
-}
-
 type Address struct {
 	MainOfficeAddress string `json:"mainOfficeAddress" bson:"mainOfficeAddress"`
 	Address           string `json:"address" bson:"address"`

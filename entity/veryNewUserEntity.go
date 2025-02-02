@@ -1,0 +1,68 @@
+package entity
+
+import (
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+type VeryDealerEntity struct {
+	Id            primitive.ObjectID     `json:"id" bson:"_id"`
+	Login         Login                  `json:"login" bson:"login"`
+	Status        Status                 `json:"status" bson:"status"`
+	Role          string                 `json:"role" bson:"role"`
+	RoleShortName string                 `json:"roleShortName" bson:"roleShortName"`
+	Dealer        *DealerRoleEntity      `json:"dealer" bson:"dealer"`
+	MasterAgent   *MasterAgentRoleEntity `json:"masterAgent" bson:"masterAgent"`
+	CreatedAt     time.Time              `json:"createdAt" bson:"createdAt"`
+	UpdatedAt     time.Time              `json:"updatedAt" bson:"updatedAt"`
+}
+
+type Login struct {
+	Email    string `json:"email" bson:"email"`
+	Password string `json:"password" bson:"password"`
+}
+
+type Status struct {
+	IsDeleted    bool         `json:"isDeleted" bson:"isDeleted"`
+	IsBlocked    bool         `json:"isBlocked" bson:"isBlocked"`
+	Registration Registration `json:"registration" bson:"registration"`
+}
+
+type Registration struct {
+	IsRegistered              bool                    `json:"isRegistered" bson:"isRegistered"`
+	RegistrationRequestStatus string                  `json:"registrationRequestStatus" bson:"registrationRequestStatus"`
+	RegistrationAcceptedBy    *RegistrationAcceptedBy `json:"registrationAcceptedBy,omitempty" bson:"registrationAcceptedBy,omitempty"`
+}
+
+type RegistrationAcceptedBy struct {
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Role string             `json:"role" bson:"role"`
+}
+
+type DealerRoleEntity struct {
+	FirstName      string       `json:"firstName" bson:"firstName"`
+	LastName       string       `json:"lastName" bson:"lastName"`
+	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string       `json:"image" bson:"image"`
+	Address        Address      `json:"address" bson:"address"`
+	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+}
+
+type MobileNumber struct {
+	DialCode string `json:"dialCode" bson:"dialCode"`
+	Number   string `json:"number" bson:"number"`
+}
+
+type MasterAgentRoleEntity struct {
+	FirstName      string       `json:"firstName" bson:"firstName"`
+	LastName       string       `json:"lastName" bson:"lastName"`
+	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string       `json:"image" bson:"image"`
+	Address        Address      `json:"address" bson:"address"`
+	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+}
