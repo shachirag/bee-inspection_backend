@@ -166,7 +166,7 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 	var filter bson.M
 	var update bson.M
 	var getRoleShortName string
-	var entityData entity.VeryDealerEntity
+	var entityData entity.VeryUserEntity
 
 	entityData.Login = entity.Login{
 		Email:    email,
@@ -241,7 +241,7 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 	}
 
 	// Check if the entry already exists
-	var result entity.VeryDealerEntity
+	var result entity.VeryUserEntity
 	err := collection.FindOne(ctx, filter).Decode(&result)
 	if err != nil && err != mongo.ErrNoDocuments {
 		// Handle error other than no document found

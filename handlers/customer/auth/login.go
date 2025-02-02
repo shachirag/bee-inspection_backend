@@ -12,7 +12,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -26,16 +25,10 @@ import (
 // @Router /customerAdmin/login [post]
 func LoginCustomer(c *fiber.Ctx) error {
 	var (
-		customerColl    = database.GetCollection("user")
-		dealerColl      = database.GetCollection("dealer")
-		masterAgentColl = database.GetCollection("masterAgent")
-		data            customerAuth.LoginCustomerReqDto
-		customer        entity.NewUserEntity
-		dealer          entity.DealerEntity
-		masterAgent     entity.MasterAgentEntity
+		customerColl = database.GetCollection("user")
+		data         customerAuth.LoginCustomerReqDto
 	)
 
-	// Parsing the request body
 	err := c.BodyParser(&data)
 	if err != nil {
 		return c.Status(500).JSON(customerAuth.LoginCustomerResDto{
@@ -45,26 +38,14 @@ func LoginCustomer(c *fiber.Ctx) error {
 	}
 
 	smallEmail := strings.ToLower(data.Email)
-
-	var selectedEntity interface{}
-
-	filter := bson.M{"email": smallEmail, "isDeleted": false, "status": "accepted"}
-
-	err = customerColl.FindOne(ctx, filter).Decode(&customer)
-	if err == nil {
-		selectedEntity = &customer
-	} else if err == mongo.ErrNoDocuments {
-		err = dealerColl.FindOne(ctx, filter).Decode(&dealer)
-		if err == nil {
-			selectedEntity = &dealer
-		} else if err == mongo.ErrNoDocuments {
-			err = masterAgentColl.FindOne(ctx, filter).Decode(&masterAgent)
-			if err == nil {
-				selectedEntity = &masterAgent
-			}
-		}
+	var selectedEntity entity.VeryUserEntity
+	filter := bson.M{
+		"login.email":      smallEmail,
+		"status.isDeleted": false,
+		"status.isBlocked": false,
+		"status.registration.registrationRequestStatus": "accepted",
 	}
-
+	err = customerColl.FindOne(ctx, filter).Decode(&selectedEntity)
 	if err != nil {
 		return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
 			Status:  false,
@@ -72,17 +53,15 @@ func LoginCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	var passwordValid bool
-	switch entity := selectedEntity.(type) {
-	case *entity.NewUserEntity:
-		passwordValid = bcrypt.CompareHashAndPassword([]byte(entity.Password), []byte(strings.TrimSpace(data.Password))) == nil
-	case *entity.DealerEntity:
-		passwordValid = bcrypt.CompareHashAndPassword([]byte(entity.Password), []byte(strings.TrimSpace(data.Password))) == nil
-	case *entity.MasterAgentEntity:
-		passwordValid = bcrypt.CompareHashAndPassword([]byte(entity.Password), []byte(strings.TrimSpace(data.Password))) == nil
+	if selectedEntity.Status.IsBlocked {
+		return c.Status(fiber.StatusForbidden).JSON(customerAuth.LoginCustomerResDto{
+			Status:  false,
+			Message: "Admin blocked this user",
+		})
 	}
 
-	if !passwordValid {
+	err = bcrypt.CompareHashAndPassword([]byte(selectedEntity.Login.Password), []byte(strings.TrimSpace(data.Password)))
+	if err != nil {
 		return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
 			Status:  false,
 			Message: "Invalid credentials",
@@ -95,21 +74,8 @@ func LoginCustomer(c *fiber.Ctx) error {
 		"email": smallEmail,
 		"aud":   os.Getenv("MONGODB_APP_SERVICE_ID"),
 		"exp":   time.Now().Add(month * 6).Unix(),
-	}
-
-	switch entity := selectedEntity.(type) {
-	case *entity.NewUserEntity:
-		claims["role"] = entity.Position
-		claims["position"] = entity.Position
-		claims["sub"] = entity.Id
-	case *entity.DealerEntity:
-		claims["role"] = "dealer"
-		claims["position"] = "dealer"
-		claims["sub"] = entity.Id
-	case *entity.MasterAgentEntity:
-		claims["role"] = "masterAgent"
-		claims["position"] = "masterAgent"
-		claims["sub"] = entity.Id
+		"role":  selectedEntity.Role,
+		"sub":   selectedEntity.Id,
 	}
 
 	token := jtoken.NewWithClaims(jtoken.SigningMethodHS256, claims)
@@ -121,69 +87,81 @@ func LoginCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	var customerRes *customerAuth.CustomerResDto
-	switch entity := selectedEntity.(type) {
-	case *entity.NewUserEntity:
-		customerRes = &customerAuth.CustomerResDto{
-			Id:                entity.Id,
-			FirstName:         entity.FirstName,
-			LastName:          entity.LastName,
-			Email:             entity.Email,
-			Image:             entity.Image,
-			Number:            entity.Number,
-			Position:          entity.Position,
-			PositionShortName: entity.PositionShortName,
-			Permissions:       mapPermissions(entity.Permissions),
+	var customerRes customerAuth.CustomerResDto
+	switch selectedEntity.Role {
+	case "admin":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            selectedEntity.Id,
+			Role:          selectedEntity.Role,
+			RoleShortName: selectedEntity.RoleShortName,
+			FirstName:     selectedEntity.Admin.FirstName,
+			LastName:      selectedEntity.Admin.LastName,
+			Email:         selectedEntity.Login.Email,
+			Image:         selectedEntity.Admin.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: selectedEntity.Admin.MobileNumber.DialCode,
+				Number:   selectedEntity.Admin.MobileNumber.Number,
+			},
 		}
-		if entity.Position != nil && *entity.Position != "admin" {
-			customerRes.PinNumber = entity.PinNumber
-			customerRes.StoreAddress = &customerAuth.StoreAddress{
-				ZipCode:           entity.BusinessAddress.ZipCode,
-				MainOfficeAddress: entity.BusinessAddress.MainOfficeAddress,
-				State:             entity.BusinessAddress.State,
-				City:              entity.BusinessAddress.City,
-				Address:           entity.BusinessAddress.Address,
-			}
+	case "dealer":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            selectedEntity.Id,
+			Role:          selectedEntity.Role,
+			RoleShortName: selectedEntity.RoleShortName,
+			FirstName:     selectedEntity.Dealer.FirstName,
+			LastName:      selectedEntity.Dealer.LastName,
+			Email:         selectedEntity.Login.Email,
+			Image:         selectedEntity.Dealer.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: selectedEntity.Dealer.MobileNumber.DialCode,
+				Number:   selectedEntity.Dealer.MobileNumber.Number,
+			},
+			PinNumber: selectedEntity.Dealer.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: selectedEntity.Dealer.Address.MainOfficeAddress,
+				Address:           selectedEntity.Dealer.Address.Address,
+				ZipCode:           selectedEntity.Dealer.Address.ZipCode,
+				State:             selectedEntity.Dealer.Address.State,
+				City:              selectedEntity.Dealer.Address.City,
+			},
 		}
-
-	case *entity.DealerEntity:
-		position := "dealer"
-		customerRes = &customerAuth.CustomerResDto{
-			Id:                entity.Id,
-			FirstName:         entity.FirstName,
-			LastName:          entity.LastName,
-			Email:             entity.Email,
-			Image:             entity.Image,
-			Number:            entity.Number,
-			Position:          &position,
-			PositionShortName: entity.PositionShortName,
-			Permissions:       mapPermissions(entity.Permissions),
+	case "masterAgent":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            selectedEntity.Id,
+			Role:          selectedEntity.Role,
+			RoleShortName: selectedEntity.RoleShortName,
+			FirstName:     selectedEntity.MasterAgent.FirstName,
+			LastName:      selectedEntity.MasterAgent.LastName,
+			Email:         selectedEntity.Login.Email,
+			Image:         selectedEntity.MasterAgent.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: selectedEntity.MasterAgent.MobileNumber.DialCode,
+				Number:   selectedEntity.MasterAgent.MobileNumber.Number,
+			},
+			PinNumber: selectedEntity.MasterAgent.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: selectedEntity.MasterAgent.Address.MainOfficeAddress,
+				Address:           selectedEntity.MasterAgent.Address.Address,
+				ZipCode:           selectedEntity.MasterAgent.Address.ZipCode,
+				State:             selectedEntity.MasterAgent.Address.State,
+				City:              selectedEntity.MasterAgent.Address.City,
+			},
 		}
-
-		if position != "admin" {
-			customerRes.PinNumber = entity.PinNumber
-			customerRes.StoreAddress = &customerAuth.StoreAddress{
-				ZipCode:           entity.Address.ZipCode,
-				MainOfficeAddress: entity.Address.MainOfficeAddress,
-				State:             entity.Address.State,
-				City:              entity.Address.City,
-				Address:           entity.Address.Address,
-			}
-		}
-
-	case *entity.MasterAgentEntity:
-		position := "masterAgent"
-		customerRes = &customerAuth.CustomerResDto{
-			Id:                entity.Id,
-			FirstName:         entity.FirstName,
-			LastName:          entity.LastName,
-			Email:             entity.Email,
-			Image:             entity.Image,
-			Number:            entity.Number,
-			Position:          &position,
-			PositionShortName: entity.PositionShortName,
-			Permissions:       mapPermissions(entity.Permissions),
-		}
+	case "districtManager":
+		customerRes = customerAuth.CustomerResDto{}
+	case "storeManager":
+		customerRes = customerAuth.CustomerResDto{}
+	case "storeAssistantManager":
+		customerRes = customerAuth.CustomerResDto{}
+	case "storeAssociate":
+		customerRes = customerAuth.CustomerResDto{}
+	case "operation":
+		customerRes = customerAuth.CustomerResDto{}
+	default:
+		return c.Status(fiber.StatusForbidden).JSON(customerAuth.LoginCustomerResDto{
+			Status:  false,
+			Message: "Invaild Role",
+		})
 	}
 
 	return c.Status(200).JSON(customerAuth.LoginCustomerResDto{
@@ -194,32 +172,32 @@ func LoginCustomer(c *fiber.Ctx) error {
 	})
 }
 
-func mapPermissions(entityPermissions *[]entity.Permissions) *[]customerAuth.Permissions {
-	if entityPermissions == nil {
-		return nil
-	}
+// func mapPermissions(entityPermissions *[]entity.Permissions) *[]customerAuth.Permissions {
+// 	if entityPermissions == nil {
+// 		return nil
+// 	}
 
-	var customerPermissions []customerAuth.Permissions
-	for _, perm := range *entityPermissions {
-		customerPermissions = append(customerPermissions, customerAuth.Permissions{
-			IncidentReport: perm.IncidentReport,
-			Sales:          perm.Sales,
-			Calculator: customerAuth.CalculatorPermissions{
-				Calculator: perm.Calculator.Calculator,
-				Sheets:     mapSheetsData(perm.Calculator.Sheets),
-			},
-			Other: customerAuth.Other{
-				Store:                 perm.Other.Store,
-				MasterAgent:           perm.Other.MasterAgent,
-				Dealer:                perm.Other.Dealer,
-				District:              perm.Other.District,
-				DistrictManager:       perm.Other.DistrictManager,
-				StoreManager:          perm.Other.StoreManager,
-				StoreAssociateManager: perm.Other.StoreAssociateManager,
-				StoreAssociate:        perm.Other.StoreAssociate,
-				Operations:            perm.Other.Operations,
-			},
-		})
-	}
-	return &customerPermissions
-}
+// 	var customerPermissions []customerAuth.Permissions
+// 	for _, perm := range *entityPermissions {
+// 		customerPermissions = append(customerPermissions, customerAuth.Permissions{
+// 			IncidentReport: perm.IncidentReport,
+// 			Sales:          perm.Sales,
+// 			Calculator: customerAuth.CalculatorPermissions{
+// 				Calculator: perm.Calculator.Calculator,
+// 				Sheets:     mapSheetsData(perm.Calculator.Sheets),
+// 			},
+// 			Other: customerAuth.Other{
+// 				Store:                 perm.Other.Store,
+// 				MasterAgent:           perm.Other.MasterAgent,
+// 				Dealer:                perm.Other.Dealer,
+// 				District:              perm.Other.District,
+// 				DistrictManager:       perm.Other.DistrictManager,
+// 				StoreManager:          perm.Other.StoreManager,
+// 				StoreAssociateManager: perm.Other.StoreAssociateManager,
+// 				StoreAssociate:        perm.Other.StoreAssociate,
+// 				Operations:            perm.Other.Operations,
+// 			},
+// 		})
+// 	}
+// 	return &customerPermissions
+// }

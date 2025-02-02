@@ -29,7 +29,7 @@ func UpdateStoreWithUserIds(c *fiber.Ctx) error {
 
 	// Loop through all the users (dealers)
 	for cursor.Next(context.Background()) {
-		var user entity.VeryDealerEntity
+		var user entity.VeryUserEntity
 		if err := cursor.Decode(&user); err != nil {
 			log.Fatal(err)
 			continue

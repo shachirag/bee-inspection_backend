@@ -6,17 +6,22 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-type VeryDealerEntity struct {
-	Id            primitive.ObjectID     `json:"id" bson:"_id"`
-	Login         Login                  `json:"login" bson:"login"`
-	Status        Status                 `json:"status" bson:"status"`
-	Role          string                 `json:"role" bson:"role"`
-	RoleShortName string                 `json:"roleShortName" bson:"roleShortName"`
-	Dealer        *DealerRoleEntity      `json:"dealer,omitempty" bson:"dealer,omitempty"`
-	MasterAgent   *MasterAgentRoleEntity `json:"masterAgent,omitempty" bson:"masterAgent,omitempty"`
-	Admin         *AdminRoleEntity       `json:"admin,omitempty" bson:"admin,omitempty"`
-	CreatedAt     time.Time              `json:"createdAt" bson:"createdAt"`
-	UpdatedAt     time.Time              `json:"updatedAt" bson:"updatedAt"`
+type VeryUserEntity struct {
+	Id                    primitive.ObjectID               `json:"id" bson:"_id"`
+	Login                 Login                            `json:"login" bson:"login"`
+	Status                Status                           `json:"status" bson:"status"`
+	Role                  string                           `json:"role" bson:"role"`
+	RoleShortName         string                           `json:"roleShortName" bson:"roleShortName"`
+	Dealer                *DealerRoleEntity                `json:"dealer,omitempty" bson:"dealer,omitempty"`
+	MasterAgent           *MasterAgentRoleEntity           `json:"masterAgent,omitempty" bson:"masterAgent,omitempty"`
+	StoreManager          *StoreManagerRoleEntity          `json:"storeManager,omitempty" bson:"storeManager,omitempty"`
+	DistrictManager       *DistrictManagerRoleEntity       `json:"districtManager,omitempty" bson:"districtManager,omitempty"`
+	StoreAssistantManager *StoreAssistantManagerRoleEntity `json:"storeAssistantManager,omitempty" bson:"storeAssistantManager,omitempty"`
+	StoreAssociate        *StoreAssociateRoleEntity        `json:"storeAssociate,omitempty" bson:"storeAssociate,omitempty"`
+	Operation             *OperationRoleEntity             `json:"operation,omitempty" bson:"operation,omitempty"`
+	Admin                 *AdminRoleEntity                 `json:"admin,omitempty" bson:"admin,omitempty"`
+	CreatedAt             time.Time                        `json:"createdAt" bson:"createdAt"`
+	UpdatedAt             time.Time                        `json:"updatedAt" bson:"updatedAt"`
 }
 
 type Login struct {
@@ -39,6 +44,61 @@ type Registration struct {
 type RegistrationAcceptedBy struct {
 	Id   primitive.ObjectID `json:"id" bson:"id"`
 	Role string             `json:"role" bson:"role"`
+}
+
+type DistrictManagerRoleEntity struct {
+	FirstName      string       `json:"firstName" bson:"firstName"`
+	LastName       string       `json:"lastName" bson:"lastName"`
+	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string       `json:"image" bson:"image"`
+	Address        Address      `json:"address" bson:"address"`
+	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+}
+
+type StoreManagerRoleEntity struct {
+	FirstName      string       `json:"firstName" bson:"firstName"`
+	LastName       string       `json:"lastName" bson:"lastName"`
+	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string       `json:"image" bson:"image"`
+	Address        Address      `json:"address" bson:"address"`
+	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+}
+
+type StoreAssistantManagerRoleEntity struct {
+	FirstName      string       `json:"firstName" bson:"firstName"`
+	LastName       string       `json:"lastName" bson:"lastName"`
+	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string       `json:"image" bson:"image"`
+	Address        Address      `json:"address" bson:"address"`
+	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+}
+
+type StoreAssociateRoleEntity struct {
+	FirstName      string       `json:"firstName" bson:"firstName"`
+	LastName       string       `json:"lastName" bson:"lastName"`
+	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string       `json:"image" bson:"image"`
+	Address        Address      `json:"address" bson:"address"`
+	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+}
+
+type OperationRoleEntity struct {
+	FirstName      string       `json:"firstName" bson:"firstName"`
+	LastName       string       `json:"lastName" bson:"lastName"`
+	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string       `json:"image" bson:"image"`
+	Address        Address      `json:"address" bson:"address"`
+	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type DealerRoleEntity struct {

@@ -8,25 +8,29 @@ type LoginCustomerReqDto struct {
 }
 
 type LoginCustomerResDto struct {
-	Status   bool            `json:"status"`
-	Message  string          `json:"message"`
-	Customer *CustomerResDto `json:"data"`
-	Token    string          `json:"token"`
+	Status   bool           `json:"status"`
+	Message  string         `json:"message"`
+	Customer CustomerResDto `json:"data"`
+	Token    string         `json:"token"`
 }
 
 type CustomerResDto struct {
-	Id                string         `json:"id" bson:"_id"`
-	FirstName         string         `json:"firstName" bson:"firstName"`
-	LastName          string         `json:"lastName" bson:"lastName"`
-	Email             string         `json:"email" bson:"email"`
-	Image             string         `json:"image" bson:"image"`
-	Number            string         `json:"number" bson:"number"`
-	// Role              string         `json:"role" bson:"role"`
-	PinNumber         *string        `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	Position          *string        `json:"position,omitempty" bson:"position,omitempty"`
-	PositionShortName *string        `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	StoreAddress      *StoreAddress  `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`
-	Permissions       *[]Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	Id            primitive.ObjectID `json:"id" bson:"id"`
+	Role          string             `json:"role" bson:"role"`
+	RoleShortName string             `json:"roleShortName" bson:"roleShortName"`
+	FirstName     string             `json:"firstName" bson:"firstName"`
+	LastName      string             `json:"lastName" bson:"lastName"`
+	Email         string             `json:"email" bson:"email"`
+	Image         string             `json:"image" bson:"image"`
+	MobileNumber  MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
+	PinNumber     *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	StoreAddress  *StoreAddress      `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`
+	// Permissions       *[]Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
+}
+
+type MobileNumber struct {
+	DialCode string `json:"dialCode" bson:"dialCode"`
+	Number   string `json:"number" bson:"number"`
 }
 
 type Permissions struct {
