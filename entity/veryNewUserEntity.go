@@ -12,8 +12,9 @@ type VeryDealerEntity struct {
 	Status        Status                 `json:"status" bson:"status"`
 	Role          string                 `json:"role" bson:"role"`
 	RoleShortName string                 `json:"roleShortName" bson:"roleShortName"`
-	Dealer        *DealerRoleEntity      `json:"dealer" bson:"dealer"`
-	MasterAgent   *MasterAgentRoleEntity `json:"masterAgent" bson:"masterAgent"`
+	Dealer        *DealerRoleEntity      `json:"dealer,omitempty" bson:"dealer,omitempty"`
+	MasterAgent   *MasterAgentRoleEntity `json:"masterAgent,omitempty" bson:"masterAgent,omitempty"`
+	Admin         *AdminRoleEntity       `json:"admin,omitempty" bson:"admin,omitempty"`
 	CreatedAt     time.Time              `json:"createdAt" bson:"createdAt"`
 	UpdatedAt     time.Time              `json:"updatedAt" bson:"updatedAt"`
 }
@@ -49,6 +50,13 @@ type DealerRoleEntity struct {
 	Address        Address      `json:"address" bson:"address"`
 	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+}
+
+type AdminRoleEntity struct {
+	FirstName    string       `json:"firstName" bson:"firstName"`
+	LastName     string       `json:"lastName" bson:"lastName"`
+	MobileNumber MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Image        string       `json:"image" bson:"image"`
 }
 
 type MobileNumber struct {

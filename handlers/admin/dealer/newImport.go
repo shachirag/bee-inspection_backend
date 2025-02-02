@@ -14,12 +14,11 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 func NewImportStore(c *fiber.Ctx) error {
-	userCollection := database.GetCollection("newUsers")
-	storeCollection := database.GetCollection("newStore")
+	userCollection := database.GetCollection("user")
+	storeCollection := database.GetCollection("store")
 
 	form, err := c.MultipartForm()
 	if err != nil {
@@ -121,13 +120,13 @@ func NewImportStore(c *fiber.Ctx) error {
 			BusinessName: businessName,
 			Dealer: entity.VeryDealerStoreEntity{
 				Id:        dealerObjID,
-				FirstName: masterAgentFirstName,
-				LastName:  masterAgentLastName,
+				FirstName: dealerFirstName,
+				LastName:  dealerLastName,
 			},
 			MasterAgent: entity.VeryMasterAgentStoreEntity{
 				Id:        masterAgentObj,
-				FirstName: dealerFirstName,
-				LastName:  dealerLastName,
+				FirstName: masterAgentFirstName,
+				LastName:  masterAgentLastName,
 			},
 			StorePhoneNumber:    storePhoneNumber,
 			StoreWhatsAppNumber: storePhoneNumber,
@@ -163,95 +162,122 @@ func NewImportStore(c *fiber.Ctx) error {
 		Message: "Successfully imported store data.",
 	})
 }
-
 func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, phone, role string) primitive.ObjectID {
-	if firstName == "" {
-		return primitive.NilObjectID
+	var filter bson.M
+	var update bson.M
+	var getRoleShortName string
+	var entityData entity.VeryDealerEntity
+
+	entityData.Login = entity.Login{
+		Email:    email,
+		Password: "",
+	}
+	entityData.Status = entity.Status{
+		IsDeleted: false,
+		IsBlocked: false,
+		Registration: entity.Registration{
+			IsRegistered:              false,
+			RegistrationRequestStatus: "pending",
+		},
 	}
 
-	getRoleShortName := ""
-	filter := bson.M{}
-	update := bson.M{}
+	// Set role and related fields
 	if role == "dealer" {
 		filter = bson.M{"dealer.firstName": firstName, "dealer.lastName": lastName, "role": role}
 		getRoleShortName = "DLR"
-		update = bson.M{
-			"$addToSet": bson.M{
-				"dealer.contactEmails":  email,
-				"dealer.contactNumbers": phone,
+
+		entityData.Role = role
+		entityData.RoleShortName = getRoleShortName
+		entityData.CreatedAt = time.Now().UTC()
+		entityData.UpdatedAt = time.Now().UTC()
+		entityData.Dealer = &entity.DealerRoleEntity{
+			FirstName:      firstName,
+			LastName:       lastName,
+			Image:          "",
+			ContactEmails:  []string{email},
+			ContactNumbers: []string{phone},
+			Address: entity.Address{
+				MainOfficeAddress: "",
+				Address:           "",
+				City:              "",
+				State:             "",
+				ZipCode:           "",
 			},
-			"$setOnInsert": bson.M{
-				"_id":           primitive.NewObjectID(),
-				"role":          role,
-				"createdAt":     time.Now().UTC(),
-				"updatedAt":     time.Now().UTC(),
-				"roleShortName": getRoleShortName,
-				"login":         bson.M{"email": email, "password": ""},
-				"status":        bson.M{"isDeleted": false, "isBlocked": false, "registation.isRegistered": false, "registation.registrationRequestStatus": "pending"},
-				"dealer": bson.M{
-					"firstName": firstName,
-					"lastName":  lastName,
-					"image":     "",
-					"address.mainOfficeAddress": bson.M{
-						"mainOfficeAddress": "",
-						"address":           "",
-						"city":              "",
-						"state":             "",
-						"zipCode":           "",
-					},
-					"mobileNumber": bson.M{
-						"dialCode": "",
-						"number":   "",
-					},
-					"contactEmails":  []string{email},
-					"contactNumbers": []string{phone},
-				},
+			MobileNumber: entity.MobileNumber{
+				DialCode: "",
+				Number:   "",
 			},
 		}
 	} else {
 		filter = bson.M{"masterAgent.firstName": firstName, "masterAgent.lastName": lastName, "role": role}
 		getRoleShortName = "MA"
-		update = bson.M{
-			"$addToSet": bson.M{
-				"masterAgent.contactEmails":  email,
-				"masterAgent.contactNumbers": phone,
+
+		entityData.Role = role
+		entityData.RoleShortName = getRoleShortName
+		entityData.CreatedAt = time.Now().UTC()
+		entityData.UpdatedAt = time.Now().UTC()
+		entityData.MasterAgent = &entity.MasterAgentRoleEntity{
+			FirstName:      firstName,
+			LastName:       lastName,
+			Image:          "",
+			ContactEmails:  []string{email},
+			ContactNumbers: []string{phone},
+			Address: entity.Address{
+				MainOfficeAddress: "",
+				Address:           "",
+				City:              "",
+				State:             "",
+				ZipCode:           "",
 			},
-			"$setOnInsert": bson.M{
-				"_id":           primitive.NewObjectID(),
-				"role":          role,
-				"roleShortName": getRoleShortName,
-				"createdAt":     time.Now().UTC(),
-				"updatedAt":     time.Now().UTC(),
-				"login":         bson.M{"email": email, "password": ""},
-				"status":        bson.M{"isDeleted": false, "isBlocked": false, "registation.isRegistered": false, "registation.registrationRequestStatus": "pending"},
-				"address.mainOfficeAddress": bson.M{
-					"mainOfficeAddress": "",
-					"address":           "",
-					"city":              "",
-					"state":             "",
-					"zipCode":           "",
-				},
-				"mobileNumber": bson.M{
-					"dialCode": "",
-					"number":   "",
-				},
-				"masterAgent": bson.M{
-					"firstName":      firstName,
-					"lastName":       lastName,
-					"image":          "",
-					"contactEmails":  []string{email},
-					"contactNumbers": []string{phone},
-				},
+			MobileNumber: entity.MobileNumber{
+				DialCode: "",
+				Number:   "",
 			},
 		}
 	}
 
-	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
+	if entityData.Id == primitive.NilObjectID {
+		entityData.Id = primitive.NewObjectID() // Assign a new unique _id if it's nil
+	}
 
+	// Check if the entry already exists
 	var result entity.VeryDealerEntity
-	err := collection.FindOneAndUpdate(ctx, filter, update, opts).Decode(&result)
-	if err != nil {
+	err := collection.FindOne(ctx, filter).Decode(&result)
+	if err != nil && err != mongo.ErrNoDocuments {
+		// Handle error other than no document found
+		fmt.Println("Error finding existing document:", err)
 		return primitive.NilObjectID
+	}
+
+	if err == mongo.ErrNoDocuments {
+		// If no document is found, insert a new one
+		_, err := collection.InsertOne(ctx, entityData)
+		if err != nil {
+			fmt.Println("Error inserting new document:", err)
+			return primitive.NilObjectID
+		}
+	} else {
+		// If the document exists, update the contact emails and numbers
+		update = bson.M{
+			"$addToSet": bson.M{
+				"dealer.contactEmails":  email,
+				"dealer.contactNumbers": phone,
+			},
+		}
+		if role != "dealer" {
+			update = bson.M{
+				"$addToSet": bson.M{
+					"masterAgent.contactEmails":  email,
+					"masterAgent.contactNumbers": phone,
+				},
+			}
+		}
+
+		_, err := collection.UpdateOne(ctx, filter, update)
+		if err != nil {
+			fmt.Println("Error updating document:", err)
+			return primitive.NilObjectID
+		}
 	}
 
 	return result.Id

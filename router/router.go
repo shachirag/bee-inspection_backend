@@ -28,6 +28,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", dealer.NewImportStore)
+	app.Get("/add-id", dealer.UpdateStoreWithUserIds)
 	app.Post("/webhook", dealer.ZohoWebhook)
 	// app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
 	// app.Post("/update-sale-to-int", scripts.UpdateSimToInt64)
