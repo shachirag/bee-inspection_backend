@@ -10,6 +10,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -59,7 +60,7 @@ func ResendOTP(c *fiber.Ctx) error {
 
 	update := bson.M{"$set": bson.M{"otp": newOTP, "createdAt": otpData.CreatedAt}}
 
-	_, err = otpColl.UpdateOne(ctx, bson.M{"email": smallEmail}, update)
+	_, err = otpColl.UpdateOne(ctx, bson.M{"email": primitive.Regex{Pattern: data.Email, Options: "i"}}, update)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UserPasswordResDto{
 			Status:  false,

@@ -3,14 +3,14 @@ package inbox
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type InboxDetailRes struct {
-	Id        primitive.ObjectID `json:"id" bson:"id"`
-	FirstName string             `json:"firstName" bson:"firstName"`
-	LastName  string             `json:"lastName" bson:"lastName"`
-	Email     string             `json:"email" bson:"email"`
-	Number    string             `json:"number" bson:"number"`
-	PinNumber *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	Address   *Address           `json:"address,omitempty" bson:"address,omitempty"`
-	Stores    []Stores           `json:"stores" bson:"stores"`
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	FirstName    string             `json:"firstName" bson:"firstName"`
+	LastName     string             `json:"lastName" bson:"lastName"`
+	Email        string             `json:"email" bson:"email"`
+	MobileNumber MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
+	PinNumber    *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	Address      *Address           `json:"address,omitempty" bson:"address,omitempty"`
+	Stores       []Stores           `json:"stores" bson:"stores"`
 }
 
 type Stores struct {
@@ -23,14 +23,14 @@ type Stores struct {
 }
 
 type Dealer struct {
-	Id           string `json:"id" bson:"id"`
+	Id           primitive.ObjectID `json:"id" bson:"id"`
 	FirstName    string             `json:"firstName" bson:"firstName"`
 	LastName     string             `json:"lastName" bson:"lastName"`
 	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
 }
 
 type MasterAgent struct {
-	Id           string `json:"id" bson:"id"`
+	Id           primitive.ObjectID `json:"id" bson:"id"`
 	FirstName    string             `json:"firstName" bson:"firstName"`
 	LastName     string             `json:"lastName" bson:"lastName"`
 	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`

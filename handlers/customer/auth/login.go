@@ -12,6 +12,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -40,11 +41,12 @@ func LoginCustomer(c *fiber.Ctx) error {
 	smallEmail := strings.ToLower(data.Email)
 	var selectedEntity entity.VeryUserEntity
 	filter := bson.M{
-		"login.email":      smallEmail,
+		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
 		"status.isDeleted": false,
 		"status.isBlocked": false,
 		"status.registration.registrationRequestStatus": "accepted",
 	}
+
 	err = customerColl.FindOne(ctx, filter).Decode(&selectedEntity)
 	if err != nil {
 		return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
@@ -148,15 +150,115 @@ func LoginCustomer(c *fiber.Ctx) error {
 			},
 		}
 	case "districtManager":
-		customerRes = customerAuth.CustomerResDto{}
+		customerRes = customerAuth.CustomerResDto{
+			Id:            selectedEntity.Id,
+			Role:          selectedEntity.Role,
+			RoleShortName: selectedEntity.RoleShortName,
+			FirstName:     selectedEntity.DistrictManager.FirstName,
+			LastName:      selectedEntity.DistrictManager.LastName,
+			Email:         selectedEntity.Login.Email,
+			Image:         selectedEntity.DistrictManager.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: selectedEntity.DistrictManager.MobileNumber.DialCode,
+				Number:   selectedEntity.DistrictManager.MobileNumber.Number,
+			},
+			PinNumber: selectedEntity.DistrictManager.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: selectedEntity.DistrictManager.Address.MainOfficeAddress,
+				Address:           selectedEntity.DistrictManager.Address.Address,
+				ZipCode:           selectedEntity.DistrictManager.Address.ZipCode,
+				State:             selectedEntity.DistrictManager.Address.State,
+				City:              selectedEntity.DistrictManager.Address.City,
+			},
+		}
 	case "storeManager":
-		customerRes = customerAuth.CustomerResDto{}
+		customerRes = customerAuth.CustomerResDto{
+			Id:            selectedEntity.Id,
+			Role:          selectedEntity.Role,
+			RoleShortName: selectedEntity.RoleShortName,
+			FirstName:     selectedEntity.StoreManager.FirstName,
+			LastName:      selectedEntity.StoreManager.LastName,
+			Email:         selectedEntity.Login.Email,
+			Image:         selectedEntity.StoreManager.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: selectedEntity.StoreManager.MobileNumber.DialCode,
+				Number:   selectedEntity.StoreManager.MobileNumber.Number,
+			},
+			PinNumber: selectedEntity.StoreManager.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: selectedEntity.StoreManager.Address.MainOfficeAddress,
+				Address:           selectedEntity.StoreManager.Address.Address,
+				ZipCode:           selectedEntity.StoreManager.Address.ZipCode,
+				State:             selectedEntity.StoreManager.Address.State,
+				City:              selectedEntity.StoreManager.Address.City,
+			},
+		}
 	case "storeAssistantManager":
-		customerRes = customerAuth.CustomerResDto{}
+		customerRes = customerAuth.CustomerResDto{
+			Id:            selectedEntity.Id,
+			Role:          selectedEntity.Role,
+			RoleShortName: selectedEntity.RoleShortName,
+			FirstName:     selectedEntity.StoreAssistantManager.FirstName,
+			LastName:      selectedEntity.StoreAssistantManager.LastName,
+			Email:         selectedEntity.Login.Email,
+			Image:         selectedEntity.StoreAssistantManager.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: selectedEntity.StoreAssistantManager.MobileNumber.DialCode,
+				Number:   selectedEntity.StoreAssistantManager.MobileNumber.Number,
+			},
+			PinNumber: selectedEntity.StoreAssistantManager.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: selectedEntity.StoreAssistantManager.Address.MainOfficeAddress,
+				Address:           selectedEntity.StoreAssistantManager.Address.Address,
+				ZipCode:           selectedEntity.StoreAssistantManager.Address.ZipCode,
+				State:             selectedEntity.StoreAssistantManager.Address.State,
+				City:              selectedEntity.StoreAssistantManager.Address.City,
+			},
+		}
 	case "storeAssociate":
-		customerRes = customerAuth.CustomerResDto{}
+		customerRes = customerAuth.CustomerResDto{
+			Id:            selectedEntity.Id,
+			Role:          selectedEntity.Role,
+			RoleShortName: selectedEntity.RoleShortName,
+			FirstName:     selectedEntity.StoreAssociate.FirstName,
+			LastName:      selectedEntity.StoreAssociate.LastName,
+			Email:         selectedEntity.Login.Email,
+			Image:         selectedEntity.StoreAssociate.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: selectedEntity.StoreAssociate.MobileNumber.DialCode,
+				Number:   selectedEntity.StoreAssociate.MobileNumber.Number,
+			},
+			PinNumber: selectedEntity.StoreAssociate.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: selectedEntity.StoreAssociate.Address.MainOfficeAddress,
+				Address:           selectedEntity.StoreAssociate.Address.Address,
+				ZipCode:           selectedEntity.StoreAssociate.Address.ZipCode,
+				State:             selectedEntity.StoreAssociate.Address.State,
+				City:              selectedEntity.StoreAssociate.Address.City,
+			},
+		}
 	case "operation":
-		customerRes = customerAuth.CustomerResDto{}
+		customerRes = customerAuth.CustomerResDto{
+			Id:            selectedEntity.Id,
+			Role:          selectedEntity.Role,
+			RoleShortName: selectedEntity.RoleShortName,
+			FirstName:     selectedEntity.Operation.FirstName,
+			LastName:      selectedEntity.Operation.LastName,
+			Email:         selectedEntity.Login.Email,
+			Image:         selectedEntity.Operation.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: selectedEntity.Operation.MobileNumber.DialCode,
+				Number:   selectedEntity.Operation.MobileNumber.Number,
+			},
+			PinNumber: selectedEntity.Operation.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: selectedEntity.Operation.Address.MainOfficeAddress,
+				Address:           selectedEntity.Operation.Address.Address,
+				ZipCode:           selectedEntity.Operation.Address.ZipCode,
+				State:             selectedEntity.Operation.Address.State,
+				City:              selectedEntity.Operation.Address.City,
+			},
+		}
 	default:
 		return c.Status(fiber.StatusForbidden).JSON(customerAuth.LoginCustomerResDto{
 			Status:  false,

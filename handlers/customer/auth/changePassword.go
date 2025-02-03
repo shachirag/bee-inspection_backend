@@ -3,7 +3,7 @@ package auth
 import (
 	"context"
 	"tbvAssistant/database"
-	"tbvAssistant/dto/customer/auth"
+	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/dto/middleware"
 
 	"tbvAssistant/entity"
@@ -43,44 +43,36 @@ func ChangeCustomerPassword(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	var customerColl *mongo.Collection
-	switch middlewareData.Position {
-	case "dealer":
-		customerColl = database.GetCollection("dealer")
-	case "masterAgent":
-		customerColl = database.GetCollection("masterAgent")
-	default:
-		customerColl = database.GetCollection("user")
-	}
+	userColl := database.GetCollection("user")
 
 	filter := bson.M{"_id": middlewareData.Id}
 
-	result := customerColl.FindOne(ctx, filter)
+	result := userColl.FindOne(ctx, filter)
 	if result.Err() != nil {
 		if result.Err() == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(customerAuth.ChangeCustomerPasswordResDto{
 				Status:  false,
-				Message: "Customer not found",
+				Message: "user not found",
 			})
 		}
 
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.ChangeCustomerPasswordResDto{
 			Status:  false,
-			Message: "Error finding customer",
+			Message: "Error finding user",
 		})
 	}
 
-	var customer entity.UserEntity
-	err = result.Decode(&customer)
+	var user entity.VeryUserEntity
+	err = result.Decode(&user)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.ChangeCustomerPasswordResDto{
 			Status:  false,
-			Message: "Failed to decode customer data: " + err.Error(),
+			Message: "Failed to decode user data: " + err.Error(),
 		})
 	}
 
 	if data.CurrentPassword != "" {
-		err = bcrypt.CompareHashAndPassword([]byte(customer.Password), []byte(data.CurrentPassword))
+		err = bcrypt.CompareHashAndPassword([]byte(user.Login.Password), []byte(data.CurrentPassword))
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(customerAuth.ChangeCustomerPasswordResDto{
 				Status:  false,
@@ -99,11 +91,11 @@ func ChangeCustomerPassword(c *fiber.Ctx) error {
 
 	update := bson.M{
 		"$set": bson.M{
-			"password": string(hashedNewPassword),
+			"login.password": string(hashedNewPassword),
 		},
 	}
 
-	updateRes, err := customerColl.UpdateOne(ctx, filter, update)
+	updateRes, err := userColl.UpdateOne(ctx, filter, update)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.ChangeCustomerPasswordResDto{
 			Status:  false,

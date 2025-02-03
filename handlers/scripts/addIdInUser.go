@@ -1,4 +1,4 @@
-package dealer
+package scripts
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 func UpdateStoreWithUserIds(c *fiber.Ctx) error {
 	// Step 1: Fetch users from the newUsers collection where role is "dealer"
 	usersCollection := database.GetCollection("user") // Assuming db is your MongoDB instance
-	filter := bson.M{"role": "dealer"}                    // Filter based on the dealer role
+	filter := bson.M{"role": "masterAgent"}                    // Filter based on the dealer role
 
 	// Fetch all dealers
 	cursor, err := usersCollection.Find(context.Background(), filter)
@@ -40,12 +40,12 @@ func UpdateStoreWithUserIds(c *fiber.Ctx) error {
 
 		// Search for stores where dealer.firstName matches the user's firstName
 		storeFilter := bson.M{
-			"dealer.firstName": user.Dealer.FirstName, // Match dealer first name
+			"masterAgent.firstName": user.MasterAgent.FirstName, // Match dealer first name
 		}
 
 		update := bson.M{
 			"$set": bson.M{
-				"dealer.id": user.Id,
+				"masterAgent.id": user.Id,
 			},
 		}
 

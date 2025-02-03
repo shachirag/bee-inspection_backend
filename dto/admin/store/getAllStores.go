@@ -28,15 +28,15 @@ type GetStoresRes struct {
 }
 
 type Dealer struct {
-	Id           string `json:"id" bson:"id"`
-	FirstName    string `json:"firstName" bson:"firstName"`
-	LastName     string `json:"lastName" bson:"lastName"`
-	IsRegistered bool   `json:"isRegistered" bson:"isRegistered"`
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	FirstName    string             `json:"firstName" bson:"firstName"`
+	LastName     string             `json:"lastName" bson:"lastName"`
+	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
 }
 
 type MasterAgent struct {
-	Id           string `json:"id" bson:"id"`
-	FirstName    string `json:"firstName" bson:"firstName"`
-	LastName     string `json:"lastName" bson:"lastName"`
-	IsRegistered bool   `json:"isRegistered" bson:"isRegistered"`
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	FirstName    string             `json:"firstName" bson:"firstName"`
+	LastName     string             `json:"lastName" bson:"lastName"`
+	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
 }

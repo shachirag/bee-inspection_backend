@@ -57,9 +57,9 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
-	var dealerData entity.DealerEntity
-	dealerColl := database.GetCollection("dealer")
-	err = dealerColl.FindOne(ctx, bson.M{"_id": data.DealerId}).Decode(&dealerData)
+	var dealerData entity.VeryUserEntity
+	userColl := database.GetCollection("user")
+	err = userColl.FindOne(ctx, bson.M{"_id": data.DealerId}).Decode(&dealerData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(store.StoreDetailResDto{
@@ -89,22 +89,23 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
-	storeData := entity.StoreEntity{
-		Id:       primitive.NewObjectID(),
-		WhatsApp: data.WhatsApp,
-		Dealer: entity.DealerStoreEntity{
-			Id:   data.DealerId,
-			Name: dealerData.FirstName + " " + dealerData.LastName,
+	storeData := entity.VeryNewStoreEntity{
+		Id:                  primitive.NewObjectID(),
+		StoreWhatsAppNumber: data.WhatsApp,
+		Dealer: entity.VeryDealerStoreEntity{
+			Id:        data.DealerId,
+			FirstName: dealerData.Dealer.FirstName,
+			LastName:  dealerData.Dealer.LastName,
 		},
-		MasterAgent: entity.MasterAgentStoreEntity{
-			Id:   data.MasterAgentId,
-			Name: masterAgentData.FirstName + " " + masterAgentData.LastName,
+		MasterAgent: entity.VeryMasterAgentStoreEntity{
+			Id:        data.MasterAgentId,
+			FirstName: dealerData.MasterAgent.FirstName,
+			LastName:  dealerData.MasterAgent.LastName,
 		},
-		IsDeleted:     false,
-		StoreName:     data.BusinessName,
-		DbaName:       data.DbaName,
-		ContactNumber: data.ContactNumber,
-		BusinessAddress: entity.Address{
+		IsDeleted:        false,
+		DbaName:          data.DbaName,
+		StorePhoneNumber: data.ContactNumber,
+		StoreAddress: entity.Address{
 			MainOfficeAddress: data.BusinessAddress.MainOfficeAddress,
 			ZipCode:           data.BusinessAddress.ZipCode,
 			State:             data.BusinessAddress.State,
@@ -112,8 +113,7 @@ func AddStore(c *fiber.Ctx) error {
 			Address:           data.BusinessAddress.Address,
 		},
 		BusinessName: data.BusinessName,
-		LandLine:     data.LandLine,
-		Email:        strings.ToLower(data.Email),
+		StoreEmail:   strings.ToLower(data.Email),
 		TspId:        data.TspId,
 		CreatedAt:    time.Now().UTC(),
 		UpdatedAt:    time.Now().UTC(),

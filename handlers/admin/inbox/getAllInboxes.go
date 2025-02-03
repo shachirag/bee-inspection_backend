@@ -12,7 +12,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
@@ -39,7 +39,7 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 	middlewareData := middleware.GetMiddlewareData(c)
 
 	inboxColl := database.GetCollection("inbox")
-
+	userColl := database.GetCollection("user")
 	filter := bson.M{
 		"status":        "pending",
 		"displayedOnly": middlewareData.Position,
@@ -47,7 +47,6 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 
 	if search != "" {
 		words := strings.Fields(search)
-
 		var nameConditions []bson.M
 		for _, word := range words {
 			nameConditions = append(nameConditions, bson.M{
@@ -57,7 +56,6 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 				},
 			})
 		}
-
 		filter["$and"] = nameConditions
 	}
 
@@ -67,12 +65,6 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 
 	cursor, err := inboxColl.Find(ctx, filter, findOptions, sortOptions)
 	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return c.Status(fiber.StatusNotFound).JSON(inbox.GetInboxPaginationRes{
-				Status:  false,
-				Message: "inbox not found",
-			})
-		}
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
 			Status:  false,
 			Message: "Failed to fetch inbox from MongoDB: " + err.Error(),
@@ -80,12 +72,43 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 	}
 	defer cursor.Close(ctx)
 
-	inboxs := []entity.InboxEntity{}
-	if err := cursor.All(ctx, &inboxs); err != nil {
+	var inboxes []entity.InboxEntity
+	if err := cursor.All(ctx, &inboxes); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
 			Status:  false,
-			Message: "Failed to decode inboxs data: " + err.Error(),
+			Message: "Failed to decode inbox data: " + err.Error(),
 		})
+	}
+
+	var userIds []primitive.ObjectID
+	for _, inboxData := range inboxes {
+		if inboxData.UserId != primitive.NilObjectID {
+			userIds = append(userIds, inboxData.UserId)
+		}
+	}
+
+	usersMap := make(map[primitive.ObjectID]entity.VeryUserEntity)
+	if len(userIds) > 0 {
+		userCursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": userIds}})
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
+				Status:  false,
+				Message: "Failed to fetch user data: " + err.Error(),
+			})
+		}
+		defer userCursor.Close(ctx)
+
+		var users []entity.VeryUserEntity
+		if err := userCursor.All(ctx, &users); err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
+				Status:  false,
+				Message: "Failed to decode user data: " + err.Error(),
+			})
+		}
+
+		for _, user := range users {
+			usersMap[user.Id] = user
+		}
 	}
 
 	response := inbox.InboxPaginationResponse{
@@ -96,14 +119,81 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 		InboxRes:    []inbox.GetInboxRes{},
 	}
 
-	for _, inboxData := range inboxs {
+	for _, inboxData := range inboxes {
+		userDetails, _ := usersMap[inboxData.UserId]
+		firstName := ""
+		lastName := ""
+		email := ""
+		role := ""
+		dialCode := ""
+		number := ""
+		switch userDetails.Role {
+		case "dealer":
+			firstName = userDetails.Dealer.FirstName
+			lastName = userDetails.Dealer.LastName
+			email = userDetails.Login.Email
+			role = userDetails.Role
+			dialCode = userDetails.Dealer.MobileNumber.DialCode
+			number = userDetails.Dealer.MobileNumber.Number
+		case "masterAgent":
+			firstName = userDetails.MasterAgent.FirstName
+			lastName = userDetails.MasterAgent.LastName
+			email = userDetails.Login.Email
+			role = userDetails.Role
+			dialCode = userDetails.MasterAgent.MobileNumber.DialCode
+			number = userDetails.MasterAgent.MobileNumber.Number
+		case "districtManager":
+			firstName = userDetails.DistrictManager.FirstName
+			lastName = userDetails.DistrictManager.LastName
+			email = userDetails.Login.Email
+			role = userDetails.Role
+			dialCode = userDetails.DistrictManager.MobileNumber.DialCode
+			number = userDetails.DistrictManager.MobileNumber.Number
+		case "storeManager":
+			firstName = userDetails.StoreManager.FirstName
+			lastName = userDetails.StoreManager.LastName
+			email = userDetails.Login.Email
+			role = userDetails.Role
+			dialCode = userDetails.StoreManager.MobileNumber.DialCode
+			number = userDetails.StoreManager.MobileNumber.Number
+		case "storeAssistantManager":
+			firstName = userDetails.StoreAssistantManager.FirstName
+			lastName = userDetails.StoreAssistantManager.LastName
+			email = userDetails.Login.Email
+			role = userDetails.Role
+			dialCode = userDetails.StoreAssistantManager.MobileNumber.DialCode
+			number = userDetails.StoreAssistantManager.MobileNumber.Number
+		case "storeAssociate":
+			firstName = userDetails.StoreAssociate.FirstName
+			lastName = userDetails.StoreAssociate.LastName
+			email = userDetails.Login.Email
+			role = userDetails.Role
+			dialCode = userDetails.StoreAssociate.MobileNumber.DialCode
+			number = userDetails.StoreAssociate.MobileNumber.Number
+		case "operation":
+			firstName = userDetails.Operation.FirstName
+			lastName = userDetails.Operation.LastName
+			email = userDetails.Login.Email
+			role = userDetails.Role
+			dialCode = userDetails.Operation.MobileNumber.DialCode
+			number = userDetails.Operation.MobileNumber.Number
+		default:
+			return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
+				Status:  false,
+				Message: "Invalid role",
+			})
+		}
+
 		inboxRes := inbox.GetInboxRes{
-			Id:            inboxData.Id,
-			FirstName:     inboxData.FirstName,
-			LastName:      inboxData.LastName,
-			Email:         inboxData.Email,
-			Number:        inboxData.Number,
-			Role:          inboxData.Role,
+			Id:        inboxData.Id,
+			FirstName: firstName,
+			LastName:  lastName,
+			Email:     email,
+			MobileNumber: inbox.MobileNumber{
+				DialCode: dialCode,
+				Number:   number,
+			},
+			Role:          role,
 			DisplayedOnly: inboxData.DisplayedOnly,
 		}
 
@@ -114,7 +204,7 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
 			Status:  false,
-			Message: "Failed to count inboxs: " + err.Error(),
+			Message: "Failed to count inboxes: " + err.Error(),
 		})
 	}
 
@@ -123,7 +213,7 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 
 	finalResponse := inbox.GetInboxPaginationRes{
 		Status:  true,
-		Message: "Inboxs fetched successfully",
+		Message: "Inboxes fetched successfully",
 		Data:    response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)

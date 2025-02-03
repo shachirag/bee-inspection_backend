@@ -11,7 +11,6 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary Signup customer
@@ -23,9 +22,8 @@ import (
 // @Router /customer/signup [post]
 func SignupCustomer(c *fiber.Ctx) error {
 	var (
-		customerColl *mongo.Collection
-		otpColl      = database.GetCollection("otp")
-		data         customerAuth.CustomerReqDto
+		otpColl = database.GetCollection("otp")
+		data    customerAuth.CustomerReqDto
 	)
 
 	err := c.BodyParser(&data)
@@ -38,14 +36,15 @@ func SignupCustomer(c *fiber.Ctx) error {
 
 	smallEmail := strings.ToLower(data.Email)
 
-	customerColl = database.GetCollection("dealer")
+	userColl := database.GetCollection("user")
 	filter := bson.M{
-		"email":     smallEmail,
-		"isDeleted": false,
-		"status":    "accepted",
+		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+		"status.isDeleted": false,
+		"status.isBlocked": false,
+		"status.registration.registrationRequestStatus": "accepted",
 	}
 
-	exists, err := customerColl.CountDocuments(ctx, filter)
+	exists, err := userColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
@@ -56,59 +55,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 	if exists > 0 {
 		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
-			Message: "Email is already in use in dealer collection",
-		})
-	}
-
-	customerColl = database.GetCollection("masterAgent")
-	exists, err = customerColl.CountDocuments(ctx, filter)
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: err.Error(),
-		})
-	}
-
-	if exists > 0 {
-		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Email is already in use in master agent collection",
-		})
-	}
-
-	customerColl = database.GetCollection("user")
-	exists, err = customerColl.CountDocuments(ctx, filter)
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: err.Error(),
-		})
-	}
-
-	if exists > 0 {
-		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Email is already in use",
-		})
-	}
-
-	filter = bson.M{
-		"number":    data.PhoneNumber,
-		"isDeleted": false,
-	}
-
-	exists, err = customerColl.CountDocuments(ctx, filter)
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: err.Error(),
-		})
-	}
-
-	if exists > 0 {
-		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Phone number is already in use",
+			Message: "Email is already in use in user collection",
 		})
 	}
 

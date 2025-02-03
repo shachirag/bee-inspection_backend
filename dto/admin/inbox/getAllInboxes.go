@@ -24,6 +24,11 @@ type GetInboxRes struct {
 	LastName      string             `json:"lastName" bson:"lastName"`
 	Role          string             `json:"role" bson:"role"`
 	Email         string             `json:"email" bson:"email"`
-	Number        string             `json:"number" bson:"number"`
+	MobileNumber  MobileNumber       `json:"number" bson:"number"`
 	DisplayedOnly []string           `json:"displayedOnly" bson:"displayedOnly"`
+}
+
+type MobileNumber struct {
+	DialCode string `json:"dialCode" bson:"dialCode"`
+	Number   string `json:"number" bson:"number"`
 }

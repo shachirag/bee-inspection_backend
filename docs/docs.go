@@ -2175,40 +2175,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/customer/verify-otp-for-signup": {
-            "post": {
-                "description": "Verify the entered 6 digit OTP",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "customer authorization"
-                ],
-                "summary": "Verify OTP for signup",
-                "parameters": [
-                    {
-                        "description": "Verify 6 digit OTP and insert data into database",
-                        "name": "customer",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/customerAuth.SignupVerifyOtpReqDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/customerAuth.SignupVerifyOtpResDto"
-                        }
-                    }
-                }
-            }
-        },
         "/customerAdmin/add-district": {
             "post": {
                 "description": "add district",
@@ -2377,47 +2343,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/customerAdmin/inboxes/acceptOrRejectRequest": {
-            "post": {
-                "description": "accept or reject request",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "accept or reject request",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authentication header",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    },
-                    {
-                        "description": "Update data of Incident",
-                        "name": "admin",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dealer.AcceptRejectInvitationReqDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/dealer.AcceptRejectInvitationResDto"
-                        }
-                    }
-                }
-            }
-        },
         "/customerAdmin/inboxes/get-all-inboxes": {
             "get": {
                 "description": "get all inboxes",
@@ -2493,13 +2418,6 @@ const docTemplate = `{
                         "type": "string",
                         "description": "inboxId",
                         "name": "inboxId",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "role",
-                        "name": "role",
                         "in": "query",
                         "required": true
                     }
@@ -2584,38 +2502,6 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/customerAuth.ChangeCustomerPasswordResDto"
-                        }
-                    }
-                }
-            }
-        },
-        "/customerAdmin/profile/get-customer-data": {
-            "get": {
-                "description": "Fetch customer By ID",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "customer authorization"
-                ],
-                "summary": "Fetch customer By ID",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authentication header",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/customerAuth.LoginCustomerResDto"
                         }
                     }
                 }
@@ -3018,20 +2904,6 @@ const docTemplate = `{
                 }
             }
         },
-        "customerAuth.CalculatorPermissions": {
-            "type": "object",
-            "properties": {
-                "calculator": {
-                    "type": "string"
-                },
-                "sheets": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/customerAuth.SheetsData"
-                    }
-                }
-            }
-        },
         "customerAuth.ChangeCustomerPasswordReqDto": {
             "type": "object",
             "properties": {
@@ -3094,23 +2966,16 @@ const docTemplate = `{
                 "lastName": {
                     "type": "string"
                 },
-                "number": {
-                    "type": "string"
-                },
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/customerAuth.Permissions"
-                    }
+                "mobileNumber": {
+                    "$ref": "#/definitions/customerAuth.MobileNumber"
                 },
                 "pinNumber": {
-                    "description": "Role              string         ` + "`" + `json:\"role\" bson:\"role\"` + "`" + `",
                     "type": "string"
                 },
-                "position": {
+                "role": {
                     "type": "string"
                 },
-                "positionShortName": {
+                "roleShortName": {
                     "type": "string"
                 },
                 "storeAddress": {
@@ -3179,85 +3044,14 @@ const docTemplate = `{
                 }
             }
         },
-        "customerAuth.Other": {
+        "customerAuth.MobileNumber": {
             "type": "object",
             "properties": {
-                "dealer": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
+                "dialCode": {
+                    "type": "string"
                 },
-                "district": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "districtManager": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "masterAgent": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "operations": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "store": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "storeAssociate": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "storeAssociateManager": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "storeManager": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                }
-            }
-        },
-        "customerAuth.Permissions": {
-            "type": "object",
-            "properties": {
-                "calculator": {
-                    "$ref": "#/definitions/customerAuth.CalculatorPermissions"
-                },
-                "incidentReport": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "other": {
-                    "$ref": "#/definitions/customerAuth.Other"
-                },
-                "sales": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
+                "number": {
+                    "type": "string"
                 }
             }
         },
@@ -3279,75 +3073,6 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "newPassword": {
-                    "type": "string"
-                }
-            }
-        },
-        "customerAuth.SheetsData": {
-            "type": "object",
-            "properties": {
-                "sheetId": {
-                    "type": "string"
-                },
-                "sheetNumber": {
-                    "type": "string"
-                }
-            }
-        },
-        "customerAuth.SignupVerifyOtpReqDto": {
-            "type": "object",
-            "properties": {
-                "businessAddress": {
-                    "$ref": "#/definitions/customerAuth.Address"
-                },
-                "email": {
-                    "type": "string"
-                },
-                "firstName": {
-                    "type": "string"
-                },
-                "lastName": {
-                    "type": "string"
-                },
-                "mainTspId": {
-                    "type": "integer"
-                },
-                "officeAddress": {
-                    "type": "string"
-                },
-                "otp": {
-                    "type": "string"
-                },
-                "password": {
-                    "type": "string"
-                },
-                "phoneNumber": {
-                    "type": "string"
-                },
-                "pinNumber": {
-                    "type": "string"
-                },
-                "position": {
-                    "type": "string"
-                },
-                "whatsweb": {
-                    "type": "string"
-                }
-            }
-        },
-        "customerAuth.SignupVerifyOtpResDto": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "$ref": "#/definitions/customerAuth.CustomerResDto"
-                },
-                "message": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "boolean"
-                },
-                "token": {
                     "type": "string"
                 }
             }
@@ -3419,31 +3144,6 @@ const docTemplate = `{
                 },
                 "otp": {
                     "type": "string"
-                }
-            }
-        },
-        "dealer.AcceptRejectInvitationReqDto": {
-            "type": "object",
-            "properties": {
-                "requestId": {
-                    "type": "string"
-                },
-                "role": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                }
-            }
-        },
-        "dealer.AcceptRejectInvitationResDto": {
-            "type": "object",
-            "properties": {
-                "message": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "boolean"
                 }
             }
         },
@@ -3520,19 +3220,14 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "isRegistered": {
+                    "description": "MasterAgentRep *[]MasterAgentRep ` + "`" + `json:\"masterAgentRep,omitempty\" bson:\"masterAgentRep,omitempty\"` + "`" + `",
                     "type": "boolean"
                 },
                 "lastName": {
                     "type": "string"
                 },
-                "masterAgentRep": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/dealer.MasterAgentRep"
-                    }
-                },
-                "number": {
-                    "type": "string"
+                "mobileNumber": {
+                    "$ref": "#/definitions/dealer.MobileNumber"
                 },
                 "pinNumber": {
                     "type": "string"
@@ -3685,11 +3380,11 @@ const docTemplate = `{
                 "lastName": {
                     "type": "string"
                 },
+                "mobileNumber": {
+                    "$ref": "#/definitions/dealer.MobileNumber"
+                },
                 "noOfStores": {
                     "type": "integer"
-                },
-                "number": {
-                    "type": "string"
                 }
             }
         },
@@ -3741,19 +3436,13 @@ const docTemplate = `{
                 }
             }
         },
-        "dealer.MasterAgentRep": {
+        "dealer.MobileNumber": {
             "type": "object",
             "properties": {
-                "id": {
+                "dialCode": {
                     "type": "string"
                 },
-                "repMobile": {
-                    "type": "string"
-                },
-                "repName": {
-                    "type": "string"
-                },
-                "repPosition": {
+                "number": {
                     "type": "string"
                 }
             }
@@ -4043,7 +3732,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "number": {
-                    "type": "string"
+                    "$ref": "#/definitions/inbox.MobileNumber"
                 },
                 "role": {
                     "type": "string"
@@ -4068,8 +3757,8 @@ const docTemplate = `{
                 "lastName": {
                     "type": "string"
                 },
-                "number": {
-                    "type": "string"
+                "mobileNumber": {
+                    "$ref": "#/definitions/inbox.MobileNumber"
                 },
                 "pinNumber": {
                     "type": "string"
@@ -4132,6 +3821,17 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "inbox.MobileNumber": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "number": {
                     "type": "string"
                 }
             }
@@ -4499,11 +4199,11 @@ const docTemplate = `{
                 "lastName": {
                     "type": "string"
                 },
+                "mobileNumber": {
+                    "$ref": "#/definitions/masterAgent.MobileNumber"
+                },
                 "noOfStores": {
                     "type": "integer"
-                },
-                "number": {
-                    "type": "string"
                 }
             }
         },
@@ -4527,6 +4227,17 @@ const docTemplate = `{
                 },
                 "totalPages": {
                     "type": "integer"
+                }
+            }
+        },
+        "masterAgent.MobileNumber": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
                 }
             }
         },

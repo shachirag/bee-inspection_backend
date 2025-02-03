@@ -2,12 +2,12 @@ package auth
 
 import (
 	"tbvAssistant/database"
-	"tbvAssistant/dto/customer/auth"
+	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
-	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -42,9 +42,7 @@ func VerifyOtp(c *fiber.Ctx) error {
 		})
 	}
 
-	smallEmail := strings.ToLower(data.Email)
-
-	err = otpColl.FindOne(ctx, bson.M{"email": smallEmail}, options.FindOne().SetSort(bson.M{"createdAt": -1})).Decode(&otpData)
+	err = otpColl.FindOne(ctx, bson.M{"email": primitive.Regex{Pattern: data.Email, Options: "i"}}, options.FindOne().SetSort(bson.M{"createdAt": -1})).Decode(&otpData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(400).JSON(customerAuth.CustomerResponseDto{

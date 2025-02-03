@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"strings"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
@@ -24,14 +23,10 @@ import (
 // @Router /customerAdmin/forgot-password [post]
 func ForgotPassword(c *fiber.Ctx) error {
 	var (
-		dealerColl          = database.GetCollection("dealer")
-		masterAgentColl     = database.GetCollection("masterAgent")
-		userColl            = database.GetCollection("user")
-		otpColl             = database.GetCollection("otp")
-		data                customerAuth.CustomerForgotPasswordReqDto
-		dealerCustomer      entity.DealerEntity
-		masterAgentCustomer entity.MasterAgentEntity
-		userCustomer        entity.NewUserEntity
+		userColl = database.GetCollection("user")
+		otpColl  = database.GetCollection("otp")
+		data     customerAuth.CustomerForgotPasswordReqDto
+		user     entity.VeryUserEntity
 	)
 
 	err := c.BodyParser(&data)
@@ -42,40 +37,45 @@ func ForgotPassword(c *fiber.Ctx) error {
 		})
 	}
 
-	smallEmail := strings.ToLower(data.Email)
-
-	filter := bson.M{"email": smallEmail, "isDeleted": false, "status": "accepted"}
-	err = dealerColl.FindOne(ctx, filter).Decode(&dealerCustomer)
-	if err == nil {
-		return handleOtpGenerationAndEmail(smallEmail, dealerCustomer.FirstName+" "+dealerCustomer.LastName, otpColl, c, "dealer")
+	filter := bson.M{
+		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+		"status.isDeleted": false,
+		"status.isBlocked": false,
+		"status.registration.registrationRequestStatus": "accepted",
 	}
 
-	err = masterAgentColl.FindOne(ctx, filter).Decode(&masterAgentCustomer)
-	if err == nil {
-		return handleOtpGenerationAndEmail(smallEmail, masterAgentCustomer.FirstName+" "+masterAgentCustomer.LastName, otpColl, c, "masterAgent")
+	err = userColl.FindOne(ctx, filter).Decode(&user)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(404).JSON(customerAuth.CustomerResponseDto{
+				Status:  false,
+				Message: "No user found",
+			})
+		}
+
+		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+			Status:  false,
+			Message: "Internal server error, while getting the user: " + err.Error(),
+		})
 	}
 
-	err = userColl.FindOne(ctx, filter).Decode(&userCustomer)
-	if err == nil {
-		return handleOtpGenerationAndEmail(smallEmail, userCustomer.FirstName+" "+userCustomer.LastName, otpColl, c, "user")
+	if user.Status.IsBlocked {
+		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
+			Status:  false,
+			Message: "User is blocked. Cannot send forgot password email.",
+		})
 	}
 
-	return c.Status(404).JSON(customerAuth.CustomerResponseDto{
-		Status:  false,
-		Message: "No customer found with the provided email.",
-	})
-}
-
-func handleOtpGenerationAndEmail(email, customerName string, otpColl *mongo.Collection, c *fiber.Ctx, customerType string) error {
 	otp := utils.Generate6DigitOtp()
+
 	otpData := entity.OtpEntity{
 		Id:        primitive.NewObjectID(),
 		Otp:       otp,
-		Email:     email,
+		Email:     data.Email,
 		CreatedAt: time.Now().UTC(),
 	}
 
-	_, err := otpColl.InsertOne(ctx, otpData)
+	_, err = otpColl.InsertOne(ctx, otpData)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
@@ -83,23 +83,13 @@ func handleOtpGenerationAndEmail(email, customerName string, otpColl *mongo.Coll
 		})
 	}
 
-	var sendErr error
-	switch customerType {
-	case "dealer":
-		sendErr = utils.SendForgotPasswordEmail(email, customerName, otp)
-	case "masterAgent":
-		sendErr = utils.SendForgotPasswordEmail(email, customerName, otp)
-	case "user":
-		sendErr = utils.SendForgotPasswordEmail(email, customerName, otp)
-	}
-
-	if sendErr != nil {
+	err = utils.SendResendEmail(data.Email, "User", otp)
+	if err != nil {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
-			Message: "Internal server error, while sending email: " + sendErr.Error(),
+			Message: "Internal server error, while sending email: " + err.Error(),
 		})
 	}
-
 	return c.Status(200).JSON(customerAuth.CustomerResponseDto{
 		Status:  true,
 		Message: "Successfully sent 6 digit OTP.",

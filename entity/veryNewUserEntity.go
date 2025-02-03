@@ -37,7 +37,7 @@ type Status struct {
 
 type Registration struct {
 	IsRegistered              bool                    `json:"isRegistered" bson:"isRegistered"`
-	RegistrationRequestStatus string                  `json:"registrationRequestStatus" bson:"registrationRequestStatus"`
+	RegistrationRequestStatus *string                 `json:"registrationRequestStatus,omitempty" bson:"registrationRequestStatus,omitempty"`
 	RegistrationAcceptedBy    *RegistrationAcceptedBy `json:"registrationAcceptedBy,omitempty" bson:"registrationAcceptedBy,omitempty"`
 }
 

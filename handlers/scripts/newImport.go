@@ -1,4 +1,4 @@
-package dealer
+package scripts
 
 import (
 	"fmt"
@@ -169,15 +169,14 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 	var entityData entity.VeryUserEntity
 
 	entityData.Login = entity.Login{
-		Email:    email,
+		Email:    "",
 		Password: "",
 	}
 	entityData.Status = entity.Status{
 		IsDeleted: false,
 		IsBlocked: false,
 		Registration: entity.Registration{
-			IsRegistered:              false,
-			RegistrationRequestStatus: "pending",
+			IsRegistered: false,
 		},
 	}
 

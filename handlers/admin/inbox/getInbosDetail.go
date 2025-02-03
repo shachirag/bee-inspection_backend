@@ -1,6 +1,7 @@
 package inbox
 
 import (
+	"fmt"
 	"tbvAssistant/database"
 	inbox "tbvAssistant/dto/admin/inbox"
 	"tbvAssistant/entity"
@@ -17,43 +18,33 @@ import (
 // @Accept application/json
 // @Param Authorization header string true "Authentication header"
 // @Param inboxId query string true "inboxId"
-// @Param role query string true "role"
 // @Produce json
 // @Success 200 {object} inbox.InboxDetailResDto
 // @Router /customerAdmin/inboxs/get-inbox-detail [get]
 func FetchInboxById(c *fiber.Ctx) error {
-	inboxId := c.Query("inboxId", "")
-	if inboxId == "" {
+	id := c.Query("inboxId", "")
+	if id == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(inbox.InboxDetailResDto{
 			Status:  false,
-			Message: "inboxId is mandatory",
+			Message: "id is mandatory",
 		})
 	}
 
-	inboxObjId, err := primitive.ObjectIDFromHex(inboxId)
+	objID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(inbox.InboxDetailResDto{
 			Status:  false,
-			Message: "failed to convert objectId",
-		})
-	}
-
-	roleId := c.Query("role", "")
-	if roleId == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(inbox.InboxDetailResDto{
-			Status:  false,
-			Message: "role is mandatory",
+			Message: "Invalid ID format",
 		})
 	}
 
 	var inboxData entity.InboxEntity
-	inboxColl := database.GetCollection("inbox")
-	err = inboxColl.FindOne(ctx, bson.M{"_id": inboxObjId}).Decode(&inboxData)
+	err = database.GetCollection("inbox").FindOne(ctx, bson.M{"_id": objID}).Decode(&inboxData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(inbox.InboxDetailResDto{
 				Status:  false,
-				Message: "Inbox not found",
+				Message: "inbox not found",
 			})
 		}
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
@@ -62,242 +53,207 @@ func FetchInboxById(c *fiber.Ctx) error {
 		})
 	}
 
-	var pinNumber *string
-	var address *inbox.Address
-	var storeDetails []inbox.Stores
-
-	switch roleId {
-	case "dealer":
-		var dealerData entity.DealerEntity
-		err = database.GetCollection("dealer").FindOne(ctx, bson.M{"_id": inboxData.UserId}).Decode(&dealerData)
-		if err != nil {
-			if err == mongo.ErrNoDocuments {
-				return c.Status(fiber.StatusNotFound).JSON(inbox.InboxDetailResDto{
-					Status:  false,
-					Message: "Dealer not found",
-				})
-			}
-			return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
+	var userData entity.VeryUserEntity
+	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": inboxData.UserId}).Decode(&userData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(inbox.InboxDetailResDto{
 				Status:  false,
-				Message: "Failed to fetch dealer data: " + err.Error(),
+				Message: "user not found",
 			})
 		}
-		pinNumber = dealerData.PinNumber
-		address = &inbox.Address{
-			MainOfficeAddress: dealerData.Address.MainOfficeAddress,
-			City:              dealerData.Address.City,
-			State:             dealerData.Address.State,
-			Address:           dealerData.Address.Address,
-			ZipCode:           dealerData.Address.ZipCode,
+		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
+			Status:  false,
+			Message: "Failed to fetch user data: " + err.Error(),
+		})
+	}
+
+	var address inbox.Address
+	switch userData.Role {
+	case "dealer":
+		address = inbox.Address{
+			MainOfficeAddress: userData.Dealer.Address.MainOfficeAddress,
+			City:              userData.Dealer.Address.City,
+			State:             userData.Dealer.Address.State,
+			Address:           userData.Dealer.Address.Address,
+			ZipCode:           userData.Dealer.Address.ZipCode,
 		}
-		if dealerData.Store != nil {
-			districtStoreIds := []primitive.ObjectID{}
-			if dealerData.Store.DistrictStores != nil {
-				for _, districtStore := range *dealerData.Store.DistrictStores {
-					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
-				}
-			}
-
-			storeIds := []primitive.ObjectID{}
-			if dealerData.Store != nil {
-				storeIds = dealerData.Store.StoreIds
-			}
-
-			combinedStoreIds := append(districtStoreIds, storeIds...)
-			if len(combinedStoreIds) > 0 {
-				storeDetails, err = fetchStoresByIds(combinedStoreIds)
-				if err != nil {
-					return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
-						Status:  false,
-						Message: "Failed to fetch store details: " + err.Error(),
-					})
-				}
-			}
+	case "districtManager":
+		address = inbox.Address{
+			MainOfficeAddress: userData.DistrictManager.Address.MainOfficeAddress,
+			City:              userData.DistrictManager.Address.City,
+			State:             userData.DistrictManager.Address.State,
+			Address:           userData.DistrictManager.Address.Address,
+			ZipCode:           userData.DistrictManager.Address.ZipCode,
 		}
 	case "masterAgent":
-		var masterAgentData entity.MasterAgentEntity
-		err = database.GetCollection("masterAgent").FindOne(ctx, bson.M{"_id": inboxData.UserId}).Decode(&masterAgentData)
-		if err != nil {
-			if err == mongo.ErrNoDocuments {
-				return c.Status(fiber.StatusNotFound).JSON(inbox.InboxDetailResDto{
-					Status:  false,
-					Message: "masterAgentData not found",
-				})
-			}
-			return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
-				Status:  false,
-				Message: "Failed to fetch masterAgentData data: " + err.Error(),
-			})
+		address = inbox.Address{
+			MainOfficeAddress: userData.MasterAgent.Address.MainOfficeAddress,
+			City:              userData.MasterAgent.Address.City,
+			State:             userData.MasterAgent.Address.State,
+			Address:           userData.MasterAgent.Address.Address,
+			ZipCode:           userData.MasterAgent.Address.ZipCode,
 		}
-		pinNumber = nil
-		address = nil
-		if masterAgentData.Store != nil {
-			storeDetails, err = fetchStoresByIds(masterAgentData.Store.StoreIds)
-			if err != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
-					Status:  false,
-					Message: "Failed to fetch store details: " + err.Error(),
-				})
-			}
+	case "storeManager":
+		address = inbox.Address{
+			MainOfficeAddress: userData.StoreManager.Address.MainOfficeAddress,
+			City:              userData.StoreManager.Address.City,
+			State:             userData.StoreManager.Address.State,
+			Address:           userData.StoreManager.Address.Address,
+			ZipCode:           userData.StoreManager.Address.ZipCode,
+		}
+	case "storeAssistantManager":
+		address = inbox.Address{
+			MainOfficeAddress: userData.StoreAssistantManager.Address.MainOfficeAddress,
+			City:              userData.StoreAssistantManager.Address.City,
+			State:             userData.StoreAssistantManager.Address.State,
+			Address:           userData.StoreAssistantManager.Address.Address,
+			ZipCode:           userData.StoreAssistantManager.Address.ZipCode,
+		}
+	case "storeAssociate":
+		address = inbox.Address{
+			MainOfficeAddress: userData.StoreAssociate.Address.MainOfficeAddress,
+			City:              userData.StoreAssociate.Address.City,
+			State:             userData.StoreAssociate.Address.State,
+			Address:           userData.StoreAssociate.Address.Address,
+			ZipCode:           userData.StoreAssociate.Address.ZipCode,
+		}
+	case "operation":
+		address = inbox.Address{
+			MainOfficeAddress: userData.Operation.Address.MainOfficeAddress,
+			City:              userData.Operation.Address.City,
+			State:             userData.Operation.Address.State,
+			Address:           userData.Operation.Address.Address,
+			ZipCode:           userData.Operation.Address.ZipCode,
 		}
 	default:
-		var userData entity.NewUserEntity
-		err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": inboxData.UserId}).Decode(&userData)
-		if err != nil {
-			if err == mongo.ErrNoDocuments {
-				return c.Status(fiber.StatusNotFound).JSON(inbox.InboxDetailResDto{
-					Status:  false,
-					Message: "User not found",
-				})
-			}
-			return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
-				Status:  false,
-				Message: "Failed to fetch user data: " + err.Error(),
-			})
-		}
-		pinNumber = userData.PinNumber
-		address = &inbox.Address{
-			MainOfficeAddress: userData.BusinessAddress.MainOfficeAddress,
-			City:              userData.BusinessAddress.City,
-			State:             userData.BusinessAddress.State,
-			Address:           userData.BusinessAddress.Address,
-			ZipCode:           userData.BusinessAddress.ZipCode,
-		}
-		if userData.StoreInformation != nil {
-			districtStoreIds := []primitive.ObjectID{}
-			if userData.StoreInformation.DistrictStores != nil {
-				for _, districtStore := range *userData.StoreInformation.DistrictStores {
-					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
-				}
-			}
+		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
+			Status:  false,
+			Message: "Invalid role",
+		})
+	}
 
-			storeIds := []primitive.ObjectID{}
-			if userData.StoreInformation != nil {
-				storeIds = userData.StoreInformation.StoreIds
-			}
-
-			combinedStoreIds := append(districtStoreIds, storeIds...)
-			if len(combinedStoreIds) > 0 {
-				storeDetails, err = fetchStoresByIds(combinedStoreIds)
-				if err != nil {
-					return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
-						Status:  false,
-						Message: "Failed to fetch store details: " + err.Error(),
-					})
-				}
-			}
-		}
+	storeDetails, err := fetchStoresByIds(userData.Id, userData.Role)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
+			Status:  false,
+			Message: "Failed to fetch store details: " + err.Error(),
+		})
 	}
 
 	return c.Status(fiber.StatusOK).JSON(inbox.InboxDetailResDto{
 		Status:  true,
-		Message: "Inbox data retrieved successfully",
+		Message: "Data retrieved successfully",
 		InboxDetailRes: inbox.InboxDetailRes{
-			Id:        inboxData.Id,
-			FirstName: inboxData.FirstName,
-			LastName:  inboxData.LastName,
-			Email:     inboxData.Email,
-			Number:    inboxData.Number,
-			PinNumber: pinNumber,
-			Address:   address,
+			Id:        userData.Id,
+			FirstName: userData.Dealer.FirstName,
+			LastName:  userData.Dealer.LastName,
+			Email:     userData.Login.Email,
+			MobileNumber: inbox.MobileNumber{
+				DialCode: userData.Dealer.MobileNumber.DialCode,
+				Number:   userData.Dealer.MobileNumber.Number,
+			},
+			PinNumber: userData.Dealer.PinNumber,
+			Address:   &address,
 			Stores:    storeDetails,
 		},
 	})
 }
 
-func fetchStoresByIds(storeIds []primitive.ObjectID) ([]inbox.Stores, error) {
+func fetchStoresByIds(userId primitive.ObjectID, role string) ([]inbox.Stores, error) {
 	storeColl := database.GetCollection("store")
-	dealerColl := database.GetCollection("dealer")
-	masterAgentColl := database.GetCollection("masterAgent")
+	userColl := database.GetCollection("user")
+	var filter bson.M
 
-	cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": storeIds}})
+	switch role {
+	case "dealer":
+		filter = bson.M{"dealer.id": userId}
+	case "masterAgent":
+		filter = bson.M{"masterAgent.id": userId}
+	default:
+		return nil, fmt.Errorf("invalid role: %s", role)
+	}
+
+	cursor, err := storeColl.Find(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
 	defer cursor.Close(ctx)
 
-	var stores []inbox.Stores
-	var dealerIdSet = make(map[string]struct{})
-	var masterAgentIdSet = make(map[string]struct{})
+	var stores []entity.VeryNewStoreEntity
+	if err := cursor.All(ctx, &stores); err != nil {
+		return nil, err
+	}
 
-	for cursor.Next(ctx) {
-		var storeEntity entity.StoreEntity
-		if err := cursor.Decode(&storeEntity); err != nil {
-			return nil, err
+	masterAgentIDs := make(map[primitive.ObjectID]bool)
+	dealerIDs := make(map[primitive.ObjectID]bool)
+
+	for _, store := range stores {
+		if !store.MasterAgent.Id.IsZero() {
+			masterAgentIDs[store.MasterAgent.Id] = true
 		}
+		if !store.Dealer.Id.IsZero() {
+			dealerIDs[store.Dealer.Id] = true
+		}
+	}
 
-		dealerIdSet[storeEntity.Dealer.Id] = struct{}{}
+	masterAgents, err := fetchUsersByIds(userColl, masterAgentIDs)
+	if err != nil {
+		return nil, err
+	}
 
-		masterAgentIdSet[storeEntity.MasterAgent.Id] = struct{}{}
+	dealers, err := fetchUsersByIds(userColl, dealerIDs)
+	if err != nil {
+		return nil, err
+	}
 
-		stores = append(stores, inbox.Stores{
-			Id:           storeEntity.Id,
-			BusinessName: storeEntity.BusinessName,
-			TspId:        storeEntity.TspId,
-			Email:        storeEntity.Email,
+	var storeList []inbox.Stores
+	for _, store := range stores {
+		storeList = append(storeList, inbox.Stores{
+			Id:           store.Id,
+			BusinessName: store.BusinessName,
+			TspId:        store.TspId,
+			Email:        store.StoreEmail,
 			Dealer: inbox.Dealer{
-				Id: storeEntity.Dealer.Id,
+				Id:           store.Dealer.Id,
+				FirstName:    store.Dealer.FirstName,
+				LastName:     store.Dealer.LastName,
+				IsRegistered: dealers[store.Dealer.Id],
 			},
 			MasterAgent: inbox.MasterAgent{
-				Id: storeEntity.MasterAgent.Id,
+				Id:           store.MasterAgent.Id,
+				FirstName:    store.MasterAgent.FirstName,
+				LastName:     store.MasterAgent.LastName,
+				IsRegistered: masterAgents[store.MasterAgent.Id],
 			},
 		})
 	}
 
-	dealerIds := make([]string, 0, len(dealerIdSet))
-	for id := range dealerIdSet {
-		dealerIds = append(dealerIds, id)
+	return storeList, nil
+}
+
+func fetchUsersByIds(userColl *mongo.Collection, idMap map[primitive.ObjectID]bool) (map[primitive.ObjectID]bool, error) {
+	ids := make([]primitive.ObjectID, 0, len(idMap))
+	for id := range idMap {
+		ids = append(ids, id)
 	}
-	var dealers []entity.DealerEntity
-	if len(dealerIds) > 0 {
-		dealerCursor, err := dealerColl.Find(ctx, bson.M{"_id": bson.M{"$in": dealerIds}})
+
+	users := make(map[primitive.ObjectID]bool)
+	if len(ids) > 0 {
+		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": ids}})
 		if err != nil {
 			return nil, err
 		}
-		defer dealerCursor.Close(ctx)
-		if err := dealerCursor.All(ctx, &dealers); err != nil {
+		defer cursor.Close(ctx)
+
+		var userEntities []entity.VeryUserEntity
+		if err := cursor.All(ctx, &userEntities); err != nil {
 			return nil, err
 		}
-	}
 
-	masterAgentIds := make([]string, 0, len(masterAgentIdSet))
-	for id := range masterAgentIdSet {
-		masterAgentIds = append(masterAgentIds, id)
-	}
-	var masterAgents []entity.MasterAgentEntity
-	if len(masterAgentIds) > 0 {
-		masterAgentCursor, err := masterAgentColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentIds}})
-		if err != nil {
-			return nil, err
-		}
-		defer masterAgentCursor.Close(ctx)
-		if err := masterAgentCursor.All(ctx, &masterAgents); err != nil {
-			return nil, err
+		for _, user := range userEntities {
+			users[user.Id] = user.Status.Registration.IsRegistered
 		}
 	}
-
-	dealerMap := make(map[string]entity.DealerEntity)
-	for _, dealer := range dealers {
-		dealerMap[dealer.Id] = dealer
-	}
-
-	masterAgentMap := make(map[string]entity.MasterAgentEntity)
-	for _, masterAgent := range masterAgents {
-		masterAgentMap[masterAgent.Id] = masterAgent
-	}
-
-	for i, store := range stores {
-		if dealer, ok := dealerMap[store.Dealer.Id]; ok {
-			stores[i].Dealer.FirstName = dealer.FirstName
-			stores[i].Dealer.LastName = dealer.LastName
-			stores[i].Dealer.IsRegistered = dealer.IsRegistered
-		}
-		if masterAgent, ok := masterAgentMap[store.MasterAgent.Id]; ok {
-			stores[i].MasterAgent.FirstName = masterAgent.FirstName
-			stores[i].MasterAgent.LastName = masterAgent.LastName
-			stores[i].MasterAgent.IsRegistered = masterAgent.IsRegistered
-		}
-	}
-
-	return stores, nil
+	return users, nil
 }

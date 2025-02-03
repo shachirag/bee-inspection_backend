@@ -1,7 +1,6 @@
-package dealer
+package scripts
 
 import (
-	"context"
 	"fmt"
 	"os"
 	"strconv"
@@ -17,8 +16,6 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
-
-var ctx = context.Background()
 
 func ImportStore(c *fiber.Ctx) error {
 	userCollection := database.GetCollection("dealer")

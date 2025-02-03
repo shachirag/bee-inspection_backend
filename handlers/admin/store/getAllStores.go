@@ -10,6 +10,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -35,8 +36,7 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 	search := c.Query("search", "")
 
 	storeColl := database.GetCollection("store")
-	dealerColl := database.GetCollection("dealer")
-	masterAgentColl := database.GetCollection("masterAgent")
+	userColl := database.GetCollection("user")
 
 	filter := bson.M{
 		"isDeleted": false,
@@ -64,7 +64,7 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 	}
 	defer cursor.Close(ctx)
 
-	stores := []entity.StoreEntity{}
+	stores := []entity.VeryNewStoreEntity{}
 	if err := cursor.All(ctx, &stores); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(store.GetStoresPaginationRes{
 			Status:  false,
@@ -72,72 +72,40 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
-	dealerIdSet := make(map[string]struct{})
+	userIdSet := make(map[primitive.ObjectID]struct{})
 	for _, store := range stores {
-		dealerIdSet[store.Dealer.Id] = struct{}{}
+		userIdSet[store.Dealer.Id] = struct{}{}
+		userIdSet[store.MasterAgent.Id] = struct{}{}
 	}
 
-	dealerIdsList := []string{}
-	for id := range dealerIdSet {
-		dealerIdsList = append(dealerIdsList, id)
+	userIds := make([]primitive.ObjectID, 0, len(userIdSet))
+	for id := range userIdSet {
+		userIds = append(userIds, id)
 	}
 
-	dealers := []entity.DealerEntity{}
-	if len(dealerIdsList) > 0 {
-		dealerFilter := bson.M{"_id": bson.M{"$in": dealerIdsList}}
-		dealerCursor, err := dealerColl.Find(ctx, dealerFilter)
+	userMap := make(map[primitive.ObjectID]entity.VeryUserEntity)
+	if len(userIds) > 0 {
+		userFilter := bson.M{"_id": bson.M{"$in": userIds}}
+		userCursor, err := userColl.Find(ctx, userFilter)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(store.GetStoresPaginationRes{
 				Status:  false,
-				Message: "Failed to fetch dealer details: " + err.Error(),
+				Message: "Failed to fetch user details: " + err.Error(),
 			})
 		}
-		defer dealerCursor.Close(ctx)
-		if err := dealerCursor.All(ctx, &dealers); err != nil {
+		defer userCursor.Close(ctx)
+
+		users := []entity.VeryUserEntity{}
+		if err := userCursor.All(ctx, &users); err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(store.GetStoresPaginationRes{
 				Status:  false,
-				Message: "Failed to decode dealer details: " + err.Error(),
+				Message: "Failed to decode user details: " + err.Error(),
 			})
 		}
-	}
 
-	masterAgentIdSet := make(map[string]struct{})
-	for _, store := range stores {
-		masterAgentIdSet[store.MasterAgent.Id] = struct{}{}
-	}
-
-	masterAgentIdsList := []string{}
-	for id := range masterAgentIdSet {
-		masterAgentIdsList = append(masterAgentIdsList, id)
-	}
-
-	masterAgents := []entity.MasterAgentEntity{}
-	if len(masterAgentIdsList) > 0 {
-		masterAgentFilter := bson.M{"_id": bson.M{"$in": masterAgentIdsList}}
-		masterAgentCursor, err := masterAgentColl.Find(ctx, masterAgentFilter)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(store.GetStoresPaginationRes{
-				Status:  false,
-				Message: "Failed to fetch masterAgent details: " + err.Error(),
-			})
+		for _, user := range users {
+			userMap[user.Id] = user
 		}
-		defer masterAgentCursor.Close(ctx)
-		if err := masterAgentCursor.All(ctx, &masterAgents); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(store.GetStoresPaginationRes{
-				Status:  false,
-				Message: "Failed to decode masterAgent details: " + err.Error(),
-			})
-		}
-	}
-
-	dealerMap := make(map[string]entity.DealerEntity)
-	for _, dealer := range dealers {
-		dealerMap[dealer.Id] = dealer
-	}
-
-	masterAgentMap := make(map[string]entity.MasterAgentEntity)
-	for _, masterAgent := range masterAgents {
-		masterAgentMap[masterAgent.Id] = masterAgent
 	}
 
 	response := store.StoresPaginationResponse{
@@ -149,32 +117,31 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 	}
 
 	for _, storeData := range stores {
-		dealerDetails := dealerMap[storeData.Dealer.Id]
-		masterAgentDetails := masterAgentMap[storeData.MasterAgent.Id]
+		dealerDetails := userMap[storeData.Dealer.Id]
+		masterAgentDetails := userMap[storeData.MasterAgent.Id]
 
 		storeRes := store.GetStoresRes{
 			Id:           storeData.Id,
 			BusinessName: storeData.BusinessName,
 			TspId:        storeData.TspId,
-			Email:        storeData.Email,
+			Email:        storeData.StoreEmail,
 			Dealer: store.Dealer{
 				Id:           storeData.Dealer.Id,
-				FirstName:    dealerDetails.FirstName,
-				LastName:     dealerDetails.LastName,
-				IsRegistered: dealerDetails.IsRegistered,
+				FirstName:    dealerDetails.Dealer.FirstName,
+				LastName:     dealerDetails.Dealer.LastName,
+				IsRegistered: dealerDetails.Status.Registration.IsRegistered,
 			},
 			MasterAgent: store.MasterAgent{
 				Id:           storeData.MasterAgent.Id,
-				FirstName:    masterAgentDetails.FirstName,
-				LastName:     masterAgentDetails.LastName,
-				IsRegistered: masterAgentDetails.IsRegistered,
+				FirstName:    masterAgentDetails.MasterAgent.FirstName,
+				LastName:     masterAgentDetails.MasterAgent.LastName,
+				IsRegistered: masterAgentDetails.Status.Registration.IsRegistered,
 			},
 		}
 
 		response.StoresRes = append(response.StoresRes, storeRes)
 	}
 
-	// Count total documents
 	totalCount, err := storeColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(store.GetStoresPaginationRes{

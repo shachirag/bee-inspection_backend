@@ -3,16 +3,16 @@ package dealer
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type DealerDetailRes struct {
-	Id             string            `json:"id" bson:"id"`
-	FirstName      string            `json:"firstName" bson:"firstName"`
-	LastName       string            `json:"lastName" bson:"lastName"`
-	Email          string            `json:"email" bson:"email"`
-	Number         string            `json:"number" bson:"number"`
-	PinNumber      *string           `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	Address        *Address          `json:"address,omitempty" bson:"address,omitempty"`
-	MasterAgentRep *[]MasterAgentRep `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
-	IsRegistered   bool              `json:"isRegistered" bson:"isRegistered"`
-	Stores         []Stores          `json:"stores" bson:"stores"`
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	FirstName    string             `json:"firstName" bson:"firstName"`
+	LastName     string             `json:"lastName" bson:"lastName"`
+	Email        string             `json:"email" bson:"email"`
+	MobileNumber MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
+	PinNumber    *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	Address      *Address           `json:"address,omitempty" bson:"address,omitempty"`
+	// MasterAgentRep *[]MasterAgentRep `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
+	IsRegistered bool     `json:"isRegistered" bson:"isRegistered"`
+	Stores       []Stores `json:"stores" bson:"stores"`
 }
 
 type MasterAgentRep struct {
@@ -32,17 +32,17 @@ type Stores struct {
 }
 
 type Dealer struct {
-	Id           string `json:"id" bson:"id"`
-	FirstName    string `json:"firstName" bson:"firstName"`
-	LastName     string `json:"lastName" bson:"lastName"`
-	IsRegistered bool   `json:"isRegistered" bson:"isRegistered"`
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	FirstName    string             `json:"firstName" bson:"firstName"`
+	LastName     string             `json:"lastName" bson:"lastName"`
+	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
 }
 
 type MasterAgent struct {
-	Id           string `json:"id" bson:"id"`
-	FirstName    string `json:"firstName" bson:"firstName"`
-	LastName     string `json:"lastName" bson:"lastName"`
-	IsRegistered bool   `json:"isRegistered" bson:"isRegistered"`
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	FirstName    string             `json:"firstName" bson:"firstName"`
+	LastName     string             `json:"lastName" bson:"lastName"`
+	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
 }
 
 type Address struct {

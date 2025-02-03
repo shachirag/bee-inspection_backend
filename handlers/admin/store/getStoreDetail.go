@@ -37,7 +37,7 @@ func FetchStoreById(c *fiber.Ctx) error {
 		})
 	}
 
-	var storeData entity.StoreEntity
+	var storeData entity.VeryNewStoreEntity
 	storeColl := database.GetCollection("store")
 	err = storeColl.FindOne(ctx, bson.M{"_id": storeObjId}).Decode(&storeData)
 	if err != nil {
@@ -53,8 +53,8 @@ func FetchStoreById(c *fiber.Ctx) error {
 		})
 	}
 
-	var masterAgentData entity.MasterAgentEntity
-	masterAgentColl := database.GetCollection("masterAgent")
+	var masterAgentData entity.VeryUserEntity
+	masterAgentColl := database.GetCollection("user")
 	err = masterAgentColl.FindOne(ctx, bson.M{"_id": storeData.MasterAgent.Id}).Decode(&masterAgentData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
@@ -69,8 +69,8 @@ func FetchStoreById(c *fiber.Ctx) error {
 		})
 	}
 
-	var dealerData entity.DealerEntity
-	dealerColl := database.GetCollection("dealer")
+	var dealerData entity.VeryUserEntity
+	dealerColl := database.GetCollection("user")
 	err = dealerColl.FindOne(ctx, bson.M{"_id": storeData.Dealer.Id}).Decode(&dealerData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
@@ -93,27 +93,27 @@ func FetchStoreById(c *fiber.Ctx) error {
 			BusinessName:     storeData.BusinessName,
 			Dba:              storeData.DbaName,
 			StorePhoneNumber: storeData.StorePhoneNumber,
-			Whatsapp:         storeData.WhatsApp,
+			Whatsapp:         storeData.StoreWhatsAppNumber,
 			TspId:            storeData.TspId,
-			Email:            storeData.Email,
+			Email:            storeData.StoreEmail,
 			Address: store.Address{
-				MainOfficeAddress: storeData.BusinessAddress.MainOfficeAddress,
-				City:              storeData.BusinessAddress.City,
-				State:             storeData.BusinessAddress.State,
-				Address:           storeData.BusinessAddress.Address,
-				ZipCode:           storeData.BusinessAddress.ZipCode,
+				MainOfficeAddress: storeData.StoreAddress.MainOfficeAddress,
+				City:              storeData.StoreAddress.City,
+				State:             storeData.StoreAddress.State,
+				Address:           storeData.StoreAddress.Address,
+				ZipCode:           storeData.StoreAddress.ZipCode,
 			},
 			Dealer: store.Dealer{
 				Id:           storeData.Dealer.Id,
-				FirstName:    dealerData.FirstName,
-				LastName:     dealerData.LastName,
-				IsRegistered: dealerData.IsRegistered,
+				FirstName:    dealerData.Dealer.FirstName,
+				LastName:     dealerData.Dealer.LastName,
+				IsRegistered: dealerData.Status.Registration.IsRegistered,
 			},
 			MasterAgent: store.MasterAgent{
 				Id:           storeData.MasterAgent.Id,
-				FirstName:    masterAgentData.FirstName,
-				LastName:     masterAgentData.LastName,
-				IsRegistered: masterAgentData.IsRegistered,
+				FirstName:    masterAgentData.MasterAgent.FirstName,
+				LastName:     masterAgentData.MasterAgent.LastName,
+				IsRegistered: masterAgentData.Status.Registration.IsRegistered,
 			},
 		},
 	})

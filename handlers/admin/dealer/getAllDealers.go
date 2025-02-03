@@ -1,6 +1,7 @@
 package dealer
 
 import (
+	"context"
 	"math"
 	"strconv"
 	"strings"
@@ -14,6 +15,8 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
+
+var ctx = context.Background()
 
 // @Summary Fetch incidents
 // @Description Fetch incidents
@@ -41,7 +44,7 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
-	dealerColl := database.GetCollection("dealer")
+	userColl := database.GetCollection("user")
 
 	isRegisteredBool, err := strconv.ParseBool(isRegistered)
 	if err != nil {
@@ -52,8 +55,10 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"isRegistered": isRegisteredBool,
-		"isDeleted":    false,
+		"role":                             "dealer",
+		"status.registration.isRegistered": isRegisteredBool,
+		"status.isDeleted":                 false,
+		"status.isBlocked":                 false,
 	}
 
 	if search != "" {
@@ -63,8 +68,8 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 		for _, word := range words {
 			nameConditions = append(nameConditions, bson.M{
 				"$or": []bson.M{
-					{"firstName": bson.M{"$regex": word, "$options": "i"}},
-					{"lastName": bson.M{"$regex": word, "$options": "i"}},
+					{"dealer.firstName": bson.M{"$regex": word, "$options": "i"}},
+					{"dealer.lastName": bson.M{"$regex": word, "$options": "i"}},
 				},
 			})
 		}
@@ -76,7 +81,7 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
 
-	cursor, err := dealerColl.Find(ctx, filter, findOptions, sortOptions)
+	cursor, err := userColl.Find(ctx, filter, findOptions, sortOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(dealer.GetDealersPaginationRes{
@@ -91,12 +96,39 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 	}
 	defer cursor.Close(ctx)
 
-	dealers := []entity.DealerEntity{}
+	dealers := []entity.VeryUserEntity{}
 	if err := cursor.All(ctx, &dealers); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDealersPaginationRes{
 			Status:  false,
 			Message: "Failed to decode dealers data: " + err.Error(),
 		})
+	}
+
+	var dealerIDs []primitive.ObjectID
+	for _, dealerData := range dealers {
+		dealerIDs = append(dealerIDs, dealerData.Id)
+	}
+
+	storeCountMap := make(map[primitive.ObjectID]int64)
+	if len(dealerIDs) > 0 {
+		storeColl := database.GetCollection("store")
+		storeFilter := bson.M{"dealer.id": bson.M{"$in": dealerIDs}, "isDeleted": false}
+
+		storeCursor, err := storeColl.Find(ctx, storeFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDealersPaginationRes{
+				Status:  false,
+				Message: "Failed to fetch store count: " + err.Error(),
+			})
+		}
+		defer storeCursor.Close(ctx)
+
+		for storeCursor.Next(ctx) {
+			var store entity.VeryNewStoreEntity
+			if err := storeCursor.Decode(&store); err == nil {
+				storeCountMap[store.Dealer.Id]++
+			}
+		}
 	}
 
 	response := dealer.DealersPaginationResponse{
@@ -108,34 +140,25 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 	}
 
 	for _, dealerData := range dealers {
-		var noOfStores int64
-		if isRegistered == "true" {
-			districtStoreIds := []primitive.ObjectID{}
-			if dealerData.Store.DistrictStores != nil {
-				for _, districtStore := range *dealerData.Store.DistrictStores {
-					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
-				}
-			}
-			storeIds := dealerData.Store.StoreIds
-			noOfStores = int64(len(storeIds) + len(districtStoreIds))
-		} else {
-			noOfStores = 0
-		}
+		storeCount := storeCountMap[dealerData.Id]
 
 		dealerRes := dealer.GetDealersRes{
-			Id:           dealerData.Id,
-			FirstName:    dealerData.FirstName,
-			LastName:     dealerData.LastName,
-			Email:        dealerData.Email,
-			Number:       dealerData.Number,
-			NoOfStores:   noOfStores,
-			IsRegistered: dealerData.IsRegistered,
+			Id:        dealerData.Id,
+			FirstName: dealerData.Dealer.FirstName,
+			LastName:  dealerData.Dealer.LastName,
+			Email:     dealerData.Login.Email,
+			MobileNumber: dealer.MobileNumber{
+				DialCode: dealerData.Dealer.MobileNumber.DialCode,
+				Number:   dealerData.Dealer.MobileNumber.Number,
+			},
+			NoOfStores:   storeCount,
+			IsRegistered: dealerData.Status.Registration.IsRegistered,
 		}
 
 		response.DealersRes = append(response.DealersRes, dealerRes)
 	}
 
-	totalCount, err := dealerColl.CountDocuments(ctx, filter)
+	totalCount, err := userColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDealersPaginationRes{
 			Status:  false,
