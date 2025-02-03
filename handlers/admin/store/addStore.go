@@ -73,9 +73,8 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
-	var masterAgentData entity.MasterAgentEntity
-	masterAgentColl := database.GetCollection("masterAgent")
-	err = masterAgentColl.FindOne(ctx, bson.M{"_id": data.MasterAgentId}).Decode(&masterAgentData)
+	var masterAgentData entity.VeryUserEntity
+	err = userColl.FindOne(ctx, bson.M{"_id": data.MasterAgentId}).Decode(&dealerData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(store.StoreDetailResDto{
@@ -99,8 +98,8 @@ func AddStore(c *fiber.Ctx) error {
 		},
 		MasterAgent: entity.VeryMasterAgentStoreEntity{
 			Id:        data.MasterAgentId,
-			FirstName: dealerData.MasterAgent.FirstName,
-			LastName:  dealerData.MasterAgent.LastName,
+			FirstName: masterAgentData.MasterAgent.FirstName,
+			LastName:  masterAgentData.MasterAgent.LastName,
 		},
 		IsDeleted:        false,
 		DbaName:          data.DbaName,

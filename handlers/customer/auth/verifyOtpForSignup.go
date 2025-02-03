@@ -279,6 +279,9 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 	registrationRequestStatus := "pending"
 	switch data.Role {
 	case "dealer":
+		if !isDealerEmailValid(data.Email, userData.Dealer) {
+			return nil, "", errors.New("your email is incorrect")
+		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -308,6 +311,9 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "masterAgent":
+		if !isMasterAgentEmailValid(data.Email, userData.MasterAgent) {
+			return nil, "", errors.New("your email is incorrect")
+		}
 		landLine := ""
 		if data.LandLine != nil {
 			landLine = *data.LandLine
@@ -343,6 +349,9 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "districtManager":
+		if !isDistrictManagerEmailValid(data.Email, userData.DistrictManager) {
+			return nil, "", errors.New("your email is incorrect")
+		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -372,6 +381,9 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "storeManager":
+		if !isStoreManagerEmailValid(data.Email, userData.StoreManager) {
+			return nil, "", errors.New("your email is incorrect")
+		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -401,6 +413,9 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "storeAssistantManager":
+		if !isStoreAssistantManagerEmailValid(data.Email, userData.StoreAssistantManager) {
+			return nil, "", errors.New("your email is incorrect")
+		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -430,6 +445,9 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "storeAssociate":
+		if !isStoreAssociateEmailValid(data.Email, userData.StoreAssociate) {
+			return nil, "", errors.New("your email is incorrect")
+		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -459,6 +477,9 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "operation":
+		if !isOperationEmailValid(data.Email, userData.Operation) {
+			return nil, "", errors.New("your email is incorrect")
+		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -488,7 +509,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	default:
-		return nil, "", errors.New("Invalid role")
+		return nil, "", errors.New("invalid role")
 	}
 
 	userUpdateFilter := bson.M{
@@ -503,4 +524,67 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 	}
 
 	return &userData.Id, userData.RoleShortName, nil
+}
+
+func isDealerEmailValid(email string, dealer *entity.DealerRoleEntity) bool {
+	for _, contactEmail := range dealer.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isDistrictManagerEmailValid(email string, districtManager *entity.DistrictManagerRoleEntity) bool {
+	for _, contactEmail := range districtManager.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isStoreManagerEmailValid(email string, storeManager *entity.StoreManagerRoleEntity) bool {
+	for _, contactEmail := range storeManager.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isStoreAssistantManagerEmailValid(email string, storeAssistantManager *entity.StoreAssistantManagerRoleEntity) bool {
+	for _, contactEmail := range storeAssistantManager.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isStoreAssociateEmailValid(email string, storeAssociate *entity.StoreAssociateRoleEntity) bool {
+	for _, contactEmail := range storeAssociate.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isOperationEmailValid(email string, operation *entity.OperationRoleEntity) bool {
+	for _, contactEmail := range operation.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isMasterAgentEmailValid(email string, masterAgent *entity.MasterAgentRoleEntity) bool {
+	for _, contactEmail := range masterAgent.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
 }
