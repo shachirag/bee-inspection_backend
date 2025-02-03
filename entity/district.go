@@ -19,6 +19,6 @@ type DistrictEntity struct {
 }
 
 type CreatedBy struct {
-	Id   string `json:"id" bson:"id"`
-	Type string `json:"type" bson:"type"`
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Type string             `json:"type" bson:"type"`
 }

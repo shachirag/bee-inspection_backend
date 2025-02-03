@@ -275,7 +275,7 @@ func ImportSales(c *fiber.Ctx) error {
 				LastName:  customerLastName,
 				Email:     customerEmail,
 				Address:   customerAddress,
-				UserId:    middlewareData.Id,
+				UserId:    middlewareData.Id.Hex(),
 				StoreId:   storeId,
 				CreatedAt: time.Now().UTC(),
 				UpdatedAt: time.Now().UTC(),
@@ -361,7 +361,7 @@ func ImportSales(c *fiber.Ctx) error {
 				Address:   customerAddress,
 			},
 			User: entity.User{
-				Id:        middlewareData.Id,
+				Id:        middlewareData.Id.Hex(),
 				FirstName: userData.FirstName,
 				LastName:  userData.LastName,
 				TspId:     userData.TspId,

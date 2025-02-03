@@ -7,10 +7,9 @@ import (
 )
 
 type MiddlwareDto struct {
-	Id    string
+	Id    primitive.ObjectID
 	Email string
-	// Role     string
-	Position string
+	Role  string
 }
 
 func SetMiddlewareData(c *fiber.Ctx) (*MiddlwareDto, error) {
@@ -23,15 +22,13 @@ func SetMiddlewareData(c *fiber.Ctx) (*MiddlwareDto, error) {
 		return nil, err
 	}
 
-	// role := claims["role"].(string)
+	role := claims["role"].(string)
 	email := claims["email"].(string)
-	position := claims["position"].(string)
 
 	middlwareDto := MiddlwareDto{
-		Id:    id.Hex(),
+		Id:    id,
 		Email: email,
-		// Role:     role,
-		Position: position,
+		Role:  role,
 	}
 	c.Locals("MiddlwareDto", middlwareDto)
 	return &middlwareDto, nil

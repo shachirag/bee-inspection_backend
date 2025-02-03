@@ -79,7 +79,7 @@ func AddIncident(c *fiber.Ctx) error {
 		Id:               primitive.NewObjectID(),
 		Brand:            data.Brand,
 		Number:           data.Number,
-		UserId:           middlewareData.Id,
+		UserId:           middlewareData.Id.Hex(),
 		Type:             data.Type,
 		Esn:              data.Esn,
 		Sim:              data.Sim,

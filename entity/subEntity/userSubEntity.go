@@ -2,31 +2,87 @@ package subEntity
 
 import (
 	"time"
-
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-type NewUserSubEntity struct {
-	FirstName        string            `json:"firstName" bson:"firstName"`
-	LastName         string            `json:"lastName" bson:"lastName"`
-	Number           string            `json:"number" bson:"number"`
-	Password         string            `json:"password" bson:"password"`
-	PinNumber        *string           `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	BusinessAddress  *Address          `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
-	NotesToAdmin     *string           `json:"notesToAdmin,omitempty" bson:"notesToAdmin,omitempty"`
-	StoreInformation *StoreInformation `json:"store,omitempty" bson:"store,omitempty"`
-	UpdatedAt        time.Time         `json:"updatedAt" bson:"updatedAt"`
-	ComesUnder       ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
+type VeryUserEntitySubEntity struct {
+	Login                 Login                               `json:"login" bson:"login"`
+	Status                Status                              `json:"status" bson:"status"`
+	Dealer                *DealerRoleSubEntity                `json:"dealer,omitempty" bson:"dealer,omitempty"`
+	MasterAgent           *MasterAgentRoleSubEntity           `json:"masterAgent,omitempty" bson:"masterAgent,omitempty"`
+	StoreManager          *StoreManagerRoleSubEntity          `json:"storeManager,omitempty" bson:"storeManager,omitempty"`
+	DistrictManager       *DistrictManagerRoleSubEntity       `json:"districtManager,omitempty" bson:"districtManager,omitempty"`
+	StoreAssistantManager *StoreAssistantManagerRoleSubEntity `json:"storeAssistantManager,omitempty" bson:"storeAssistantManager,omitempty"`
+	StoreAssociate        *StoreAssociateRoleSubEntity        `json:"storeAssociate,omitempty" bson:"storeAssociate,omitempty"`
+	Operation             *OperationRoleSubEntity             `json:"operation,omitempty" bson:"operation,omitempty"`
+	Admin                 *AdminRoleSubEntity                 `json:"admin,omitempty" bson:"admin,omitempty"`
+	UpdatedAt             time.Time                           `json:"updatedAt" bson:"updatedAt"`
 }
 
-type ComesUnder struct {
-	DealerId                *string `json:"dealerId,omitempty" bson:"dealerId,omitempty"`
-	MasterAgentId           *string `json:"masterAgentId,omitempty" bson:"masterAgentId,omitempty"`
-	DistrictManagerId       *string `json:"districtManagerId,omitempty" bson:"districtManagerId,omitempty"`
-	StoreManagerId          *string `json:"storeManagerId,omitempty" bson:"storeManagerId,omitempty"`
-	StoreAssociateManagerId *string `json:"storeAssociateManagerId,omitempty" bson:"storeAssociateManagerId,omitempty"`
-	StoreAssociateId        *string `json:"storeAssociateId,omitempty" bson:"storeAssociateId,omitempty"`
-	Opertaions              *string `json:"operations,omitempty" bson:"operations,omitempty"`
+type Login struct {
+	Email    string `json:"email" bson:"email"`
+	Password string `json:"password" bson:"password"`
+}
+
+type Status struct {
+	Registration Registration `json:"registration" bson:"registration"`
+}
+
+type Registration struct {
+	RegistrationRequestStatus *string `json:"registrationRequestStatus,omitempty" bson:"registrationRequestStatus,omitempty"`
+}
+
+type DistrictManagerRoleSubEntity struct {
+	FirstName    string       `json:"firstName" bson:"firstName"`
+	LastName     string       `json:"lastName" bson:"lastName"`
+	PinNumber    *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address      `json:"address" bson:"address"`
+}
+
+type StoreManagerRoleSubEntity struct {
+	FirstName    string       `json:"firstName" bson:"firstName"`
+	LastName     string       `json:"lastName" bson:"lastName"`
+	PinNumber    *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address      `json:"address" bson:"address"`
+}
+
+type StoreAssistantManagerRoleSubEntity struct {
+	FirstName    string       `json:"firstName" bson:"firstName"`
+	LastName     string       `json:"lastName" bson:"lastName"`
+	PinNumber    *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address      `json:"address" bson:"address"`
+}
+
+type StoreAssociateRoleSubEntity struct {
+	FirstName    string       `json:"firstName" bson:"firstName"`
+	LastName     string       `json:"lastName" bson:"lastName"`
+	PinNumber    *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address      `json:"address" bson:"address"`
+}
+
+type OperationRoleSubEntity struct {
+	FirstName    string       `json:"firstName" bson:"firstName"`
+	LastName     string       `json:"lastName" bson:"lastName"`
+	PinNumber    *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address      `json:"address" bson:"address"`
+}
+
+type DealerRoleSubEntity struct {
+	FirstName    string       `json:"firstName" bson:"firstName"`
+	LastName     string       `json:"lastName" bson:"lastName"`
+	PinNumber    *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address      `json:"address" bson:"address"`
+}
+
+type AdminRoleSubEntity struct {
+	FirstName    string       `json:"firstName" bson:"firstName"`
+	LastName     string       `json:"lastName" bson:"lastName"`
+	MobileNumber MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 }
 
 type Address struct {
@@ -37,15 +93,18 @@ type Address struct {
 	ZipCode           string `json:"zipCode" bson:"zipCode"`
 }
 
-type StoreInformation struct {
-	ManageMultipleStores bool                 `json:"manageMultipleStores" bson:"manageMultipleStores"`
-	StoreIds             []primitive.ObjectID `json:"storeIds" bson:"storeIds"`
-	DistrictStores       *[]DistrictStores    `json:"districtStores,omitempty" bson:"districtStores,omitempty"`
+type MobileNumber struct {
+	DialCode string `json:"dialCode" bson:"dialCode"`
+	Number   string `json:"number" bson:"number"`
 }
 
-type DistrictStores struct {
-	Id       primitive.ObjectID   `json:"id" bson:"id"`
-	StoreIds []primitive.ObjectID `json:"storeIds" bson:"storeIds"`
+type MasterAgentRoleSubEntity struct {
+	FirstName    string       `json:"firstName" bson:"firstName"`
+	LastName     string       `json:"lastName" bson:"lastName"`
+	PinNumber    *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Landline     string       `json:"landline" bson:"landline"`
+	Address      Address      `json:"address" bson:"address"`
 }
 
 type Permissions struct {

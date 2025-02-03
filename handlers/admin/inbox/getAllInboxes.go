@@ -42,7 +42,7 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 	userColl := database.GetCollection("user")
 	filter := bson.M{
 		"status":        "pending",
-		"displayedOnly": middlewareData.Position,
+		"displayedOnly": middlewareData.Role,
 	}
 
 	if search != "" {

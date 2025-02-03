@@ -26,7 +26,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 	if id == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(inbox.InboxDetailResDto{
 			Status:  false,
-			Message: "id is mandatory",
+			Message: "inboxId is mandatory",
 		})
 	}
 

@@ -135,6 +135,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			FirstName:     selectedEntity.MasterAgent.FirstName,
 			LastName:      selectedEntity.MasterAgent.LastName,
 			Email:         selectedEntity.Login.Email,
+			Landline:      &selectedEntity.MasterAgent.Landline,
 			Image:         selectedEntity.MasterAgent.Image,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: selectedEntity.MasterAgent.MobileNumber.DialCode,

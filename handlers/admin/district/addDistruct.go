@@ -72,7 +72,7 @@ func AddDistrict(c *fiber.Ctx) error {
 		DistrictManagerIds: data.DistrictManagerIds,
 		CreatedBy: entity.CreatedBy{
 			Id:   middlewareData.Id,
-			Type: middlewareData.Position,
+			Type: middlewareData.Role,
 		},
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),

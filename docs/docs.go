@@ -2175,6 +2175,40 @@ const docTemplate = `{
                 }
             }
         },
+        "/customer/verify-otp-for-signup": {
+            "post": {
+                "description": "Verify the entered 6 digit OTP",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer authorization"
+                ],
+                "summary": "Verify OTP for signup",
+                "parameters": [
+                    {
+                        "description": "Verify 6 digit OTP and insert data into database",
+                        "name": "customer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.SignupVerifyOtpReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.SignupVerifyOtpResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customerAdmin/add-district": {
             "post": {
                 "description": "add district",
@@ -2507,6 +2541,38 @@ const docTemplate = `{
                 }
             }
         },
+        "/customerAdmin/profile/get-customer-data": {
+            "get": {
+                "description": "Fetch customer By ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer authorization"
+                ],
+                "summary": "Fetch customer By ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.LoginCustomerResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customerAdmin/profile/update-customer": {
             "put": {
                 "description": "Update customer",
@@ -2531,6 +2597,11 @@ const docTemplate = `{
                     {
                         "type": "string",
                         "name": "firstName",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "landline",
                         "in": "formData"
                     },
                     {
@@ -2963,6 +3034,9 @@ const docTemplate = `{
                 "image": {
                     "type": "string"
                 },
+                "landline": {
+                    "type": "string"
+                },
                 "lastName": {
                     "type": "string"
                 },
@@ -3073,6 +3147,61 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "newPassword": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.SignupVerifyOtpReqDto": {
+            "type": "object",
+            "properties": {
+                "businessAddress": {
+                    "$ref": "#/definitions/customerAuth.Address"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "landline": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "mainTspId": {
+                    "type": "integer"
+                },
+                "mobileNumber": {
+                    "$ref": "#/definitions/customerAuth.MobileNumber"
+                },
+                "otp": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                },
+                "pinNumber": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.SignupVerifyOtpResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/customerAuth.CustomerResDto"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                },
+                "token": {
                     "type": "string"
                 }
             }

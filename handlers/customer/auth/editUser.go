@@ -30,13 +30,9 @@ import (
 // @Router /customerAdmin/profile/update-customer [put]
 func UpdateCustomer(c *fiber.Ctx) error {
 	var (
-		customerColl    = database.GetCollection("user")
-		dealerColl      = database.GetCollection("dealer")
-		masterAgentColl = database.GetCollection("masterAgent")
-		customer        entity.NewUserEntity
-		dealer          entity.DealerEntity
-		masterAgent     entity.MasterAgentEntity
-		data            customerAuth.UpdateCustomerReqDto
+		userColl = database.GetCollection("user")
+		user     entity.VeryUserEntity
+		data     customerAuth.UpdateCustomerReqDto
 	)
 
 	err := c.BodyParser(&data)
@@ -49,21 +45,8 @@ func UpdateCustomer(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	var selectedColl *mongo.Collection
-	var selectedEntity interface{}
-	if middlewareData.Position == "dealer" {
-		selectedColl = dealerColl
-		selectedEntity = &dealer
-	} else if middlewareData.Position == "masterAgent" {
-		selectedColl = masterAgentColl
-		selectedEntity = &masterAgent
-	} else {
-		selectedColl = customerColl
-		selectedEntity = &customer
-	}
-
 	filter := bson.M{"_id": middlewareData.Id}
-	result := selectedColl.FindOne(ctx, filter)
+	result := userColl.FindOne(ctx, filter)
 	if result.Err() != nil {
 		if result.Err() == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(customerAuth.UpdateCustomerResDto{
@@ -77,7 +60,7 @@ func UpdateCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	err = result.Decode(selectedEntity)
+	err = result.Decode(user)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UpdateCustomerResDto{
 			Status:  false,
@@ -111,20 +94,131 @@ func UpdateCustomer(c *fiber.Ctx) error {
 		}
 	}
 
-	update := bson.M{
-		"$set": bson.M{
-			"firstName": data.FirstName,
-			"lastName":  data.LastName,
-			"number":    data.Number,
-			"image":     imageURL,
-			"updatedAt": time.Now().UTC(),
-		},
-	}
-
-	if selectedEntity.(*entity.NewUserEntity).Position != nil {
-		if *selectedEntity.(*entity.NewUserEntity).Position != "admin" {
-			update["$set"].(bson.M)["pinNumber"] = data.PinNumber
+	update := bson.M{}
+	switch middlewareData.Role {
+	case "admin":
+		update = bson.M{
+			"$set": bson.M{
+				"admin.firstName":           data.FirstName,
+				"admin.lastName":            data.LastName,
+				"admin.mobileNumber.number": data.Number,
+				"admin.image":               imageURL,
+				"updatedAt":                 time.Now().UTC(),
+			},
 		}
+	case "masterAgent":
+		update = bson.M{
+			"$set": bson.M{
+				"masterAgent.firstName":                 data.FirstName,
+				"masterAgent.lastName":                  data.LastName,
+				"masterAgent.mobileNumber.number":       data.Number,
+				"masterAgent.landline":                  data.Landline,
+				"masterAgent.address.mainOfficeAddress": data.Address.MainOfficeAddress,
+				"masterAgent.image":                     imageURL,
+				"updatedAt":                             time.Now().UTC(),
+			},
+		}
+	case "dealer":
+		update = bson.M{
+			"$set": bson.M{
+				"dealer.firstName":                 data.FirstName,
+				"dealer.lastName":                  data.LastName,
+				"dealer.mobileNumber.number":       data.Number,
+				"dealer.address.mainOfficeAddress": data.Address.MainOfficeAddress,
+				"dealer.address.address":           data.Address.Address,
+				"dealer.address.zipCode":           data.Address.ZipCode,
+				"dealer.address.state":             data.Address.State,
+				"dealer.address.city":              data.Address.City,
+				"dealer.pinNumber":                 data.PinNumber,
+				"dealer.image":                     imageURL,
+				"updatedAt":                        time.Now().UTC(),
+			},
+		}
+	case "districtManager":
+		update = bson.M{
+			"$set": bson.M{
+				"districtManager.firstName":                 data.FirstName,
+				"districtManager.lastName":                  data.LastName,
+				"districtManager.mobileNumber.number":       data.Number,
+				"districtManager.address.mainOfficeAddress": data.Address.MainOfficeAddress,
+				"districtManager.address.address":           data.Address.Address,
+				"districtManager.address.zipCode":           data.Address.ZipCode,
+				"districtManager.address.state":             data.Address.State,
+				"districtManager.address.city":              data.Address.City,
+				"districtManager.pinNumber":                 data.PinNumber,
+				"districtManager.image":                     imageURL,
+				"updatedAt":                                 time.Now().UTC(),
+			},
+		}
+	case "storeManager":
+		update = bson.M{
+			"$set": bson.M{
+				"storeManager.firstName":                 data.FirstName,
+				"storeManager.lastName":                  data.LastName,
+				"storeManager.mobileNumber.number":       data.Number,
+				"storeManager.address.mainOfficeAddress": data.Address.MainOfficeAddress,
+				"storeManager.address.address":           data.Address.Address,
+				"storeManager.address.zipCode":           data.Address.ZipCode,
+				"storeManager.address.state":             data.Address.State,
+				"storeManager.address.city":              data.Address.City,
+				"storeManager.pinNumber":                 data.PinNumber,
+				"storeManager.image":                     imageURL,
+				"updatedAt":                              time.Now().UTC(),
+			},
+		}
+	case "storeAssistantManager":
+		update = bson.M{
+			"$set": bson.M{
+				"storeAssistantManager.firstName":                 data.FirstName,
+				"storeAssistantManager.lastName":                  data.LastName,
+				"storeAssistantManager.mobileNumber.number":       data.Number,
+				"storeAssistantManager.address.mainOfficeAddress": data.Address.MainOfficeAddress,
+				"storeAssistantManager.address.address":           data.Address.Address,
+				"storeAssistantManager.address.zipCode":           data.Address.ZipCode,
+				"storeAssistantManager.address.state":             data.Address.State,
+				"storeAssistantManager.address.city":              data.Address.City,
+				"storeAssistantManager.image":                     imageURL,
+				"storeAssistantManager.pinNumber":                 data.PinNumber,
+				"updatedAt":                                       time.Now().UTC(),
+			},
+		}
+	case "storeAssociate":
+		update = bson.M{
+			"$set": bson.M{
+				"storeAssociate.firstName":                 data.FirstName,
+				"storeAssociate.lastName":                  data.LastName,
+				"storeAssociate.mobileNumber.number":       data.Number,
+				"storeAssociate.address.mainOfficeAddress": data.Address.MainOfficeAddress,
+				"storeAssociate.address.address":           data.Address.Address,
+				"storeAssociate.address.zipCode":           data.Address.ZipCode,
+				"storeAssociate.address.state":             data.Address.State,
+				"storeAssociate.address.city":              data.Address.City,
+				"storeAssociate.pinNumber":                 data.PinNumber,
+				"storeAssociate.image":                     imageURL,
+				"updatedAt":                                time.Now().UTC(),
+			},
+		}
+	case "operation":
+		update = bson.M{
+			"$set": bson.M{
+				"operation.firstName":                 data.FirstName,
+				"operation.lastName":                  data.LastName,
+				"operation.mobileNumber.number":       data.Number,
+				"operation.address.mainOfficeAddress": data.Address.MainOfficeAddress,
+				"operation.address.address":           data.Address.Address,
+				"operation.address.zipCode":           data.Address.ZipCode,
+				"operation.address.state":             data.Address.State,
+				"operation.address.city":              data.Address.City,
+				"operation.pinNumber":                 data.PinNumber,
+				"operation.image":                     imageURL,
+				"updatedAt":                           time.Now().UTC(),
+			},
+		}
+	default:
+		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.UpdateCustomerResDto{
+			Status:  false,
+			Message: "Invalid Role",
+		})
 	}
 
 	session, err := database.GetMongoClient().StartSession()
@@ -137,13 +231,30 @@ func UpdateCustomer(c *fiber.Ctx) error {
 	defer session.EndSession(ctx)
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-		updateRes, err := selectedColl.UpdateOne(sessCtx, filter, update)
+		updateRes, err := userColl.UpdateOne(sessCtx, filter, update)
 		if err != nil {
 			return nil, errors.New("failed to update customer")
 		}
 
 		if updateRes.MatchedCount == 0 {
 			return nil, errors.New("customer not found")
+		}
+
+		inboxFilter := bson.M{
+			"userId": middlewareData.Id,
+			"status": "pending",
+		}
+
+		inboxUpdate := bson.M{
+			"$set": bson.M{
+				"firstName": data.FirstName,
+				"lastName":  data.LastName,
+			},
+		}
+
+		_, err = database.GetCollection("inbox").UpdateOne(sessCtx, inboxFilter, inboxUpdate)
+		if err != nil {
+			return nil, errors.New("failed to update user in inbox")
 		}
 
 		return nil, nil

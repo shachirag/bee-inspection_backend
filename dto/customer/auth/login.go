@@ -24,6 +24,7 @@ type CustomerResDto struct {
 	Image         string             `json:"image" bson:"image"`
 	MobileNumber  MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
 	PinNumber     *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	Landline      *string            `json:"landline,omitempty" bson:"landline,omitempty"`
 	StoreAddress  *StoreAddress      `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`
 	// Permissions       *[]Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
 }

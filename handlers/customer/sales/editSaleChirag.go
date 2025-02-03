@@ -128,7 +128,7 @@ func EditSalesChirag(c *fiber.Ctx) error {
 			Email:     data.NewCustomer.Email,
 			Address:   data.NewCustomer.Address,
 			CreatedAt: time.Now().UTC(),
-			UserId:    middlewareData.Id,
+			UserId:    middlewareData.Id.Hex(),
 			StoreId:   storeId,
 			UpdatedAt: time.Now().UTC(),
 		}
@@ -160,7 +160,7 @@ func EditSalesChirag(c *fiber.Ctx) error {
 				DisplayedDate: displayedDate,
 				VpOrderNumber: sale.VpOrderNumber,
 				User: entity.User{
-					Id:        middlewareData.Id,
+					Id:        middlewareData.Id.Hex(),
 					FirstName: userData.FirstName,
 					LastName:  userData.LastName,
 					TspId:     userData.TspId,

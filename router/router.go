@@ -25,7 +25,8 @@ import (
 func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
-	app.Get("/get-data", incidentsHandlers.TempUpdateIncident)
+	// app.Get("/get-data", incidentsHandlers.TempUpdateIncident)
+	// app.Get("/get-data1", incidentsHandlers.TempUpdateIncident1)
 
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", scripts.NewImportStore)
@@ -61,7 +62,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	customerAdminProfile := customerAdmin.Group("/profile")
 	customerAdminProfile.Use(jwt, middlewares.Data)
-	// customerAdminProfile.Get("/get-customer-data", jwt, auth.FetchCustomerById)
+	customerAdminProfile.Get("/get-customer-data", jwt, auth.FetchCustomerById)
 	customerAdminProfile.Put("/change-password", jwt, auth.ChangeCustomerPassword)
 	customerAdminProfile.Put("/update-customer", jwt, auth.UpdateCustomer)
 

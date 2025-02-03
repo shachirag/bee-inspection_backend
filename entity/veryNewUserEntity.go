@@ -49,7 +49,7 @@ type RegistrationAcceptedBy struct {
 type DistrictManagerRoleEntity struct {
 	FirstName      string       `json:"firstName" bson:"firstName"`
 	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
@@ -60,7 +60,7 @@ type DistrictManagerRoleEntity struct {
 type StoreManagerRoleEntity struct {
 	FirstName      string       `json:"firstName" bson:"firstName"`
 	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
@@ -71,7 +71,7 @@ type StoreManagerRoleEntity struct {
 type StoreAssistantManagerRoleEntity struct {
 	FirstName      string       `json:"firstName" bson:"firstName"`
 	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
@@ -82,7 +82,7 @@ type StoreAssistantManagerRoleEntity struct {
 type StoreAssociateRoleEntity struct {
 	FirstName      string       `json:"firstName" bson:"firstName"`
 	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
@@ -93,7 +93,7 @@ type StoreAssociateRoleEntity struct {
 type OperationRoleEntity struct {
 	FirstName      string       `json:"firstName" bson:"firstName"`
 	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
@@ -104,7 +104,7 @@ type OperationRoleEntity struct {
 type DealerRoleEntity struct {
 	FirstName      string       `json:"firstName" bson:"firstName"`
 	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
@@ -127,8 +127,9 @@ type MobileNumber struct {
 type MasterAgentRoleEntity struct {
 	FirstName      string       `json:"firstName" bson:"firstName"`
 	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber" bson:"pinNumber"`
+	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Landline       string       `json:"landline" bson:"landline"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
 	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`

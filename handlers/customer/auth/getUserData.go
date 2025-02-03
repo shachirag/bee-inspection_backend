@@ -1,76 +1,232 @@
 package auth
 
-// import (
-// 	"tbvAssistant/database"
-// 	customerAuth "tbvAssistant/dto/customer/auth"
-// 	middleware "tbvAssistant/dto/middleware"
+import (
+	"tbvAssistant/database"
+	customerAuth "tbvAssistant/dto/customer/auth"
+	middleware "tbvAssistant/dto/middleware"
 
-// 	"tbvAssistant/entity"
+	"tbvAssistant/entity"
 
-// 	"github.com/gofiber/fiber/v2"
-// 	"go.mongodb.org/mongo-driver/bson"
-// 	"go.mongodb.org/mongo-driver/mongo"
-// )
+	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+)
 
-// // @Summary Fetch customer By ID
-// // @Description Fetch customer By ID
-// // @Tags customer authorization
-// // @Accept application/json
-// //
-// // @Param Authorization header	string true	"Authentication header"
-// //
-// // @Produce json
-// // @Success 200 {object} customerAuth.LoginCustomerResDto
-// // @Router /customerAdmin/profile/get-customer-data [get]
-// func FetchCustomerById(c *fiber.Ctx) error {
+// @Summary Fetch customer By ID
+// @Description Fetch customer By ID
+// @Tags customer authorization
+// @Accept application/json
+//
+// @Param Authorization header	string true	"Authentication header"
+//
+// @Produce json
+// @Success 200 {object} customerAuth.LoginCustomerResDto
+// @Router /customerAdmin/profile/get-customer-data [get]
+func FetchCustomerById(c *fiber.Ctx) error {
 
-// 	var customer interface{}
-// 	data := middleware.GetMiddlewareData(c)
+	middlewareData := middleware.GetMiddlewareData(c)
 
-// 	var customerColl *mongo.Collection
-// 	switch data.Position {
-// 	case "dealer":
-// 		customerColl = database.GetCollection("dealer")
-// 		customer = &entity.DealerEntity{}
-// 	case "masterAgent":
-// 		customerColl = database.GetCollection("masterAgent")
-// 		customer = &entity.MasterAgentEntity{}
-// 	default:
-// 		customerColl = database.GetCollection("user")
-// 		customer = &entity.NewUserEntity{}
-// 	}
+	userColl := database.GetCollection("user")
 
-// 	err := customerColl.FindOne(ctx, bson.M{"_id": data.Id}).Decode(customer)
-// 	if err != nil {
-// 		if err == mongo.ErrNoDocuments {
-// 			return c.Status(fiber.StatusNotFound).JSON(customerAuth.LoginCustomerResDto{
-// 				Status:  false,
-// 				Message: "customer not found",
-// 			})
-// 		}
-// 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
-// 			Status:  false,
-// 			Message: "Failed to fetch customer from MongoDB: " + err.Error(),
-// 		})
-// 	}
+	var userDate entity.VeryUserEntity
+	err := userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userDate)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "user not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+			Status:  false,
+			Message: "internal server error" + err.Error(),
+		})
+	}
 
-// 	var customerRes customerAuth.CustomerResDto
+	var customerRes customerAuth.CustomerResDto
+	switch userDate.Role {
+	case "admin":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            userDate.Id,
+			Role:          userDate.Role,
+			RoleShortName: userDate.RoleShortName,
+			FirstName:     userDate.Admin.FirstName,
+			LastName:      userDate.Admin.LastName,
+			Email:         userDate.Login.Email,
+			Image:         userDate.Admin.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: userDate.Admin.MobileNumber.DialCode,
+				Number:   userDate.Admin.MobileNumber.Number,
+			},
+		}
+	case "dealer":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            userDate.Id,
+			Role:          userDate.Role,
+			RoleShortName: userDate.RoleShortName,
+			FirstName:     userDate.Dealer.FirstName,
+			LastName:      userDate.Dealer.LastName,
+			Email:         userDate.Login.Email,
+			Image:         userDate.Dealer.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: userDate.Dealer.MobileNumber.DialCode,
+				Number:   userDate.Dealer.MobileNumber.Number,
+			},
+			PinNumber: userDate.Dealer.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: userDate.Dealer.Address.MainOfficeAddress,
+				Address:           userDate.Dealer.Address.Address,
+				ZipCode:           userDate.Dealer.Address.ZipCode,
+				State:             userDate.Dealer.Address.State,
+				City:              userDate.Dealer.Address.City,
+			},
+		}
+	case "masterAgent":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            userDate.Id,
+			Role:          userDate.Role,
+			RoleShortName: userDate.RoleShortName,
+			FirstName:     userDate.MasterAgent.FirstName,
+			LastName:      userDate.MasterAgent.LastName,
+			Email:         userDate.Login.Email,
+			Landline:      &userDate.MasterAgent.Landline,
+			Image:         userDate.MasterAgent.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: userDate.MasterAgent.MobileNumber.DialCode,
+				Number:   userDate.MasterAgent.MobileNumber.Number,
+			},
+			PinNumber: userDate.MasterAgent.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: userDate.MasterAgent.Address.MainOfficeAddress,
+				Address:           userDate.MasterAgent.Address.Address,
+				ZipCode:           userDate.MasterAgent.Address.ZipCode,
+				State:             userDate.MasterAgent.Address.State,
+				City:              userDate.MasterAgent.Address.City,
+			},
+		}
+	case "districtManager":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            userDate.Id,
+			Role:          userDate.Role,
+			RoleShortName: userDate.RoleShortName,
+			FirstName:     userDate.DistrictManager.FirstName,
+			LastName:      userDate.DistrictManager.LastName,
+			Email:         userDate.Login.Email,
+			Image:         userDate.DistrictManager.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: userDate.DistrictManager.MobileNumber.DialCode,
+				Number:   userDate.DistrictManager.MobileNumber.Number,
+			},
+			PinNumber: userDate.DistrictManager.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: userDate.DistrictManager.Address.MainOfficeAddress,
+				Address:           userDate.DistrictManager.Address.Address,
+				ZipCode:           userDate.DistrictManager.Address.ZipCode,
+				State:             userDate.DistrictManager.Address.State,
+				City:              userDate.DistrictManager.Address.City,
+			},
+		}
+	case "storeManager":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            userDate.Id,
+			Role:          userDate.Role,
+			RoleShortName: userDate.RoleShortName,
+			FirstName:     userDate.StoreManager.FirstName,
+			LastName:      userDate.StoreManager.LastName,
+			Email:         userDate.Login.Email,
+			Image:         userDate.StoreManager.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: userDate.StoreManager.MobileNumber.DialCode,
+				Number:   userDate.StoreManager.MobileNumber.Number,
+			},
+			PinNumber: userDate.StoreManager.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: userDate.StoreManager.Address.MainOfficeAddress,
+				Address:           userDate.StoreManager.Address.Address,
+				ZipCode:           userDate.StoreManager.Address.ZipCode,
+				State:             userDate.StoreManager.Address.State,
+				City:              userDate.StoreManager.Address.City,
+			},
+		}
+	case "storeAssistantManager":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            userDate.Id,
+			Role:          userDate.Role,
+			RoleShortName: userDate.RoleShortName,
+			FirstName:     userDate.StoreAssistantManager.FirstName,
+			LastName:      userDate.StoreAssistantManager.LastName,
+			Email:         userDate.Login.Email,
+			Image:         userDate.StoreAssistantManager.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: userDate.StoreAssistantManager.MobileNumber.DialCode,
+				Number:   userDate.StoreAssistantManager.MobileNumber.Number,
+			},
+			PinNumber: userDate.StoreAssistantManager.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: userDate.StoreAssistantManager.Address.MainOfficeAddress,
+				Address:           userDate.StoreAssistantManager.Address.Address,
+				ZipCode:           userDate.StoreAssistantManager.Address.ZipCode,
+				State:             userDate.StoreAssistantManager.Address.State,
+				City:              userDate.StoreAssistantManager.Address.City,
+			},
+		}
+	case "storeAssociate":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            userDate.Id,
+			Role:          userDate.Role,
+			RoleShortName: userDate.RoleShortName,
+			FirstName:     userDate.StoreAssociate.FirstName,
+			LastName:      userDate.StoreAssociate.LastName,
+			Email:         userDate.Login.Email,
+			Image:         userDate.StoreAssociate.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: userDate.StoreAssociate.MobileNumber.DialCode,
+				Number:   userDate.StoreAssociate.MobileNumber.Number,
+			},
+			PinNumber: userDate.StoreAssociate.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: userDate.StoreAssociate.Address.MainOfficeAddress,
+				Address:           userDate.StoreAssociate.Address.Address,
+				ZipCode:           userDate.StoreAssociate.Address.ZipCode,
+				State:             userDate.StoreAssociate.Address.State,
+				City:              userDate.StoreAssociate.Address.City,
+			},
+		}
+	case "operation":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            userDate.Id,
+			Role:          userDate.Role,
+			RoleShortName: userDate.RoleShortName,
+			FirstName:     userDate.Operation.FirstName,
+			LastName:      userDate.Operation.LastName,
+			Email:         userDate.Login.Email,
+			Image:         userDate.Operation.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: userDate.Operation.MobileNumber.DialCode,
+				Number:   userDate.Operation.MobileNumber.Number,
+			},
+			PinNumber: userDate.Operation.PinNumber,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: userDate.Operation.Address.MainOfficeAddress,
+				Address:           userDate.Operation.Address.Address,
+				ZipCode:           userDate.Operation.Address.ZipCode,
+				State:             userDate.Operation.Address.State,
+				City:              userDate.Operation.Address.City,
+			},
+		}
+	default:
+		return c.Status(fiber.StatusForbidden).JSON(customerAuth.LoginCustomerResDto{
+			Status:  false,
+			Message: "Invaild Role",
+		})
+	}
 
-// 	switch v := customer.(type) {
-// 	case *entity.DealerEntity:
-// 		customerRes = mapDealerToResponse(v)
-// 	case *entity.MasterAgentEntity:
-// 		customerRes = mapMasterAgentToResponse(v)
-// 	case *entity.NewUserEntity:
-// 		customerRes = mapUserToResponse(v)
-// 	}
-
-// 	return c.Status(fiber.StatusOK).JSON(customerAuth.LoginCustomerResDto{
-// 		Status:   true,
-// 		Message:  "customer data retrieved successfully",
-// 		Customer: &customerRes,
-// 	})
-// }
+	return c.Status(fiber.StatusOK).JSON(customerAuth.LoginCustomerResDto{
+		Status:   true,
+		Message:  "customer data retrieved successfully",
+		Customer: customerRes,
+	})
+}
 
 // func mapDealerToResponse(dealer *entity.DealerEntity) customerAuth.CustomerResDto {
 
