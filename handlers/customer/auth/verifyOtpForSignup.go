@@ -488,7 +488,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	default:
-		return nil, "", errors.New("invalid role")
+		return nil, "", errors.New("Invalid role")
 	}
 
 	userUpdateFilter := bson.M{
