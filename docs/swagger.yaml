@@ -3797,7 +3797,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Fetch all districts with store names resolved
+      description: Fetch all districts with store names and user details resolved
       produces:
       - application/json
       responses:

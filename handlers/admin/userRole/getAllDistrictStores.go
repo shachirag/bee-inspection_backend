@@ -44,7 +44,7 @@ func FetchDistrictStores(c *fiber.Ctx) error {
 	storeIdsMap := map[primitive.ObjectID]struct{}{}
 
 	for _, districtData := range districts {
-		for _, storeId := range districtData.StoreIds {
+		for _, storeId := range districtData.Stores {
 			storeIdsMap[storeId] = struct{}{}
 		}
 	}
@@ -81,7 +81,7 @@ func FetchDistrictStores(c *fiber.Ctx) error {
 	var districtsRes []dealer.DistrictStoresRes
 	for _, districtData := range districts {
 		var districtStores []dealer.DistrictStores
-		for _, storeId := range districtData.StoreIds {
+		for _, storeId := range districtData.Stores {
 			if name, exists := storeMap[storeId]; exists {
 				districtStores = append(districtStores, dealer.DistrictStores{
 					Id:   storeId,

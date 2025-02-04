@@ -2283,7 +2283,7 @@ const docTemplate = `{
         },
         "/customerAdmin/district/get-all-districts": {
             "get": {
-                "description": "Fetch all districts with store names resolved",
+                "description": "Fetch all districts with store names and user details resolved",
                 "consumes": [
                     "application/json"
                 ],

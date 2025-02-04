@@ -37,6 +37,7 @@ func FetchDistrictById(c *fiber.Ctx) error {
 		})
 	}
 
+	// Fetch District Data
 	var districtData entity.DistrictEntity
 	districtColl := database.GetCollection("district")
 	err = districtColl.FindOne(ctx, bson.M{"_id": districtObjId}).Decode(&districtData)
@@ -53,48 +54,55 @@ func FetchDistrictById(c *fiber.Ctx) error {
 		})
 	}
 
-	var dealer entity.DealerEntity
-	dealerColl := database.GetCollection("dealer")
-	err = dealerColl.FindOne(ctx, bson.M{"_id": districtData.DealerId}).Decode(&dealer)
+	// Collect user IDs for fetching (Dealer + District Managers)
+	userIds := []primitive.ObjectID{districtData.DealerId}
+	userIds = append(userIds, districtData.DistrictManagers...)
+
+	// Fetch all users (Dealer + District Managers) in a single query
+	userColl := database.GetCollection("user")
+	cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": userIds}})
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictDetailResDto{
 			Status:  false,
-			Message: "Failed to fetch dealer data: " + err.Error(),
+			Message: "Failed to fetch users: " + err.Error(),
+		})
+	}
+	defer cursor.Close(ctx)
+
+	// Map user details for quick access
+	userMap := make(map[primitive.ObjectID]entity.VeryUserEntity)
+	for cursor.Next(ctx) {
+		var user entity.VeryUserEntity
+		if err := cursor.Decode(&user); err == nil {
+			userMap[user.Id] = user
+		}
+	}
+
+	// Map Dealer details from userMap
+	dealer, exists := userMap[districtData.DealerId]
+	if !exists {
+		return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictDetailResDto{
+			Status:  false,
+			Message: "Dealer details not found",
 		})
 	}
 
-	userColl := database.GetCollection("user")
-	var districtManagers []entity.UserEntity
-	if len(districtData.DistrictManagerIds) > 0 {
-		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": districtData.DistrictManagerIds}})
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictDetailResDto{
-				Status:  false,
-				Message: "Failed to fetch district managers: " + err.Error(),
-			})
-		}
-		defer cursor.Close(ctx)
-
-		if err = cursor.All(ctx, &districtManagers); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictDetailResDto{
-				Status:  false,
-				Message: "Failed to decode district manager data: " + err.Error(),
-			})
-		}
-	}
-
+	// Map District Managers
 	var districtManagerRes []district.DistrictManagers
-	for _, manager := range districtManagers {
-		districtManagerRes = append(districtManagerRes, district.DistrictManagers{
-			Id:   manager.Id,
-			Name: manager.FirstName + " " + manager.LastName,
-		})
+	for _, managerId := range districtData.DistrictManagers {
+		if manager, exists := userMap[managerId]; exists {
+			districtManagerRes = append(districtManagerRes, district.DistrictManagers{
+				Id:   manager.Id,
+				Name: manager.DistrictManager.FirstName + " " + manager.DistrictManager.LastName,
+			})
+		}
 	}
 
+	// Fetch Stores
 	storeColl := database.GetCollection("store")
 	var stores []entity.StoreEntity
-	if len(districtData.StoreIds) > 0 {
-		cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": districtData.StoreIds}})
+	if len(districtData.Stores) > 0 {
+		cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": districtData.Stores}})
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictDetailResDto{
 				Status:  false,
@@ -111,6 +119,7 @@ func FetchDistrictById(c *fiber.Ctx) error {
 		}
 	}
 
+	// Map Stores
 	var storeRes []district.Stores
 	for _, store := range stores {
 		storeRes = append(storeRes, district.Stores{
@@ -119,6 +128,7 @@ func FetchDistrictById(c *fiber.Ctx) error {
 		})
 	}
 
+	// Return Response
 	return c.Status(fiber.StatusOK).JSON(district.DistrictDetailResDto{
 		Status:  true,
 		Message: "District data retrieved successfully",
@@ -127,7 +137,7 @@ func FetchDistrictById(c *fiber.Ctx) error {
 			Name: districtData.Name,
 			Dealer: district.Dealer{
 				Id:   districtData.DealerId,
-				Name: dealer.FirstName + " " + dealer.LastName,
+				Name: dealer.DistrictManager.FirstName + " " + dealer.DistrictManager.LastName,
 			},
 			DistrictManagers: districtManagerRes,
 			Stores:           storeRes,

@@ -65,15 +65,16 @@ func AddDistrict(c *fiber.Ctx) error {
 
 	districtId := primitive.NewObjectID()
 	districtData := entity.DistrictEntity{
-		Id:                 primitive.NewObjectID(),
-		Name:               data.Name,
-		DealerId:           data.DealerId,
-		StoreIds:           data.StoreIds,
-		DistrictManagerIds: data.DistrictManagerIds,
+		Id:               primitive.NewObjectID(),
+		Name:             data.Name,
+		DealerId:         data.DealerId,
+		Stores:           data.StoreIds,
+		DistrictManagers: data.DistrictManagerIds,
 		CreatedBy: entity.CreatedBy{
 			Id:   middlewareData.Id,
 			Type: middlewareData.Role,
 		},
+		IsDeleted: false,
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
 	}

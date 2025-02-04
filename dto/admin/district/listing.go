@@ -11,7 +11,7 @@ type DistrictListingRes struct {
 }
 
 type Dealer struct {
-	Id   string `json:"id" bson:"id"`
+	Id   primitive.ObjectID `json:"id" bson:"id"`
 	Name string             `json:"name" bson:"name"`
 }
 
@@ -21,7 +21,7 @@ type Stores struct {
 }
 
 type DistrictManagers struct {
-	Id   string `json:"id" bson:"id"`
+	Id   primitive.ObjectID `json:"id" bson:"id"`
 	Name string             `json:"name" bson:"name"`
 }
 

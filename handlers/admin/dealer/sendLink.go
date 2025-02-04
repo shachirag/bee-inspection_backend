@@ -7,7 +7,6 @@ import (
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
 	customerAuth "tbvAssistant/dto/customer/auth"
-	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils"
 	"time"
@@ -42,24 +41,6 @@ func SendEmailLink(c *fiber.Ctx) error {
 		})
 	}
 
-	middlewareData := middleware.GetMiddlewareData(c)
-
-	var userData entity.NewUserEntity
-	userColl := database.GetCollection("user")
-	err = userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return c.Status(fiber.StatusNotFound).JSON(dealer.SendEmailDealerResDto{
-				Status:  false,
-				Message: "user not found",
-			})
-		}
-		return c.Status(fiber.StatusInternalServerError).JSON(dealer.SendEmailDealerResDto{
-			Status:  false,
-			Message: "Failed to fetch user from MongoDB: " + err.Error(),
-		})
-	}
-
 	var storeData entity.StoreEntity
 	if data.StoreIds != nil && len(*data.StoreIds) > 0 {
 		storeColl := database.GetCollection("store")
@@ -85,47 +66,17 @@ func SendEmailLink(c *fiber.Ctx) error {
 
 	var newEntity entity.NewUserEntity
 	var positionShortName string
-	// var comesUnder entity.ComesUnder
 	switch data.Role {
 	case "districtManager":
 		positionShortName = "DM"
-		// comesUnder = entity.ComesUnder{
-		// 	DealerId:      &storeData.Dealer.Id,
-		// 	MasterAgentId: &storeData.MasterAgent.Id,
-		// }
 	case "storeManager":
 		positionShortName = "RSM"
-		// comesUnder = entity.ComesUnder{
-		// 	DealerId:          &storeData.Dealer.Id,
-		// 	MasterAgentId:     &storeData.MasterAgent.Id,
-		// 	DistrictManagerId: userData.ComesUnder.DistrictManagerId,
-		// }
-	case "storeAssociateManager":
+	case "storeAssistantManager":
 		positionShortName = "RAM"
-		// comesUnder = entity.ComesUnder{
-		// 	DealerId:          &storeData.Dealer.Id,
-		// 	MasterAgentId:     &storeData.MasterAgent.Id,
-		// 	DistrictManagerId: userData.ComesUnder.DistrictManagerId,
-		// 	StoreManagerId:    userData.ComesUnder.StoreManagerId,
-		// }
 	case "storeAssociate":
 		positionShortName = "RSA"
-		// comesUnder = entity.ComesUnder{
-		// 	MasterAgentId:           &storeData.MasterAgent.Id,
-		// 	DistrictManagerId:       userData.ComesUnder.DistrictManagerId,
-		// 	StoreManagerId:          userData.ComesUnder.StoreManagerId,
-		// 	StoreAssociateManagerId: userData.ComesUnder.StoreAssociateManagerId,
-		// }
 	case "operations":
 		positionShortName = "OPS"
-		// comesUnder = entity.ComesUnder{
-		// 	DealerId:                &storeData.Dealer.Id,
-		// 	MasterAgentId:           &storeData.MasterAgent.Id,
-		// 	DistrictManagerId:       userData.ComesUnder.DistrictManagerId,
-		// 	StoreManagerId:          userData.ComesUnder.StoreManagerId,
-		// 	StoreAssociateManagerId: userData.ComesUnder.StoreAssociateManagerId,
-		// 	StoreAssociateId:        userData.ComesUnder.StoreAssociateId,
-		// }
 	}
 
 	var districtStores []entity.DistrictStores
