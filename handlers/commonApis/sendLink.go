@@ -1,4 +1,4 @@
-package dealer
+package commonApis
 
 import (
 	"encoding/base64"
@@ -41,43 +41,9 @@ func SendEmailLink(c *fiber.Ctx) error {
 		})
 	}
 
-	var storeData entity.StoreEntity
-	if data.StoreIds != nil && len(*data.StoreIds) > 0 {
-		storeColl := database.GetCollection("store")
-		firstIndexStoreId := (*data.StoreIds)[0]
-		err = storeColl.FindOne(ctx, bson.M{"_id": firstIndexStoreId}).Decode(&storeData)
-		if err != nil {
-			if err == mongo.ErrNoDocuments {
-				return c.Status(fiber.StatusNotFound).JSON(dealer.SendEmailDealerResDto{
-					Status:  false,
-					Message: "store not found",
-				})
-			}
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.SendEmailDealerResDto{
-				Status:  false,
-				Message: "Failed to fetch store from MongoDB: " + err.Error(),
-			})
-		}
-	}
-
 	encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
 	encodedRole := base64.StdEncoding.EncodeToString([]byte(data.Role))
 	emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
-
-	var newEntity entity.NewUserEntity
-	var positionShortName string
-	switch data.Role {
-	case "districtManager":
-		positionShortName = "DM"
-	case "storeManager":
-		positionShortName = "RSM"
-	case "storeAssistantManager":
-		positionShortName = "RAM"
-	case "storeAssociate":
-		positionShortName = "RSA"
-	case "operations":
-		positionShortName = "OPS"
-	}
 
 	var districtStores []entity.DistrictStores
 	if data.Districts != nil {
@@ -94,28 +60,104 @@ func SendEmailLink(c *fiber.Ctx) error {
 		storeIds = *data.StoreIds
 	}
 
-	userId := primitive.NewObjectID().Hex()
-	newEntity = entity.NewUserEntity{
-		Id:        userId,
-		FirstName: "",
-		LastName:  "",
-		Image:     "",
-		Number:    "",
-		Password:  "",
-		Email:     data.Email,
-		StoreInformation: &entity.StoreInformation{
-			StoreIds:       storeIds,
+	var newEntity entity.VeryUserEntity
+	var roleShortName string
+	userId := primitive.NewObjectID()
+	switch data.Role {
+	case "districtManager":
+		roleShortName = "DM"
+		newEntity = entity.VeryUserEntity{
+			Id:     userId,
+			Role:   "districtManager",
+			Stores: &storeIds,
+			Status: entity.Status{
+				IsDeleted: false,
+				IsBlocked: false,
+				Registration: entity.Registration{
+					IsRegistered: false,
+				},
+			},
+			DistrictManager: &entity.DistrictManagerRoleEntity{
+				ContactEmails: []string{data.Email},
+			},
+			RoleShortName:  roleShortName,
 			DistrictStores: &districtStores,
-		},
-		// ComesUnder:        comesUnder,
-		Position:          &data.Role,
-		PositionShortName: &positionShortName,
-		IsDeleted:         false,
-		IsRegistered:      false,
-		Status:            "pending",
-		CreatedAt:         time.Now().UTC(),
-		UpdatedAt:         time.Now().UTC(),
-		Permissions:       mapPermissions(data.Perimssions),
+			CreatedAt:      time.Now().UTC(),
+			UpdatedAt:      time.Now().UTC(),
+			Permissions:    mapPermissions(data.Perimssions),
+		}
+	case "storeManager":
+		roleShortName = "RSM"
+		newEntity = entity.VeryUserEntity{
+			Id:            userId,
+			Role:          "storeManager",
+			Stores:        &storeIds,
+			RoleShortName: roleShortName,
+			Status: entity.Status{
+				IsDeleted: false,
+				IsBlocked: false,
+				Registration: entity.Registration{
+					IsRegistered: false,
+				},
+			},
+			StoreManager: &entity.StoreManagerRoleEntity{
+				ContactEmails: []string{data.Email},
+			},
+			DistrictStores: &districtStores,
+			CreatedAt:      time.Now().UTC(),
+			UpdatedAt:      time.Now().UTC(),
+			Permissions:    mapPermissions(data.Perimssions),
+		}
+	case "storeAssistantManager":
+		roleShortName = "RAM"
+		newEntity = entity.VeryUserEntity{
+			Id:             userId,
+			Role:           "storeAssistantManager",
+			Stores:         &storeIds,
+			RoleShortName:  roleShortName,
+			DistrictStores: &districtStores,
+			StoreAssistantManager: &entity.StoreAssistantManagerRoleEntity{
+				ContactEmails: []string{data.Email},
+			},
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
+			Permissions:    mapPermissions(data.Perimssions),
+		}
+	case "storeAssociate":
+		roleShortName = "RSA"
+		newEntity = entity.VeryUserEntity{
+			Id:     userId,
+			Role:   "storeAssociate",
+			Stores: &storeIds,
+			StoreAssociate: &entity.StoreAssociateRoleEntity{
+				ContactEmails: []string{data.Email},
+			},
+			RoleShortName:  roleShortName,
+			DistrictStores: &districtStores,
+			CreatedAt:      time.Now().UTC(),
+			UpdatedAt:      time.Now().UTC(),
+			Permissions:    mapPermissions(data.Perimssions),
+		}
+	case "operation":
+		roleShortName = "OPS"
+		newEntity = entity.VeryUserEntity{
+			Id:            userId,
+			Role:          "operation",
+			Stores:        &storeIds,
+			RoleShortName: roleShortName,
+			Operation: &entity.OperationRoleEntity{
+				ContactEmails: []string{data.Email},
+			},
+			DistrictStores: &districtStores,
+			CreatedAt:      time.Now().UTC(),
+			UpdatedAt:      time.Now().UTC(),
+			Permissions:    mapPermissions(data.Perimssions),
+		}
+	default:
+		return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
+			Status:  false,
+			Message: "Invalid Role",
+		})
 	}
 
 	session, err := database.GetMongoClient().StartSession()
@@ -129,17 +171,22 @@ func SendEmailLink(c *fiber.Ctx) error {
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
 
+		filter := bson.M{
+			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			"status.registration.registrationRequestStatus": "accepted",
+		}
 		var existingUser interface{}
-		err = database.GetCollection("user").FindOne(sessCtx, bson.M{"email": primitive.Regex{Pattern: data.Email, Options: "i"}}).Decode(&existingUser)
+		err = database.GetCollection("user").FindOne(sessCtx, filter).Decode(&existingUser)
 		if err != nil {
 			if err == mongo.ErrNoDocuments {
 				_, insertErr := database.GetCollection("user").InsertOne(sessCtx, newEntity)
 				if insertErr != nil {
 					return nil, err
 				}
-			} else {
-				return nil, err
 			}
+			return nil, err
 		}
 
 		return nil, nil

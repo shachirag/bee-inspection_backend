@@ -57,7 +57,7 @@ func mapPermissionsToResponse(role string, permissionsData entity.PermissionsMis
 		defaultPermissions = convertDefaultPermissions(*permissionsData.StoreAssociateManagerDefaultPermissions)
 	case "storeAssociate":
 		defaultPermissions = convertDefaultPermissions(*permissionsData.StoreAssociateDefaultPermissions)
-	case "operations":
+	case "operation":
 		defaultPermissions = convertDefaultPermissions(*permissionsData.OperationsDefaultPermissions)
 	default:
 		defaultPermissions = []dealer.AllPermissions{}

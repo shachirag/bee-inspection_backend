@@ -1,4 +1,167 @@
 definitions:
+  commonApis.CalculatorPermissions:
+    properties:
+      calculator:
+        type: string
+      sheets:
+        items:
+          $ref: '#/definitions/commonApis.SheetsData'
+        type: array
+    type: object
+  commonApis.GetTabDetailRes:
+    properties:
+      data:
+        $ref: '#/definitions/commonApis.TabDetailRes'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  commonApis.GetTabListingRes:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/commonApis.TabListingRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  commonApis.MobileNumber:
+    properties:
+      dialCode:
+        type: string
+      number:
+        type: string
+    type: object
+  commonApis.Other:
+    properties:
+      dealer:
+        items:
+          type: string
+        type: array
+      district:
+        items:
+          type: string
+        type: array
+      districtManager:
+        items:
+          type: string
+        type: array
+      masterAgent:
+        items:
+          type: string
+        type: array
+      operations:
+        items:
+          type: string
+        type: array
+      store:
+        items:
+          type: string
+        type: array
+      storeAssociate:
+        items:
+          type: string
+        type: array
+      storeAssociateManager:
+        items:
+          type: string
+        type: array
+      storeManager:
+        items:
+          type: string
+        type: array
+    type: object
+  commonApis.Permissions:
+    properties:
+      calculator:
+        $ref: '#/definitions/commonApis.CalculatorPermissions'
+      incidentReport:
+        items:
+          type: string
+        type: array
+      other:
+        $ref: '#/definitions/commonApis.Other'
+      sales:
+        items:
+          type: string
+        type: array
+    type: object
+  commonApis.SheetsData:
+    properties:
+      sheetId:
+        type: string
+      sheetNumber:
+        type: string
+    type: object
+  commonApis.StoreAddress:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      mainOfficeAddress:
+        type: string
+      state:
+        type: string
+      zipCode:
+        type: string
+    type: object
+  commonApis.Stores:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  commonApis.TabDetailRes:
+    properties:
+      address:
+        $ref: '#/definitions/commonApis.StoreAddress'
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      mobileNumber:
+        $ref: '#/definitions/commonApis.MobileNumber'
+      permissions:
+        items:
+          $ref: '#/definitions/commonApis.Permissions'
+        type: array
+      pinNumber:
+        type: string
+      role:
+        type: string
+      roleShortName:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/commonApis.Stores'
+        type: array
+    type: object
+  commonApis.TabListingRes:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      firstStoreName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      mobileNumber:
+        $ref: '#/definitions/commonApis.MobileNumber'
+      numbOfStores:
+        type: integer
+    type: object
   customerAuth.AddStoreReqDto:
     properties:
       storeName:
@@ -25,6 +188,15 @@ definitions:
         type: string
       zipCode:
         type: string
+    type: object
+  customerAuth.CalculatorPermissions:
+    properties:
+      calculator:
+        type: string
+      sheets:
+        items:
+          $ref: '#/definitions/customerAuth.SheetsData'
+        type: array
     type: object
   customerAuth.ChangeCustomerPasswordReqDto:
     properties:
@@ -70,6 +242,10 @@ definitions:
         type: string
       mobileNumber:
         $ref: '#/definitions/customerAuth.MobileNumber'
+      permissions:
+        items:
+          $ref: '#/definitions/customerAuth.Permissions'
+        type: array
       pinNumber:
         type: string
       role:
@@ -125,6 +301,60 @@ definitions:
       number:
         type: string
     type: object
+  customerAuth.Other:
+    properties:
+      dealer:
+        items:
+          type: string
+        type: array
+      district:
+        items:
+          type: string
+        type: array
+      districtManager:
+        items:
+          type: string
+        type: array
+      masterAgent:
+        items:
+          type: string
+        type: array
+      operations:
+        items:
+          type: string
+        type: array
+      store:
+        items:
+          type: string
+        type: array
+      storeAssociate:
+        items:
+          type: string
+        type: array
+      storeAssociateManager:
+        items:
+          type: string
+        type: array
+      storeManager:
+        items:
+          type: string
+        type: array
+    type: object
+  customerAuth.Permissions:
+    properties:
+      calculator:
+        $ref: '#/definitions/customerAuth.CalculatorPermissions'
+      incidentReport:
+        items:
+          type: string
+        type: array
+      other:
+        $ref: '#/definitions/customerAuth.Other'
+      sales:
+        items:
+          type: string
+        type: array
+    type: object
   customerAuth.ResendOtpReqDto:
     properties:
       email:
@@ -137,6 +367,13 @@ definitions:
       email:
         type: string
       newPassword:
+        type: string
+    type: object
+  customerAuth.SheetsData:
+    properties:
+      sheetId:
+        type: string
+      sheetNumber:
         type: string
     type: object
   customerAuth.SignupVerifyOtpReqDto:
@@ -219,6 +456,22 @@ definitions:
         type: string
       otp:
         type: string
+    type: object
+  dealer.AcceptRejectInvitationReqDto:
+    properties:
+      requestId:
+        type: string
+      role:
+        type: string
+      status:
+        type: string
+    type: object
+  dealer.AcceptRejectInvitationResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   dealer.Address:
     properties:
@@ -318,10 +571,10 @@ definitions:
         type: string
       lastName:
         type: string
+      mobileNumber:
+        $ref: '#/definitions/dealer.MobileNumber'
       numbOfStores:
         type: integer
-      number:
-        type: string
     type: object
   dealer.DistrictStores:
     properties:
@@ -625,6 +878,8 @@ definitions:
         items:
           $ref: '#/definitions/inbox.Stores'
         type: array
+      userId:
+        type: string
     type: object
   inbox.InboxDetailResDto:
     properties:
@@ -2320,7 +2575,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dealer.GetDistrictManagerRes'
+            $ref: '#/definitions/commonApis.GetTabListingRes'
       summary: Fetch listings
       tags:
       - customer
@@ -3773,6 +4028,92 @@ paths:
       summary: add district
       tags:
       - admin
+  /customerAdmin/common/acceptOrRejectRequest:
+    post:
+      consumes:
+      - application/json
+      description: accept or reject request
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/dealer.AcceptRejectInvitationReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.AcceptRejectInvitationResDto'
+      summary: accept or reject request
+      tags:
+      - admin
+  /customerAdmin/common/get-all-inboxes:
+    get:
+      consumes:
+      - application/json
+      description: get all inboxes
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/inbox.GetInboxPaginationRes'
+      summary: get all inboxes
+      tags:
+      - admin
+  /customerAdmin/common/get-inbox-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch inbox detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: inboxId
+        in: query
+        name: inboxId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/inbox.InboxDetailResDto'
+      summary: Fetch inbox detail
+      tags:
+      - admin
   /customerAdmin/common/get-permissions:
     get:
       consumes:
@@ -3793,6 +4134,32 @@ paths:
       summary: Fetch permissions
       tags:
       - admin
+  /customerAdmin/common/tab-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch listing detail
+      parameters:
+      - description: id
+        in: query
+        name: id
+        required: true
+        type: string
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commonApis.GetTabDetailRes'
+      summary: Fetch listing detail
+      tags:
+      - commonApis
   /customerAdmin/district/get-all-districts:
     get:
       consumes:
@@ -3856,65 +4223,6 @@ paths:
       summary: Forgot Password
       tags:
       - customer authorization
-  /customerAdmin/inboxes/get-all-inboxes:
-    get:
-      consumes:
-      - application/json
-      description: get all inboxes
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: Page no. to fetch the products for 1
-        in: query
-        name: page
-        type: integer
-      - description: Limit of products to fetch is 15
-        in: query
-        name: perPage
-        type: integer
-      - description: search
-        in: query
-        name: search
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/inbox.GetInboxPaginationRes'
-      summary: get all inboxes
-      tags:
-      - admin
-  /customerAdmin/inboxs/get-inbox-detail:
-    get:
-      consumes:
-      - application/json
-      description: Fetch inbox detail
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: inboxId
-        in: query
-        name: inboxId
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/inbox.InboxDetailResDto'
-      summary: Fetch inbox detail
-      tags:
-      - admin
   /customerAdmin/login:
     post:
       consumes:

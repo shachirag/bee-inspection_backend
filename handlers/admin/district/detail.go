@@ -37,7 +37,6 @@ func FetchDistrictById(c *fiber.Ctx) error {
 		})
 	}
 
-	// Fetch District Data
 	var districtData entity.DistrictEntity
 	districtColl := database.GetCollection("district")
 	err = districtColl.FindOne(ctx, bson.M{"_id": districtObjId}).Decode(&districtData)

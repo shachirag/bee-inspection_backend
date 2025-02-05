@@ -1,7 +1,6 @@
 package district
 
 import (
-	"context"
 	"tbvAssistant/database"
 	district "tbvAssistant/dto/admin/district"
 	"tbvAssistant/entity"
@@ -19,7 +18,6 @@ import (
 // @Success 200 {object} district.DistrictListingResDto
 // @Router /customerAdmin/district/get-all-districts [get]
 func FetchDistricts(c *fiber.Ctx) error {
-	ctx := context.Background()
 	districtColl := database.GetCollection("district")
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
@@ -104,9 +102,9 @@ func FetchDistricts(c *fiber.Ctx) error {
 			})
 		}
 		for _, user := range users {
-			if user.Role == "Dealer" {
+			if user.Role == "dealer" {
 				userMap[user.Id] = user.Dealer.FirstName + " " + user.Dealer.LastName
-			} else if user.Role == "DistrictManager" {
+			} else if user.Role == "districtManager" {
 				userMap[user.Id] = user.DistrictManager.FirstName + " " + user.DistrictManager.LastName
 			}
 		}

@@ -20,6 +20,9 @@ type VeryUserEntity struct {
 	StoreAssociate        *StoreAssociateRoleEntity        `json:"storeAssociate,omitempty" bson:"storeAssociate,omitempty"`
 	Operation             *OperationRoleEntity             `json:"operation,omitempty" bson:"operation,omitempty"`
 	Admin                 *AdminRoleEntity                 `json:"admin,omitempty" bson:"admin,omitempty"`
+	Stores                *[]primitive.ObjectID            `json:"stores,omitempty" bson:"stores,omitempty"`
+	DistrictStores        *[]DistrictStores                `json:"districtStores,omitempty" bson:"districtStores,omitempty"`
+	Permissions           *[]Permissions                   `json:"permissions,omitempty" bson:"permissions,omitempty"`
 	CreatedAt             time.Time                        `json:"createdAt" bson:"createdAt"`
 	UpdatedAt             time.Time                        `json:"updatedAt" bson:"updatedAt"`
 }

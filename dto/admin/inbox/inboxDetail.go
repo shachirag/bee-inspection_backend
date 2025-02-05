@@ -4,6 +4,7 @@ import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type InboxDetailRes struct {
 	Id           primitive.ObjectID `json:"id" bson:"id"`
+	UserId       primitive.ObjectID `json:"userId" bson:"userId"`
 	FirstName    string             `json:"firstName" bson:"firstName"`
 	LastName     string             `json:"lastName" bson:"lastName"`
 	Email        string             `json:"email" bson:"email"`

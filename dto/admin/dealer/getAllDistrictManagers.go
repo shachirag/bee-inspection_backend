@@ -1,13 +1,15 @@
 package dealer
 
+import "go.mongodb.org/mongo-driver/bson/primitive"
+
 type DistrictManagerRes struct {
-	Id             string `json:"id" bson:"id"`
-	FirstName      string `json:"firstName" bson:"firstName"`
-	LastName       string `json:"lastName" bson:"lastName"`
-	Email          string `json:"email" bson:"email"`
-	Number         string `json:"number" bson:"number"`
-	FirstStoreName string `json:"firstStoreName" bson:"firstStoreName"`
-	NumbOfStores   int64  `json:"numbOfStores" bson:"numbOfStores"`
+	Id             primitive.ObjectID `json:"id" bson:"id"`
+	FirstName      string             `json:"firstName" bson:"firstName"`
+	LastName       string             `json:"lastName" bson:"lastName"`
+	Email          string             `json:"email" bson:"email"`
+	MobileNumber   MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
+	FirstStoreName string             `json:"firstStoreName" bson:"firstStoreName"`
+	NumbOfStores   int64              `json:"numbOfStores" bson:"numbOfStores"`
 }
 
 type GetDistrictManagerRes struct {

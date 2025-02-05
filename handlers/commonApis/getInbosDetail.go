@@ -1,4 +1,4 @@
-package inbox
+package commonApis
 
 import (
 	"fmt"
@@ -20,7 +20,7 @@ import (
 // @Param inboxId query string true "inboxId"
 // @Produce json
 // @Success 200 {object} inbox.InboxDetailResDto
-// @Router /customerAdmin/inboxs/get-inbox-detail [get]
+// @Router /customerAdmin/common/get-inbox-detail [get]
 func FetchInboxById(c *fiber.Ctx) error {
 	id := c.Query("inboxId", "")
 	if id == "" {
@@ -68,9 +68,21 @@ func FetchInboxById(c *fiber.Ctx) error {
 		})
 	}
 
+	var firstName string
+	var lastName string
+	var email string
+	var dialCode string
+	var number string
+	var pinCode *string
 	var address inbox.Address
 	switch userData.Role {
 	case "dealer":
+		firstName = userData.Dealer.FirstName
+		lastName = userData.Dealer.LastName
+		email = userData.Login.Email
+		dialCode = userData.Dealer.MobileNumber.DialCode
+		number = userData.Dealer.MobileNumber.Number
+		pinCode = userData.Dealer.PinNumber
 		address = inbox.Address{
 			MainOfficeAddress: userData.Dealer.Address.MainOfficeAddress,
 			City:              userData.Dealer.Address.City,
@@ -79,6 +91,12 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.Dealer.Address.ZipCode,
 		}
 	case "districtManager":
+		firstName = userData.DistrictManager.FirstName
+		lastName = userData.DistrictManager.LastName
+		email = userData.Login.Email
+		dialCode = userData.DistrictManager.MobileNumber.DialCode
+		number = userData.DistrictManager.MobileNumber.Number
+		pinCode = userData.DistrictManager.PinNumber
 		address = inbox.Address{
 			MainOfficeAddress: userData.DistrictManager.Address.MainOfficeAddress,
 			City:              userData.DistrictManager.Address.City,
@@ -87,6 +105,12 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.DistrictManager.Address.ZipCode,
 		}
 	case "masterAgent":
+		firstName = userData.MasterAgent.FirstName
+		lastName = userData.MasterAgent.LastName
+		email = userData.Login.Email
+		dialCode = userData.MasterAgent.MobileNumber.DialCode
+		number = userData.MasterAgent.MobileNumber.Number
+		pinCode = userData.MasterAgent.PinNumber
 		address = inbox.Address{
 			MainOfficeAddress: userData.MasterAgent.Address.MainOfficeAddress,
 			City:              userData.MasterAgent.Address.City,
@@ -95,6 +119,12 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.MasterAgent.Address.ZipCode,
 		}
 	case "storeManager":
+		firstName = userData.StoreManager.FirstName
+		lastName = userData.StoreManager.LastName
+		email = userData.Login.Email
+		dialCode = userData.StoreManager.MobileNumber.DialCode
+		number = userData.StoreManager.MobileNumber.Number
+		pinCode = userData.StoreManager.PinNumber
 		address = inbox.Address{
 			MainOfficeAddress: userData.StoreManager.Address.MainOfficeAddress,
 			City:              userData.StoreManager.Address.City,
@@ -103,6 +133,12 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.StoreManager.Address.ZipCode,
 		}
 	case "storeAssistantManager":
+		firstName = userData.StoreAssistantManager.FirstName
+		lastName = userData.StoreAssistantManager.LastName
+		email = userData.Login.Email
+		dialCode = userData.StoreAssistantManager.MobileNumber.DialCode
+		number = userData.StoreAssistantManager.MobileNumber.Number
+		pinCode = userData.StoreAssistantManager.PinNumber
 		address = inbox.Address{
 			MainOfficeAddress: userData.StoreAssistantManager.Address.MainOfficeAddress,
 			City:              userData.StoreAssistantManager.Address.City,
@@ -111,6 +147,12 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.StoreAssistantManager.Address.ZipCode,
 		}
 	case "storeAssociate":
+		firstName = userData.StoreAssociate.FirstName
+		lastName = userData.StoreAssociate.LastName
+		email = userData.Login.Email
+		dialCode = userData.StoreAssociate.MobileNumber.DialCode
+		number = userData.StoreAssociate.MobileNumber.Number
+		pinCode = userData.StoreAssociate.PinNumber
 		address = inbox.Address{
 			MainOfficeAddress: userData.StoreAssociate.Address.MainOfficeAddress,
 			City:              userData.StoreAssociate.Address.City,
@@ -119,6 +161,12 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.StoreAssociate.Address.ZipCode,
 		}
 	case "operation":
+		firstName = userData.Operation.FirstName
+		lastName = userData.Operation.LastName
+		email = userData.Login.Email
+		dialCode = userData.Operation.MobileNumber.DialCode
+		number = userData.Operation.MobileNumber.Number
+		pinCode = userData.Operation.PinNumber
 		address = inbox.Address{
 			MainOfficeAddress: userData.Operation.Address.MainOfficeAddress,
 			City:              userData.Operation.Address.City,
@@ -132,7 +180,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			Message: "Invalid role",
 		})
 	}
-
+	fmt.Println("135")
 	storeDetails, err := fetchStoresByIds(userData.Id, userData.Role)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
@@ -140,20 +188,22 @@ func FetchInboxById(c *fiber.Ctx) error {
 			Message: "Failed to fetch store details: " + err.Error(),
 		})
 	}
+	fmt.Println("143")
 
 	return c.Status(fiber.StatusOK).JSON(inbox.InboxDetailResDto{
 		Status:  true,
 		Message: "Data retrieved successfully",
 		InboxDetailRes: inbox.InboxDetailRes{
-			Id:        userData.Id,
-			FirstName: userData.Dealer.FirstName,
-			LastName:  userData.Dealer.LastName,
-			Email:     userData.Login.Email,
+			Id:        inboxData.Id,
+			UserId:    userData.Id,
+			FirstName: firstName,
+			LastName:  lastName,
+			Email:     email,
 			MobileNumber: inbox.MobileNumber{
-				DialCode: userData.Dealer.MobileNumber.DialCode,
-				Number:   userData.Dealer.MobileNumber.Number,
+				DialCode: dialCode,
+				Number:   number,
 			},
-			PinNumber: userData.Dealer.PinNumber,
+			PinNumber: pinCode,
 			Address:   &address,
 			Stores:    storeDetails,
 		},
@@ -164,12 +214,23 @@ func fetchStoresByIds(userId primitive.ObjectID, role string) ([]inbox.Stores, e
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
 	var filter bson.M
+	fmt.Println("167")
 
 	switch role {
 	case "dealer":
 		filter = bson.M{"dealer.id": userId}
 	case "masterAgent":
 		filter = bson.M{"masterAgent.id": userId}
+	case "districtManager":
+		filter = bson.M{"districtManagers": userId}
+	case "storeManager":
+		filter = bson.M{"storeManagers": userId}
+	case "storeAssistantManager":
+		filter = bson.M{"storeAssistantManagers": userId}
+	case "storeAssociate":
+		filter = bson.M{"storeAssociates": userId}
+	case "operation":
+		filter = bson.M{"operations": userId}
 	default:
 		return nil, fmt.Errorf("invalid role: %s", role)
 	}
@@ -184,7 +245,7 @@ func fetchStoresByIds(userId primitive.ObjectID, role string) ([]inbox.Stores, e
 	if err := cursor.All(ctx, &stores); err != nil {
 		return nil, err
 	}
-
+	fmt.Println("198")
 	masterAgentIDs := make(map[primitive.ObjectID]bool)
 	dealerIDs := make(map[primitive.ObjectID]bool)
 
@@ -201,11 +262,13 @@ func fetchStoresByIds(userId primitive.ObjectID, role string) ([]inbox.Stores, e
 	if err != nil {
 		return nil, err
 	}
+	fmt.Println("215")
 
 	dealers, err := fetchUsersByIds(userColl, dealerIDs)
 	if err != nil {
 		return nil, err
 	}
+	fmt.Println("221")
 
 	var storeList []inbox.Stores
 	for _, store := range stores {

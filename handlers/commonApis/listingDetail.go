@@ -1,0 +1,355 @@
+package commonApis
+
+import (
+	"tbvAssistant/database"
+	"tbvAssistant/dto/admin/commonApis"
+
+	"tbvAssistant/entity"
+
+	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
+)
+
+// @Summary Fetch listing detail
+// @Description Fetch listing detail
+// @Tags commonApis
+// @Accept application/json
+// @Param id query string true "id"
+// @Param Authorization header	string true	"Authentication header"
+//
+// @Produce json
+// @Success 200 {object} commonApis.GetTabDetailRes
+// @Router /customerAdmin/common/listing-detail [get]
+func ListingDetail(c *fiber.Ctx) error {
+	id := c.Query("id", "")
+	userColl := database.GetCollection("user")
+
+	if id == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(commonApis.GetTabDetailRes{
+			Status:  false,
+			Message: "id is mandatory",
+		})
+	}
+
+	objID, err := primitive.ObjectIDFromHex(id)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(commonApis.GetTabDetailRes{
+			Status:  false,
+			Message: "Invalid ID format",
+		})
+	}
+
+	var userData entity.VeryUserEntity
+	err = userColl.FindOne(ctx, bson.M{"_id": objID}).Decode(&userData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "user not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+			Status:  false,
+			Message: "internal server error" + err.Error(),
+		})
+	}
+
+	var customerRes commonApis.TabDetailRes
+	switch userData.Role {
+	case "districtManager":
+
+		storeFilter := bson.M{
+			"districtManagers": objID,
+		}
+
+		var storeDetails []commonApis.Stores
+		cursor, err := database.GetCollection("store").Find(ctx, storeFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching store details: " + err.Error(),
+			})
+		}
+		defer cursor.Close(ctx)
+
+		for cursor.Next(ctx) {
+			var store entity.VeryNewStoreEntity
+			if err := cursor.Decode(&store); err != nil {
+				continue
+			}
+			storeDetails = append(storeDetails, commonApis.Stores{
+				Id:   store.Id,
+				Name: store.BusinessName,
+			})
+		}
+
+		customerRes = commonApis.TabDetailRes{
+			Id:            userData.Id,
+			Role:          userData.Role,
+			RoleShortName: userData.RoleShortName,
+			FirstName:     userData.DistrictManager.FirstName,
+			LastName:      userData.DistrictManager.LastName,
+			Email:         userData.Login.Email,
+			MobileNumber: commonApis.MobileNumber{
+				DialCode: userData.DistrictManager.MobileNumber.DialCode,
+				Number:   userData.DistrictManager.MobileNumber.Number,
+			},
+			PinNumber: userData.DistrictManager.PinNumber,
+			Stores:    storeDetails,
+			Address: commonApis.StoreAddress{
+				MainOfficeAddress: userData.DistrictManager.Address.MainOfficeAddress,
+				Address:           userData.DistrictManager.Address.Address,
+				ZipCode:           userData.DistrictManager.Address.ZipCode,
+				State:             userData.DistrictManager.Address.State,
+				City:              userData.DistrictManager.Address.City,
+			},
+			Permissions: mapPermissionsDetail(userData.Permissions),
+		}
+	case "storeManager":
+		storeFilter := bson.M{
+			"storeManagers": objID,
+		}
+
+		var storeDetails []commonApis.Stores
+		cursor, err := database.GetCollection("store").Find(ctx, storeFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching store details: " + err.Error(),
+			})
+		}
+		defer cursor.Close(ctx)
+
+		for cursor.Next(ctx) {
+			var store entity.VeryNewStoreEntity
+			if err := cursor.Decode(&store); err != nil {
+				continue
+			}
+			storeDetails = append(storeDetails, commonApis.Stores{
+				Id:   store.Id,
+				Name: store.BusinessName,
+			})
+		}
+		customerRes = commonApis.TabDetailRes{
+			Id:            userData.Id,
+			Role:          userData.Role,
+			RoleShortName: userData.RoleShortName,
+			FirstName:     userData.StoreManager.FirstName,
+			LastName:      userData.StoreManager.LastName,
+			Email:         userData.Login.Email,
+			MobileNumber: commonApis.MobileNumber{
+				DialCode: userData.StoreManager.MobileNumber.DialCode,
+				Number:   userData.StoreManager.MobileNumber.Number,
+			},
+			Stores:    storeDetails,
+			PinNumber: userData.StoreManager.PinNumber,
+			Address: commonApis.StoreAddress{
+				MainOfficeAddress: userData.StoreManager.Address.MainOfficeAddress,
+				Address:           userData.StoreManager.Address.Address,
+				ZipCode:           userData.StoreManager.Address.ZipCode,
+				State:             userData.StoreManager.Address.State,
+				City:              userData.StoreManager.Address.City,
+			},
+			Permissions: mapPermissionsDetail(userData.Permissions),
+		}
+	case "storeAssistantManager":
+		storeFilter := bson.M{
+			"storeAssistantManagers": objID,
+		}
+
+		var storeDetails []commonApis.Stores
+		cursor, err := database.GetCollection("store").Find(ctx, storeFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching store details: " + err.Error(),
+			})
+		}
+		defer cursor.Close(ctx)
+
+		for cursor.Next(ctx) {
+			var store entity.VeryNewStoreEntity
+			if err := cursor.Decode(&store); err != nil {
+				continue
+			}
+			storeDetails = append(storeDetails, commonApis.Stores{
+				Id:   store.Id,
+				Name: store.BusinessName,
+			})
+		}
+		customerRes = commonApis.TabDetailRes{
+			Id:            userData.Id,
+			Role:          userData.Role,
+			RoleShortName: userData.RoleShortName,
+			FirstName:     userData.StoreAssistantManager.FirstName,
+			LastName:      userData.StoreAssistantManager.LastName,
+			Email:         userData.Login.Email,
+			Stores:        storeDetails,
+			MobileNumber: commonApis.MobileNumber{
+				DialCode: userData.StoreAssistantManager.MobileNumber.DialCode,
+				Number:   userData.StoreAssistantManager.MobileNumber.Number,
+			},
+			PinNumber: userData.StoreAssistantManager.PinNumber,
+			Address: commonApis.StoreAddress{
+				MainOfficeAddress: userData.StoreAssistantManager.Address.MainOfficeAddress,
+				Address:           userData.StoreAssistantManager.Address.Address,
+				ZipCode:           userData.StoreAssistantManager.Address.ZipCode,
+				State:             userData.StoreAssistantManager.Address.State,
+				City:              userData.StoreAssistantManager.Address.City,
+			},
+			Permissions: mapPermissionsDetail(userData.Permissions),
+		}
+	case "storeAssociate":
+		storeFilter := bson.M{
+			"storeAssociates": objID,
+		}
+
+		var storeDetails []commonApis.Stores
+		cursor, err := database.GetCollection("store").Find(ctx, storeFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching store details: " + err.Error(),
+			})
+		}
+		defer cursor.Close(ctx)
+
+		for cursor.Next(ctx) {
+			var store entity.VeryNewStoreEntity
+			if err := cursor.Decode(&store); err != nil {
+				continue
+			}
+			storeDetails = append(storeDetails, commonApis.Stores{
+				Id:   store.Id,
+				Name: store.BusinessName,
+			})
+		}
+		customerRes = commonApis.TabDetailRes{
+			Id:            userData.Id,
+			Role:          userData.Role,
+			RoleShortName: userData.RoleShortName,
+			FirstName:     userData.StoreAssociate.FirstName,
+			LastName:      userData.StoreAssociate.LastName,
+			Email:         userData.Login.Email,
+			Stores:        storeDetails,
+			MobileNumber: commonApis.MobileNumber{
+				DialCode: userData.StoreAssociate.MobileNumber.DialCode,
+				Number:   userData.StoreAssociate.MobileNumber.Number,
+			},
+			PinNumber: userData.StoreAssociate.PinNumber,
+			Address: commonApis.StoreAddress{
+				MainOfficeAddress: userData.StoreAssociate.Address.MainOfficeAddress,
+				Address:           userData.StoreAssociate.Address.Address,
+				ZipCode:           userData.StoreAssociate.Address.ZipCode,
+				State:             userData.StoreAssociate.Address.State,
+				City:              userData.StoreAssociate.Address.City,
+			},
+			Permissions: mapPermissionsDetail(userData.Permissions),
+		}
+	case "operation":
+		storeFilter := bson.M{
+			"operations": objID,
+		}
+
+		var storeDetails []commonApis.Stores
+		cursor, err := database.GetCollection("store").Find(ctx, storeFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching store details: " + err.Error(),
+			})
+		}
+		defer cursor.Close(ctx)
+
+		for cursor.Next(ctx) {
+			var store entity.VeryNewStoreEntity
+			if err := cursor.Decode(&store); err != nil {
+				continue
+			}
+			storeDetails = append(storeDetails, commonApis.Stores{
+				Id:   store.Id,
+				Name: store.BusinessName,
+			})
+		}
+		customerRes = commonApis.TabDetailRes{
+			Id:            userData.Id,
+			Role:          userData.Role,
+			RoleShortName: userData.RoleShortName,
+			FirstName:     userData.Operation.FirstName,
+			LastName:      userData.Operation.LastName,
+			Email:         userData.Login.Email,
+			Stores:        storeDetails,
+			MobileNumber: commonApis.MobileNumber{
+				DialCode: userData.Operation.MobileNumber.DialCode,
+				Number:   userData.Operation.MobileNumber.Number,
+			},
+			PinNumber: userData.Operation.PinNumber,
+			Address: commonApis.StoreAddress{
+				MainOfficeAddress: userData.Operation.Address.MainOfficeAddress,
+				Address:           userData.Operation.Address.Address,
+				ZipCode:           userData.Operation.Address.ZipCode,
+				State:             userData.Operation.Address.State,
+				City:              userData.Operation.Address.City,
+			},
+			Permissions: mapPermissionsDetail(userData.Permissions),
+		}
+	default:
+		return c.Status(fiber.StatusForbidden).JSON(commonApis.GetTabDetailRes{
+			Status:  false,
+			Message: "Invaild Role",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(commonApis.GetTabDetailRes{
+		Status:  true,
+		Message: "Data fetched Successfully",
+		DataRes: customerRes,
+	})
+}
+
+func mapPermissionsDetail(entityPermissions *[]entity.Permissions) *[]commonApis.Permissions {
+	if entityPermissions == nil {
+		return nil
+	}
+
+	var customerPermissions []commonApis.Permissions
+	for _, perm := range *entityPermissions {
+		customerPermissions = append(customerPermissions, commonApis.Permissions{
+			IncidentReport: perm.IncidentReport,
+			Sales:          perm.Sales,
+			Calculator: commonApis.CalculatorPermissions{
+				Calculator: perm.Calculator.Calculator,
+				Sheets:     mapSheetsDataDetail(perm.Calculator.Sheets),
+			},
+			Other: commonApis.Other{
+				Store:                 perm.Other.Store,
+				MasterAgent:           perm.Other.MasterAgent,
+				Dealer:                perm.Other.Dealer,
+				District:              perm.Other.District,
+				DistrictManager:       perm.Other.DistrictManager,
+				StoreManager:          perm.Other.StoreManager,
+				StoreAssociateManager: perm.Other.StoreAssociateManager,
+				StoreAssociate:        perm.Other.StoreAssociate,
+				Operations:            perm.Other.Operations,
+			},
+		})
+	}
+	return &customerPermissions
+}
+
+func mapSheetsDataDetail(input *[]entity.SheetsData) *[]commonApis.SheetsData {
+	if input == nil {
+		return nil
+	}
+
+	result := make([]commonApis.SheetsData, len(*input))
+	for i, sheet := range *input {
+		result[i] = commonApis.SheetsData{
+			SheetNumber: sheet.SheetNumber,
+			SheetId:     sheet.SheetId,
+		}
+	}
+	return &result
+}

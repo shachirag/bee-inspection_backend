@@ -26,7 +26,7 @@ type CustomerResDto struct {
 	PinNumber     *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	Landline      *string            `json:"landline,omitempty" bson:"landline,omitempty"`
 	StoreAddress  *StoreAddress      `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`
-	// Permissions       *[]Permissions `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	Permissions   *[]Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
 }
 
 type MobileNumber struct {

@@ -58,6 +58,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				DialCode: userDate.Admin.MobileNumber.DialCode,
 				Number:   userDate.Admin.MobileNumber.Number,
 			},
+			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "dealer":
 		customerRes = customerAuth.CustomerResDto{
@@ -80,6 +81,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				State:             userDate.Dealer.Address.State,
 				City:              userDate.Dealer.Address.City,
 			},
+			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "masterAgent":
 		customerRes = customerAuth.CustomerResDto{
@@ -103,6 +105,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				State:             userDate.MasterAgent.Address.State,
 				City:              userDate.MasterAgent.Address.City,
 			},
+			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "districtManager":
 		customerRes = customerAuth.CustomerResDto{
@@ -125,6 +128,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				State:             userDate.DistrictManager.Address.State,
 				City:              userDate.DistrictManager.Address.City,
 			},
+			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "storeManager":
 		customerRes = customerAuth.CustomerResDto{
@@ -147,6 +151,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				State:             userDate.StoreManager.Address.State,
 				City:              userDate.StoreManager.Address.City,
 			},
+			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "storeAssistantManager":
 		customerRes = customerAuth.CustomerResDto{
@@ -169,6 +174,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				State:             userDate.StoreAssistantManager.Address.State,
 				City:              userDate.StoreAssistantManager.Address.City,
 			},
+			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "storeAssociate":
 		customerRes = customerAuth.CustomerResDto{
@@ -191,6 +197,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				State:             userDate.StoreAssociate.Address.State,
 				City:              userDate.StoreAssociate.Address.City,
 			},
+			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "operation":
 		customerRes = customerAuth.CustomerResDto{
@@ -213,6 +220,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				State:             userDate.Operation.Address.State,
 				City:              userDate.Operation.Address.City,
 			},
+			Permissions: mapPermissions(userDate.Permissions),
 		}
 	default:
 		return c.Status(fiber.StatusForbidden).JSON(customerAuth.LoginCustomerResDto{

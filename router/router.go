@@ -5,7 +5,6 @@ import (
 	"tbvAssistant/handlers"
 	"tbvAssistant/handlers/admin/dealer"
 	"tbvAssistant/handlers/admin/district"
-	"tbvAssistant/handlers/admin/inbox"
 	incidentsHandlers "tbvAssistant/handlers/admin/incidents"
 	"tbvAssistant/handlers/admin/masterAgent"
 	"tbvAssistant/handlers/admin/salesEntry"
@@ -13,6 +12,7 @@ import (
 	textHandler "tbvAssistant/handlers/admin/textHandler"
 	userRoleHandlers "tbvAssistant/handlers/admin/userRole"
 	websiteUsersHandlers "tbvAssistant/handlers/admin/websiteusers"
+	"tbvAssistant/handlers/commonApis"
 	auth "tbvAssistant/handlers/customer/auth"
 	incidentHandlers "tbvAssistant/handlers/customer/incident"
 	"tbvAssistant/handlers/customer/sales"
@@ -31,7 +31,6 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", scripts.NewImportStore)
 	app.Get("/add-id", scripts.UpdateStoreWithUserIds)
-	app.Post("/webhook", dealer.ZohoWebhook)
 	// app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
 	// app.Post("/update-sale-to-int", scripts.UpdateSimToInt64)
 
@@ -45,7 +44,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	customer := app.Group("/customer")
 	customer.Post("/signup", auth.SignupCustomer)
-	// customer.Post("/verify-otp-for-signup", auth.VerifyOtpForSignup)
+	customer.Post("/verify-otp-for-signup", auth.VerifyOtpForSignup)
 	customer.Get("/get-brands-types", incidentHandlers.FetchbrandsAndTypes)
 
 	customerAdmin := app.Group("/customerAdmin")
@@ -57,8 +56,13 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	customerAdminCommon := customerAdmin.Group("/common")
 	// customerAdminCommon.Use(jwt, middlewares.Data)
-	customerAdminCommon.Post("/send-email-link", dealer.SendEmailLink)
+	customerAdminCommon.Get("/get-all-inboxes", commonApis.FetchAllInboxesWithPagination)
+	customerAdminCommon.Get("/get-inbox-detail", commonApis.FetchInboxById)
+	customerAdminCommon.Post("/acceptOrRejectRequest", commonApis.AcceptOrRejectRequest)
+	customerAdminCommon.Post("/send-email-link", commonApis.SendEmailLink)
 	customerAdminCommon.Get("/get-permissions", dealer.FetchPermissions)
+	customerAdminCommon.Post("/get-email-link-md", dealer.SendEmailLinkDealerAndMasterAgent)
+	customerAdminCommon.Get("/listing-detail", commonApis.ListingDetail)
 
 	customerAdminProfile := customerAdmin.Group("/profile")
 	customerAdminProfile.Use(jwt, middlewares.Data)
@@ -126,7 +130,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	websiteUsers.Post("/add-store", websiteUsersHandlers.AddStore)
 
 	stores := admin.Group("/stores")
-	// stores.Use(jwt, middlewares.Data)
+	stores.Use(jwt, middlewares.Data)
 	stores.Get("/get-all-stores", storeHandlers.FetchStoresWithPagination)
 	stores.Get("/get-store-detail", storeHandlers.FetchStoreById)
 	stores.Get("/get-unused-dealers", storeHandlers.FetchDealers)
@@ -154,9 +158,4 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	userRole.Use(jwt, middlewares.Data)
 	userRole.Get("/fetchDistrictStores", userRoleHandlers.FetchDistrictStores)
 
-	inboxes := customerAdmin.Group("/inboxes")
-	// inboxes.Use(jwt, middlewares.Data)
-	inboxes.Get("/get-all-inboxes", inbox.FetchAllInboxesWithPagination)
-	inboxes.Get("/get-inbox-detail", inbox.FetchInboxById)
-	// inboxes.Post("/acceptOrRejectRequest", inbox.AcceptOrRejectRequest)
 }

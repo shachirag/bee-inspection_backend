@@ -60,7 +60,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/dealer.GetDistrictManagerRes"
+                            "$ref": "#/definitions/commonApis.GetTabListingRes"
                         }
                     }
                 }
@@ -2250,6 +2250,136 @@ const docTemplate = `{
                 }
             }
         },
+        "/customerAdmin/common/acceptOrRejectRequest": {
+            "post": {
+                "description": "accept or reject request",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "accept or reject request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Update data of Incident",
+                        "name": "admin",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dealer.AcceptRejectInvitationReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.AcceptRejectInvitationResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/common/get-all-inboxes": {
+            "get": {
+                "description": "get all inboxes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "get all inboxes",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page no. to fetch the products for 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit of products to fetch is 15",
+                        "name": "perPage",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/inbox.GetInboxPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/common/get-inbox-detail": {
+            "get": {
+                "description": "Fetch inbox detail",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch inbox detail",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "inboxId",
+                        "name": "inboxId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/inbox.InboxDetailResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customerAdmin/common/get-permissions": {
             "get": {
                 "description": "Fetch permissions",
@@ -2276,6 +2406,45 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/dealer.GetPermissionsResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/common/tab-detail": {
+            "get": {
+                "description": "Fetch listing detail",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "commonApis"
+                ],
+                "summary": "Fetch listing detail",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commonApis.GetTabDetailRes"
                         }
                     }
                 }
@@ -2372,95 +2541,6 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/customerAuth.CustomerResponseDto"
-                        }
-                    }
-                }
-            }
-        },
-        "/customerAdmin/inboxes/get-all-inboxes": {
-            "get": {
-                "description": "get all inboxes",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "get all inboxes",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authentication header",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    },
-                    {
-                        "type": "integer",
-                        "description": "Page no. to fetch the products for 1",
-                        "name": "page",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "Limit of products to fetch is 15",
-                        "name": "perPage",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "search",
-                        "name": "search",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/inbox.GetInboxPaginationRes"
-                        }
-                    }
-                }
-            }
-        },
-        "/customerAdmin/inboxs/get-inbox-detail": {
-            "get": {
-                "description": "Fetch inbox detail",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Fetch inbox detail",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authentication header",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "inboxId",
-                        "name": "inboxId",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/inbox.InboxDetailResDto"
                         }
                     }
                 }
@@ -2933,6 +3013,256 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "commonApis.CalculatorPermissions": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "type": "string"
+                },
+                "sheets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.SheetsData"
+                    }
+                }
+            }
+        },
+        "commonApis.GetTabDetailRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/commonApis.TabDetailRes"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "commonApis.GetTabListingRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.TabListingRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "commonApis.MobileNumber": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.Other": {
+            "type": "object",
+            "properties": {
+                "dealer": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "district": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "districtManager": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "masterAgent": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "operations": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "store": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "storeAssociate": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "storeAssociateManager": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "storeManager": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "commonApis.Permissions": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "$ref": "#/definitions/commonApis.CalculatorPermissions"
+                },
+                "incidentReport": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "other": {
+                    "$ref": "#/definitions/commonApis.Other"
+                },
+                "sales": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "commonApis.SheetsData": {
+            "type": "object",
+            "properties": {
+                "sheetId": {
+                    "type": "string"
+                },
+                "sheetNumber": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.StoreAddress": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "city": {
+                    "type": "string"
+                },
+                "mainOfficeAddress": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string"
+                },
+                "zipCode": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.Stores": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.TabDetailRes": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "$ref": "#/definitions/commonApis.StoreAddress"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "mobileNumber": {
+                    "$ref": "#/definitions/commonApis.MobileNumber"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.Permissions"
+                    }
+                },
+                "pinNumber": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "roleShortName": {
+                    "type": "string"
+                },
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.Stores"
+                    }
+                }
+            }
+        },
+        "commonApis.TabListingRes": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "firstStoreName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "mobileNumber": {
+                    "$ref": "#/definitions/commonApis.MobileNumber"
+                },
+                "numbOfStores": {
+                    "type": "integer"
+                }
+            }
+        },
         "customerAuth.AddStoreReqDto": {
             "type": "object",
             "properties": {
@@ -2972,6 +3302,20 @@ const docTemplate = `{
                 },
                 "zipCode": {
                     "type": "string"
+                }
+            }
+        },
+        "customerAuth.CalculatorPermissions": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "type": "string"
+                },
+                "sheets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/customerAuth.SheetsData"
+                    }
                 }
             }
         },
@@ -3042,6 +3386,12 @@ const docTemplate = `{
                 },
                 "mobileNumber": {
                     "$ref": "#/definitions/customerAuth.MobileNumber"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/customerAuth.Permissions"
+                    }
                 },
                 "pinNumber": {
                     "type": "string"
@@ -3129,6 +3479,88 @@ const docTemplate = `{
                 }
             }
         },
+        "customerAuth.Other": {
+            "type": "object",
+            "properties": {
+                "dealer": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "district": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "districtManager": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "masterAgent": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "operations": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "store": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "storeAssociate": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "storeAssociateManager": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "storeManager": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "customerAuth.Permissions": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "$ref": "#/definitions/customerAuth.CalculatorPermissions"
+                },
+                "incidentReport": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "other": {
+                    "$ref": "#/definitions/customerAuth.Other"
+                },
+                "sales": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "customerAuth.ResendOtpReqDto": {
             "type": "object",
             "properties": {
@@ -3147,6 +3579,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "newPassword": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.SheetsData": {
+            "type": "object",
+            "properties": {
+                "sheetId": {
+                    "type": "string"
+                },
+                "sheetNumber": {
                     "type": "string"
                 }
             }
@@ -3273,6 +3716,31 @@ const docTemplate = `{
                 },
                 "otp": {
                     "type": "string"
+                }
+            }
+        },
+        "dealer.AcceptRejectInvitationReqDto": {
+            "type": "object",
+            "properties": {
+                "requestId": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "dealer.AcceptRejectInvitationResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
                 }
             }
         },
@@ -3424,11 +3892,11 @@ const docTemplate = `{
                 "lastName": {
                     "type": "string"
                 },
+                "mobileNumber": {
+                    "$ref": "#/definitions/dealer.MobileNumber"
+                },
                 "numbOfStores": {
                     "type": "integer"
-                },
-                "number": {
-                    "type": "string"
                 }
             }
         },
@@ -3897,6 +4365,9 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/inbox.Stores"
                     }
+                },
+                "userId": {
+                    "type": "string"
                 }
             }
         },

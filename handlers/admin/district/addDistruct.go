@@ -94,39 +94,6 @@ func AddDistrict(c *fiber.Ctx) error {
 			return nil, err
 		}
 
-		dealerFilter := bson.M{
-			"_id": data.DealerId,
-		}
-
-		dealerUpdate := bson.M{
-			"$push": bson.M{
-				"store.districtStores": bson.M{
-					"districtId": districtId,
-					"storeIds":   data.StoreIds,
-				},
-			},
-		}
-
-		_, err = database.GetCollection("dealer").UpdateOne(sessCtx, dealerFilter, dealerUpdate)
-		if err != nil {
-			return nil, err
-		}
-
-		dealerPullFilter := bson.M{
-			"_id": data.DealerId,
-		}
-
-		dealerPullUpdate := bson.M{
-			"$pull": bson.M{
-				"store.storeIds": bson.M{"$in": data.StoreIds},
-			},
-		}
-
-		_, err = database.GetCollection("dealer").UpdateOne(sessCtx, dealerPullFilter, dealerPullUpdate)
-		if err != nil {
-			return nil, err
-		}
-
 		var districtBulkOps []mongo.WriteModel
 		for _, storeId := range data.StoreIds {
 			storeFilter := bson.M{
@@ -144,53 +111,6 @@ func AddDistrict(c *fiber.Ctx) error {
 
 		if len(districtBulkOps) > 0 {
 			_, err = database.GetCollection("store").BulkWrite(sessCtx, districtBulkOps)
-			if err != nil {
-				return nil, err
-			}
-		}
-
-		var districtManagerBulkOps []mongo.WriteModel
-		for _, managerId := range data.DistrictManagerIds {
-			managerFilter := bson.M{
-				"_id": managerId,
-			}
-
-			managerUpdate := bson.M{
-				"$push": bson.M{
-					"store.districtStores": bson.M{
-						"districtId": districtId,
-						"storeIds":   data.StoreIds,
-					},
-				},
-			}
-
-			districtManagerBulkOps = append(districtManagerBulkOps, mongo.NewUpdateOneModel().SetFilter(managerFilter).SetUpdate(managerUpdate))
-		}
-
-		if len(districtManagerBulkOps) > 0 {
-			_, err = database.GetCollection("user").BulkWrite(sessCtx, districtManagerBulkOps)
-			if err != nil {
-				return nil, err
-			}
-		}
-
-		var districtManagerPullBulkOps []mongo.WriteModel
-		for _, managerId := range data.DistrictManagerIds {
-			managerFilter := bson.M{
-				"_id": managerId,
-			}
-
-			managerUpdate := bson.M{
-				"$pull": bson.M{
-					"store.storeIds": bson.M{"$in": data.StoreIds},
-				},
-			}
-
-			districtManagerPullBulkOps = append(districtManagerPullBulkOps, mongo.NewUpdateOneModel().SetFilter(managerFilter).SetUpdate(managerUpdate))
-		}
-
-		if len(districtManagerPullBulkOps) > 0 {
-			_, err = database.GetCollection("user").BulkWrite(sessCtx, districtManagerPullBulkOps)
 			if err != nil {
 				return nil, err
 			}

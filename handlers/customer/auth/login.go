@@ -104,6 +104,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				DialCode: selectedEntity.Admin.MobileNumber.DialCode,
 				Number:   selectedEntity.Admin.MobileNumber.Number,
 			},
+			Permissions: mapPermissions(selectedEntity.Permissions),
 		}
 	case "dealer":
 		customerRes = customerAuth.CustomerResDto{
@@ -126,6 +127,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				State:             selectedEntity.Dealer.Address.State,
 				City:              selectedEntity.Dealer.Address.City,
 			},
+			Permissions: mapPermissions(selectedEntity.Permissions),
 		}
 	case "masterAgent":
 		customerRes = customerAuth.CustomerResDto{
@@ -149,6 +151,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				State:             selectedEntity.MasterAgent.Address.State,
 				City:              selectedEntity.MasterAgent.Address.City,
 			},
+			Permissions: mapPermissions(selectedEntity.Permissions),
 		}
 	case "districtManager":
 		customerRes = customerAuth.CustomerResDto{
@@ -171,6 +174,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				State:             selectedEntity.DistrictManager.Address.State,
 				City:              selectedEntity.DistrictManager.Address.City,
 			},
+			Permissions: mapPermissions(selectedEntity.Permissions),
 		}
 	case "storeManager":
 		customerRes = customerAuth.CustomerResDto{
@@ -193,6 +197,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				State:             selectedEntity.StoreManager.Address.State,
 				City:              selectedEntity.StoreManager.Address.City,
 			},
+			Permissions: mapPermissions(selectedEntity.Permissions),
 		}
 	case "storeAssistantManager":
 		customerRes = customerAuth.CustomerResDto{
@@ -215,6 +220,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				State:             selectedEntity.StoreAssistantManager.Address.State,
 				City:              selectedEntity.StoreAssistantManager.Address.City,
 			},
+			Permissions: mapPermissions(selectedEntity.Permissions),
 		}
 	case "storeAssociate":
 		customerRes = customerAuth.CustomerResDto{
@@ -237,6 +243,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				State:             selectedEntity.StoreAssociate.Address.State,
 				City:              selectedEntity.StoreAssociate.Address.City,
 			},
+			Permissions: mapPermissions(selectedEntity.Permissions),
 		}
 	case "operation":
 		customerRes = customerAuth.CustomerResDto{
@@ -259,6 +266,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				State:             selectedEntity.Operation.Address.State,
 				City:              selectedEntity.Operation.Address.City,
 			},
+			Permissions: mapPermissions(selectedEntity.Permissions),
 		}
 	default:
 		return c.Status(fiber.StatusForbidden).JSON(customerAuth.LoginCustomerResDto{
@@ -275,32 +283,47 @@ func LoginCustomer(c *fiber.Ctx) error {
 	})
 }
 
-// func mapPermissions(entityPermissions *[]entity.Permissions) *[]customerAuth.Permissions {
-// 	if entityPermissions == nil {
-// 		return nil
-// 	}
+func mapPermissions(entityPermissions *[]entity.Permissions) *[]customerAuth.Permissions {
+	if entityPermissions == nil {
+		return nil
+	}
 
-// 	var customerPermissions []customerAuth.Permissions
-// 	for _, perm := range *entityPermissions {
-// 		customerPermissions = append(customerPermissions, customerAuth.Permissions{
-// 			IncidentReport: perm.IncidentReport,
-// 			Sales:          perm.Sales,
-// 			Calculator: customerAuth.CalculatorPermissions{
-// 				Calculator: perm.Calculator.Calculator,
-// 				Sheets:     mapSheetsData(perm.Calculator.Sheets),
-// 			},
-// 			Other: customerAuth.Other{
-// 				Store:                 perm.Other.Store,
-// 				MasterAgent:           perm.Other.MasterAgent,
-// 				Dealer:                perm.Other.Dealer,
-// 				District:              perm.Other.District,
-// 				DistrictManager:       perm.Other.DistrictManager,
-// 				StoreManager:          perm.Other.StoreManager,
-// 				StoreAssociateManager: perm.Other.StoreAssociateManager,
-// 				StoreAssociate:        perm.Other.StoreAssociate,
-// 				Operations:            perm.Other.Operations,
-// 			},
-// 		})
-// 	}
-// 	return &customerPermissions
-// }
+	var customerPermissions []customerAuth.Permissions
+	for _, perm := range *entityPermissions {
+		customerPermissions = append(customerPermissions, customerAuth.Permissions{
+			IncidentReport: perm.IncidentReport,
+			Sales:          perm.Sales,
+			Calculator: customerAuth.CalculatorPermissions{
+				Calculator: perm.Calculator.Calculator,
+				Sheets:     mapSheetsData(perm.Calculator.Sheets),
+			},
+			Other: customerAuth.Other{
+				Store:                 perm.Other.Store,
+				MasterAgent:           perm.Other.MasterAgent,
+				Dealer:                perm.Other.Dealer,
+				District:              perm.Other.District,
+				DistrictManager:       perm.Other.DistrictManager,
+				StoreManager:          perm.Other.StoreManager,
+				StoreAssociateManager: perm.Other.StoreAssociateManager,
+				StoreAssociate:        perm.Other.StoreAssociate,
+				Operations:            perm.Other.Operations,
+			},
+		})
+	}
+	return &customerPermissions
+}
+
+func mapSheetsData(input *[]entity.SheetsData) *[]customerAuth.SheetsData {
+	if input == nil {
+		return nil
+	}
+
+	result := make([]customerAuth.SheetsData, len(*input))
+	for i, sheet := range *input {
+		result[i] = customerAuth.SheetsData{
+			SheetNumber: sheet.SheetNumber,
+			SheetId:     sheet.SheetId,
+		}
+	}
+	return &result
+}

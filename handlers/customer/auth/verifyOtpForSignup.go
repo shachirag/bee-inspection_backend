@@ -154,10 +154,10 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager"}
 			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
 		case "storeAssociate":
-			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssociateManager", "operations"}
+			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "operations"}
 			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
 		case "operations":
-			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssociateManager", "storeAssociate"}
+			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "storeAssociate"}
 			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
 		default:
 			return nil, errors.New("invalid role")
