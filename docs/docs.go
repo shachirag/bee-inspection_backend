@@ -20,6 +20,84 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/admin/common/get-store-detail": {
+            "get": {
+                "description": "Fetch store detail",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch store detail",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "inboxId",
+                        "name": "storeId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/store.StoreDetailResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/common/get-stores-listings": {
+            "get": {
+                "description": "Fetch store listings",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch store listings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "dealerId",
+                        "name": "dealerId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "listingType",
+                        "name": "listingType",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.GetDistrictManagerRes"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/dealer/get-all-listings": {
             "get": {
                 "description": "Fetch listings",
@@ -112,7 +190,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/admin/dealers/get--all-dealers": {
+        "/admin/dealers/get-all-dealers": {
             "get": {
                 "description": "Fetch incidents",
                 "consumes": [
@@ -164,6 +242,29 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/dealer.GetDealersPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/dealers/get-unused-dealers": {
+            "get": {
+                "description": "Fetch FetchDealersDistrictsAndStores",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch FetchDealersDistrictsAndStores",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.GetDistrictsAndStoresRes"
                         }
                     }
                 }
@@ -930,52 +1031,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/admin/salesEntry/get-unused-dealers": {
-            "get": {
-                "description": "Fetch dealers",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Fetch dealers",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/store.GetDealersRes"
-                        }
-                    }
-                }
-            }
-        },
-        "/admin/salesEntry/get-unused-masterAgents": {
-            "get": {
-                "description": "Fetch masterAgent",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Fetch masterAgent",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/store.GetMasterAgentsRes"
-                        }
-                    }
-                }
-            }
-        },
         "/admin/salesEntry/listing": {
             "get": {
                 "description": "Fetch sales entries",
@@ -1106,45 +1161,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/admin/stores/get-all-listings": {
-            "get": {
-                "description": "Fetch store listings",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Fetch store listings",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "dealerId",
-                        "name": "dealerId",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "listingType",
-                        "name": "listingType",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/dealer.GetDistrictManagerRes"
-                        }
-                    }
-                }
-            }
-        },
         "/admin/stores/get-all-stores": {
             "get": {
                 "description": "Fetch incidents",
@@ -1195,9 +1211,9 @@ const docTemplate = `{
                 }
             }
         },
-        "/admin/stores/get-store-detail": {
+        "/admin/stores/get-unused-dealers-masterAgents": {
             "get": {
-                "description": "Fetch store detail",
+                "description": "Fetch dealers",
                 "consumes": [
                     "application/json"
                 ],
@@ -1207,19 +1223,12 @@ const docTemplate = `{
                 "tags": [
                     "admin"
                 ],
-                "summary": "Fetch store detail",
+                "summary": "Fetch dealers",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Authentication header",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "inboxId",
-                        "name": "storeId",
+                        "description": "role",
+                        "name": "role",
                         "in": "query",
                         "required": true
                     }
@@ -1228,7 +1237,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/store.StoreDetailResDto"
+                            "$ref": "#/definitions/store.GetDealersRes"
                         }
                     }
                 }
@@ -1637,6 +1646,12 @@ const docTemplate = `{
                         "description": "get incidents",
                         "name": "incidentType",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "storeId",
+                        "name": "storeId",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -1979,6 +1994,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "search by name",
                         "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "storeId",
+                        "name": "storeId",
                         "in": "query"
                     }
                 ],
@@ -2411,7 +2432,44 @@ const docTemplate = `{
                 }
             }
         },
-        "/customerAdmin/common/tab-detail": {
+        "/customerAdmin/common/get-unused-stores": {
+            "get": {
+                "description": "Fetch stores",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch stores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "roleId",
+                        "name": "roleId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commonApis.GetStoresRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/common/listing-detail": {
             "get": {
                 "description": "Fetch listing detail",
                 "consumes": [
@@ -2873,7 +2931,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/dealer.SendEmailDealerReqDto"
+                            "$ref": "#/definitions/dealer.SendEmailUserReqDto"
                         }
                     }
                 ],
@@ -3024,6 +3082,23 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/commonApis.SheetsData"
                     }
+                }
+            }
+        },
+        "commonApis.GetStoresRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.StoresRes"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
                 }
             }
         },
@@ -3183,6 +3258,17 @@ const docTemplate = `{
             }
         },
         "commonApis.Stores": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.StoresRes": {
             "type": "object",
             "properties": {
                 "id": {
@@ -3400,6 +3486,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "roleShortName": {
+                    "type": "string"
+                },
+                "status": {
                     "type": "string"
                 },
                 "storeAddress": {
@@ -3784,6 +3873,20 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.CalculatorPermissions": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "type": "string"
+                },
+                "sheets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.SheetsData"
+                    }
+                }
+            }
+        },
         "dealer.Dealer": {
             "type": "object",
             "properties": {
@@ -3874,6 +3977,20 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.District": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "storeIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "dealer.DistrictManagerRes": {
             "type": "object",
             "properties": {
@@ -3945,6 +4062,37 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.DistrictsAndStoresRes": {
+            "type": "object",
+            "properties": {
+                "districts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.DistrictsData"
+                    }
+                },
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.StoresData"
+                    }
+                }
+            }
+        },
+        "dealer.DistrictsData": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.StoresData"
+                    }
+                }
+            }
+        },
         "dealer.GetDealersPaginationRes": {
             "type": "object",
             "properties": {
@@ -4002,6 +4150,20 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.GetDistrictsAndStoresRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/dealer.DistrictsAndStoresRes"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "dealer.GetPermissionsResDto": {
             "type": "object",
             "properties": {
@@ -4044,6 +4206,26 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.Permissions": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "$ref": "#/definitions/dealer.CalculatorPermissions"
+                },
+                "incidentReport": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "sales": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "dealer.PermissionsResponse": {
             "type": "object",
             "properties": {
@@ -4083,6 +4265,43 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.SendEmailUserReqDto": {
+            "type": "object",
+            "properties": {
+                "districts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.District"
+                    }
+                },
+                "email": {
+                    "type": "string"
+                },
+                "permissions": {
+                    "$ref": "#/definitions/dealer.Permissions"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "storeIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "dealer.SheetsData": {
+            "type": "object",
+            "properties": {
+                "sheetId": {
+                    "type": "string"
+                },
+                "sheetNumber": {
+                    "type": "string"
+                }
+            }
+        },
         "dealer.Stores": {
             "type": "object",
             "properties": {
@@ -4103,6 +4322,17 @@ const docTemplate = `{
                 },
                 "tspId": {
                     "type": "integer"
+                }
+            }
+        },
+        "dealer.StoresData": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         },
@@ -4328,7 +4558,7 @@ const docTemplate = `{
                 "lastName": {
                     "type": "string"
                 },
-                "number": {
+                "mobileNumber": {
                     "$ref": "#/definitions/inbox.MobileNumber"
                 },
                 "role": {
@@ -4478,6 +4708,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "sim": {
+                    "type": "string"
+                },
+                "storeId": {
                     "type": "string"
                 },
                 "type": {
@@ -4665,9 +4898,6 @@ const docTemplate = `{
         "incident.UserDetails": {
             "type": "object",
             "properties": {
-                "StoreId": {
-                    "type": "string"
-                },
                 "email": {
                     "type": "string"
                 },
@@ -4688,6 +4918,9 @@ const docTemplate = `{
                 },
                 "position": {
                     "description": "Role      string              ` + "`" + `json:\"role\" bson:\"role\"` + "`" + `",
+                    "type": "string"
+                },
+                "storeId": {
                     "type": "string"
                 },
                 "storeName": {
@@ -4858,6 +5091,9 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/sales.Sales"
                     }
+                },
+                "storeId": {
+                    "type": "string"
                 },
                 "type": {
                     "type": "string"
@@ -6227,10 +6463,13 @@ const docTemplate = `{
         "store.DealersRes": {
             "type": "object",
             "properties": {
+                "firstName": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
-                "name": {
+                "lastName": {
                     "type": "string"
                 }
             }
@@ -6242,23 +6481,6 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/store.DealersRes"
-                    }
-                },
-                "message": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "store.GetMasterAgentsRes": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/store.MasterAgentsRes"
                     }
                 },
                 "message": {
@@ -6306,6 +6528,32 @@ const docTemplate = `{
                 }
             }
         },
+        "store.Managers": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "firstStoreName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "mobileNumber": {
+                    "$ref": "#/definitions/store.MobileNumber"
+                },
+                "numbOfStores": {
+                    "type": "integer"
+                }
+            }
+        },
         "store.MasterAgent": {
             "type": "object",
             "properties": {
@@ -6323,13 +6571,13 @@ const docTemplate = `{
                 }
             }
         },
-        "store.MasterAgentsRes": {
+        "store.MobileNumber": {
             "type": "object",
             "properties": {
-                "id": {
+                "dialCode": {
                     "type": "string"
                 },
-                "name": {
+                "number": {
                     "type": "string"
                 }
             }
@@ -6349,6 +6597,12 @@ const docTemplate = `{
                 "dealer": {
                     "$ref": "#/definitions/store.Dealer"
                 },
+                "districtManagers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/store.Managers"
+                    }
+                },
                 "email": {
                     "type": "string"
                 },
@@ -6357,6 +6611,30 @@ const docTemplate = `{
                 },
                 "masterAgent": {
                     "$ref": "#/definitions/store.MasterAgent"
+                },
+                "operations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/store.Managers"
+                    }
+                },
+                "storeAssistantManagers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/store.Managers"
+                    }
+                },
+                "storeAssociates": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/store.Managers"
+                    }
+                },
+                "storeManagers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/store.Managers"
+                    }
                 },
                 "storePhoneNumber": {
                     "type": "string"
@@ -6423,9 +6701,6 @@ const docTemplate = `{
         "tbvAssistant_dto_admin_incidents.GetIncidentsRes": {
             "type": "object",
             "properties": {
-                "StoreId": {
-                    "type": "string"
-                },
                 "brand": {
                     "type": "string"
                 },
@@ -6463,6 +6738,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "sim": {
+                    "type": "string"
+                },
+                "storeId": {
                     "type": "string"
                 },
                 "storeName": {

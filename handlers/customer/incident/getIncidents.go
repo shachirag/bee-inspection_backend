@@ -5,12 +5,12 @@ import (
 	"strconv"
 	"tbvAssistant/database"
 	incident "tbvAssistant/dto/customer/incident"
-	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils/dataAccess"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -25,39 +25,48 @@ import (
 // @Param page query int false "Page no. to fetch the products for 1"
 // @Param perPage query int false "Limit of products to fetch is 15"
 // @Param incidentType query string false "get incidents"
+// @Param storeId query string false "storeId"
 // @Produce json
 // @Success 200 {object} incident.GetIncidentsPaginationRes
 // @Router /customer/incidents/get-incidents [get]
 func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
-	incidentType := c.Query("incidentType", "")
+	storeId := c.Query("storeId", "")
+
+	var storeObjId primitive.ObjectID
+	if storeId != "" {
+		var err error
+		storeObjId, err = primitive.ObjectIDFromHex(storeId)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "Failed to convert storeId to ObjectId",
+			})
+		}
+	}
 
 	incidentColl := database.GetCollection("incident")
 
-	customerData := middleware.GetMiddlewareData(c)
-
 	filter := bson.M{}
-	if incidentType == "myself" {
-		filter["userId"] = customerData.Id
+	if storeId != "" {
+		filter["storeId"] = storeObjId
 	}
 
-	sortOptions := options.Find().SetSort(bson.M{"createdAt": -1})
-
 	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
+	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit)).SetSort(bson.M{"createdAt": -1})
 
-	cursor, err := incidentColl.Find(ctx, filter, findOptions, sortOptions)
+	cursor, err := incidentColl.Find(ctx, filter, findOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(incident.GetIncidentsPaginationRes{
 				Status:  false,
-				Message: "incident not found",
+				Message: "No incidents found",
 			})
 		}
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
 			Status:  false,
-			Message: "Failed to fetch incident from MongoDB: " + err.Error(),
+			Message: "Failed to fetch incidents: " + err.Error(),
 		})
 	}
 	defer cursor.Close(ctx)
@@ -70,11 +79,13 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		IncidentsRes: []incident.GetIncidentsRes{},
 	}
 
-	userIds := []string{}
+	userIds := []primitive.ObjectID{}
+	storeIds := []primitive.ObjectID{}
+	incidents := []entity.IncidentEntity{}
+
 	for cursor.Next(ctx) {
 		var incidentData entity.IncidentEntity
-		err := cursor.Decode(&incidentData)
-		if err != nil {
+		if err := cursor.Decode(&incidentData); err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
 				Status:  false,
 				Message: "Failed to decode incident data: " + err.Error(),
@@ -82,7 +93,48 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 
 		userIds = append(userIds, incidentData.UserId)
+		if incidentData.StoreId != primitive.NilObjectID {
+			storeIds = append(storeIds, incidentData.StoreId)
+		}
 
+		incidents = append(incidents, incidentData)
+	}
+
+	// Fetch User Details
+	userDetails := make(map[primitive.ObjectID]entity.VeryUserEntity)
+	if len(userIds) > 0 {
+		userDetails, err = dataAccess.FetchUserDetails(userIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "Failed to fetch user details: " + err.Error(),
+			})
+		}
+	}
+
+	// Fetch Store Details
+	storeDetails := make(map[primitive.ObjectID]entity.VeryNewStoreEntity)
+	if len(storeIds) > 0 {
+		storeColl := database.GetCollection("store")
+		storeCursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": storeIds}})
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
+		defer storeCursor.Close(ctx)
+
+		for storeCursor.Next(ctx) {
+			var store entity.VeryNewStoreEntity
+			if err := storeCursor.Decode(&store); err == nil {
+				storeDetails[store.Id] = store
+			}
+		}
+	}
+
+	// Map Data to Response
+	for _, incidentData := range incidents {
 		incidentRes := incident.GetIncidentsRes{
 			Id:               incidentData.Id,
 			Inc:              incidentData.IncidentId,
@@ -98,39 +150,49 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 			Phone:            incidentData.Number,
 		}
 
-		response.IncidentsRes = append(response.IncidentsRes, incidentRes)
+		// Add User Details
+		if user, exists := userDetails[incidentData.UserId]; exists {
+			var zipCode *string
+			submittedBy := ""
 
-	}
+			switch user.Role {
+			case "dealer":
+				zipCode = user.Dealer.PinNumber
+				submittedBy = user.Dealer.FirstName + " " + user.Dealer.LastName
+			case "storeManager":
+				zipCode = user.StoreManager.PinNumber
+				submittedBy = user.StoreManager.FirstName + " " + user.StoreManager.LastName
+			case "districtManager":
+				zipCode = user.DistrictManager.PinNumber
+				submittedBy = user.DistrictManager.FirstName + " " + user.DistrictManager.LastName
+			case "storeAssistantManager":
+				zipCode = user.StoreAssistantManager.PinNumber
+				submittedBy = user.StoreAssistantManager.FirstName + " " + user.StoreAssistantManager.LastName
+			case "storeAssociate":
+				zipCode = user.StoreAssociate.PinNumber
+				submittedBy = user.StoreAssociate.FirstName + " " + user.StoreAssociate.LastName
+			case "operation":
+				zipCode = user.Operation.PinNumber
+				submittedBy = user.Operation.FirstName + " " + user.Operation.LastName
+			}
 
-	var userDetails map[string]entity.UserEntity
-	if len(userIds) > 0 {
-		userDetails, err = dataAccess.FetchUserDetails(userIds)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
-				Status:  false,
-				Message: "Failed to fetch user details: " + err.Error(),
-			})
+			incidentRes.ZipCode = zipCode
+			incidentRes.PositionShortName = user.RoleShortName
+			incidentRes.SubmittedBy = submittedBy
 		}
-	}
 
-	for i := range response.IncidentsRes {
-		if i < len(userIds) {
-			user, exists := userDetails[userIds[i]]
-			if exists {
-				response.IncidentsRes[i].Store = &incident.Store{
-					// Assuming fields in entity.Store are the same as in incident.Store
-					Id:        user.Store.Id,
-					StoreName: user.Store.StoreName,
-					// ...
-				}
-				// response.IncidentsRes[i].RepName = user.StoreName
-				response.IncidentsRes[i].ZipCode = user.ZipCode
-				response.IncidentsRes[i].PositionShortName = user.PostionShortName
-				response.IncidentsRes[i].SubmittedBy = user.FirstName + " " + user.LastName
+		// Add Store Details
+		if store, exists := storeDetails[incidentData.StoreId]; exists {
+			incidentRes.Store = incident.Store{
+				Id:        store.Id,
+				StoreName: store.BusinessName,
 			}
 		}
+
+		response.IncidentsRes = append(response.IncidentsRes, incidentRes)
 	}
 
+	// Get Total Count
 	totalCount, err := incidentColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
@@ -144,7 +206,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 
 	finalResponse := incident.GetIncidentsPaginationRes{
 		Status:  true,
-		Message: "Incidents fetched data",
+		Message: "Incidents fetched successfully",
 		Data:    response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)

@@ -75,6 +75,7 @@ type User struct {
 	FirstName string `json:"firstName" bson:"firstName"`
 	LastName  string `json:"lastName" bson:"lastName"`
 	TspId     *int64 `json:"tspId" bson:"tspId"`
+	Role      string `json:"role" bson:"role"`
 }
 
 type Plan struct {

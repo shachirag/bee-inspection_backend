@@ -4,6 +4,7 @@ import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type AddSalesReqDto struct {
 	Type          string              `json:"type" bson:"type"`
+	StoreId       primitive.ObjectID  `json:"storeId" bson:"storeId"`
 	OldCustomerId *primitive.ObjectID `json:"oldCustomerId" bson:"oldCustomerId"`
 	DisplayDate   string              `json:"displayDate" bson:"displayDate"`
 	NewCustomer   *NewCustomer        `json:"newCustomer" bson:"newCustomer"`

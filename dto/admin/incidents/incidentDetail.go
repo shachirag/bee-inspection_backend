@@ -16,17 +16,17 @@ type IncidentsDetailResponse struct {
 }
 
 type UserInfo struct {
-	Id                string  `json:"id" bson:"_id"`
-	FirstName         string  `json:"firstName" bson:"firstName"`
-	LastName          string  `json:"lastName" bson:"lastName"`
-	Email             string  `json:"email" bson:"email"`
-	Image             string  `json:"image" bson:"image"`
-	Number            string  `json:"number" bson:"number"`
-	Position          *string `json:"position,omitempty" bson:"position,omitempty"`
-	PositionShortName *string `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
-	Store             *Store  `json:"store,omitempty" bson:"store,omitempty"`
-	ZipCode           *string `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
-	TspId             *int64  `json:"tspId,omitempty" bson:"tspId,omitempty"`
+	Id                primitive.ObjectID `json:"id" bson:"_id"`
+	FirstName         string             `json:"firstName" bson:"firstName"`
+	LastName          string             `json:"lastName" bson:"lastName"`
+	Email             string             `json:"email" bson:"email"`
+	Image             string             `json:"image" bson:"image"`
+	Number            string             `json:"number" bson:"number"`
+	Position          string             `json:"position" bson:"position"`
+	PositionShortName string             `json:"positionShortName" bson:"positionShortName"`
+	Store             *Store             `json:"store,omitempty" bson:"store,omitempty"`
+	ZipCode           *string            `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
+	TspId             *int64             `json:"tspId,omitempty" bson:"tspId,omitempty"`
 }
 
 type IncidentInfo struct {

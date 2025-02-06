@@ -24,7 +24,7 @@ import (
 //
 //	@Param Authorization header	string true	"Authentication header"
 //
-// @Param admin body dealer.SendEmailDealerReqDto true "dealer"
+// @Param admin body dealer.SendEmailUserReqDto true "dealer"
 // @Produce json
 // @Success 200 {object} dealer.SendEmailDealerResDto
 // @Router /cutomerAdmin/common/send-email-link [post]

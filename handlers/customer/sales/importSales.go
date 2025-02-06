@@ -26,6 +26,15 @@ func ImportSales(c *fiber.Ctx) error {
 	customerCollection := database.GetCollection("customer")
 	salesCollection := database.GetCollection("sale")
 	salesEntryCollection := database.GetCollection("salesEntry")
+	storeId := c.Query("storeId", "")
+	storeObjId, err := primitive.ObjectIDFromHex(storeId)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.CustomerResDto{
+			Status:  false,
+			Message: "Failed to convert objectId",
+		})
+	}
+
 	form, err := c.MultipartForm()
 	if err != nil {
 		return c.Status(500).JSON(salesentry.AddPlanFromExcelResDto{
@@ -76,7 +85,7 @@ func ImportSales(c *fiber.Ctx) error {
 	}
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	var userData entity.UserEntity
+	var userData entity.VeryUserEntity
 	userColl := database.GetCollection("user")
 	err = userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
 	if err != nil {
@@ -92,11 +101,20 @@ func ImportSales(c *fiber.Ctx) error {
 		})
 	}
 
-	var storeId primitive.ObjectID
-	var storeName string
-	if userData.Store != nil {
-		storeId = userData.Store.Id
-		storeName = userData.Store.StoreName
+	var storeData entity.VeryNewStoreEntity
+	storeColl := database.GetCollection("store")
+	err = storeColl.FindOne(ctx, bson.M{"_id": storeObjId}).Decode(&storeData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "store not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+			Status:  false,
+			Message: "Failed to fetch store from MongoDB: " + err.Error(),
+		})
 	}
 
 	var errorMessages []string
@@ -276,7 +294,7 @@ func ImportSales(c *fiber.Ctx) error {
 				Email:     customerEmail,
 				Address:   customerAddress,
 				UserId:    middlewareData.Id.Hex(),
-				StoreId:   storeId,
+				StoreId:   storeObjId,
 				CreatedAt: time.Now().UTC(),
 				UpdatedAt: time.Now().UTC(),
 			}
@@ -347,6 +365,34 @@ func ImportSales(c *fiber.Ctx) error {
 			autoPayData = true
 		}
 
+		userFirstName := ""
+		userLastName := ""
+		switch userData.Role {
+		case "dealer":
+			userFirstName = userData.Dealer.FirstName
+			userLastName = userData.Dealer.LastName
+		case "districtManager":
+			userFirstName = userData.DistrictManager.FirstName
+			userLastName = userData.DistrictManager.LastName
+		case "storeManager":
+			userFirstName = userData.StoreManager.FirstName
+			userLastName = userData.StoreManager.LastName
+		case "storeAssistantManager":
+			userFirstName = userData.StoreAssistantManager.FirstName
+			userLastName = userData.StoreAssistantManager.LastName
+		case "storeAssociate":
+			userFirstName = userData.StoreAssociate.FirstName
+			userLastName = userData.StoreAssociate.LastName
+		case "operation":
+			userFirstName = userData.Operation.FirstName
+			userLastName = userData.Operation.LastName
+		default:
+			return c.Status(fiber.StatusNotFound).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "Invalid Role",
+			})
+		}
+
 		saleDoc := entity.SalesEntity{
 			Id:            primitive.NewObjectID(),
 			Line:          lineNumber,
@@ -362,13 +408,14 @@ func ImportSales(c *fiber.Ctx) error {
 			},
 			User: entity.User{
 				Id:        middlewareData.Id.Hex(),
-				FirstName: userData.FirstName,
-				LastName:  userData.LastName,
-				TspId:     userData.TspId,
+				FirstName: userFirstName,
+				LastName:  userLastName,
+				TspId:     &storeData.TspId,
+				Role:      userData.Role,
 			},
 			Store: entity.Store{
-				Id:        storeId,
-				StoreName: storeName,
+				Id:        storeObjId,
+				StoreName: storeData.BusinessName,
 			},
 			Plan: entity.Plan{
 				Id:    result.ID,

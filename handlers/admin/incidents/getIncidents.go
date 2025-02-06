@@ -169,19 +169,19 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 	sortOptions := options.Find().SetSort(bson.M{"createdAt": -1})
 
 	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
+	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit)).SetSort(bson.M{"createdAt": -1})
 
 	cursor, err := incidentColl.Find(ctx, filter, findOptions, sortOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(incident.GetIncidentsPaginationRes{
 				Status:  false,
-				Message: "incident not found",
+				Message: "No incidents found",
 			})
 		}
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
 			Status:  false,
-			Message: "Failed to fetch incident from MongoDB: " + err.Error(),
+			Message: "Failed to fetch incidents: " + err.Error(),
 		})
 	}
 	defer cursor.Close(ctx)
@@ -194,11 +194,13 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		IncidentsRes: []incident.GetIncidentsRes{},
 	}
 
-	userIds := []string{}
+	userIds := []primitive.ObjectID{}
+	storeIds := []primitive.ObjectID{}
+	incidents := []entity.IncidentEntity{}
+
 	for cursor.Next(ctx) {
 		var incidentData entity.IncidentEntity
-		err := cursor.Decode(&incidentData)
-		if err != nil {
+		if err := cursor.Decode(&incidentData); err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
 				Status:  false,
 				Message: "Failed to decode incident data: " + err.Error(),
@@ -206,7 +208,47 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 
 		userIds = append(userIds, incidentData.UserId)
+		if incidentData.StoreId != primitive.NilObjectID {
+			storeIds = append(storeIds, incidentData.StoreId)
+		}
 
+		incidents = append(incidents, incidentData)
+	}
+
+	// Fetch User Details
+	userDetails := make(map[primitive.ObjectID]entity.VeryUserEntity)
+	if len(userIds) > 0 {
+		userDetails, err = dataAccess.FetchUserDetails(userIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "Failed to fetch user details: " + err.Error(),
+			})
+		}
+	}
+
+	// Fetch Store Details
+	storeDetails := make(map[primitive.ObjectID]entity.VeryNewStoreEntity)
+	if len(storeIds) > 0 {
+		storeColl := database.GetCollection("store")
+		storeCursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": storeIds}})
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
+		defer storeCursor.Close(ctx)
+
+		for storeCursor.Next(ctx) {
+			var store entity.VeryNewStoreEntity
+			if err := storeCursor.Decode(&store); err == nil {
+				storeDetails[store.Id] = store
+			}
+		}
+	}
+
+	for _, incidentData := range incidents {
 		incidentRes := incident.GetIncidentsRes{
 			Id:               incidentData.Id,
 			Inc:              incidentData.IncidentId,
@@ -222,53 +264,90 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 			Phone:            incidentData.Number,
 		}
 
-		response.IncidentsRes = append(response.IncidentsRes, incidentRes)
+		if user, exists := userDetails[incidentData.UserId]; exists {
+			var zipCode *string
+			submittedBy := ""
+			firstName := ""
+			lastName := ""
+			email := ""
+			image := ""
+			role := ""
 
-	}
+			switch user.Role {
+			case "dealer":
+				zipCode = user.Dealer.PinNumber
+				firstName = user.Dealer.FirstName
+				lastName = user.Dealer.LastName
+				email = user.Login.Email
+				image = user.Dealer.Image
+				role = user.Role
+				submittedBy = user.Dealer.FirstName + " " + user.Dealer.LastName
+			case "storeManager":
+				zipCode = user.StoreManager.PinNumber
+				firstName = user.StoreManager.FirstName
+				lastName = user.StoreManager.LastName
+				email = user.Login.Email
+				image = user.StoreManager.Image
+				role = user.Role
+				submittedBy = user.StoreManager.FirstName + " " + user.StoreManager.LastName
+			case "districtManager":
+				firstName = user.DistrictManager.FirstName
+				lastName = user.DistrictManager.LastName
+				email = user.Login.Email
+				image = user.DistrictManager.Image
+				role = user.Role
+				zipCode = user.DistrictManager.PinNumber
+				submittedBy = user.DistrictManager.FirstName + " " + user.DistrictManager.LastName
+			case "storeAssistantManager":
+				firstName = user.StoreAssistantManager.FirstName
+				lastName = user.StoreAssistantManager.LastName
+				email = user.Login.Email
+				image = user.StoreAssistantManager.Image
+				role = user.Role
+				zipCode = user.StoreAssistantManager.PinNumber
+				submittedBy = user.StoreAssistantManager.FirstName + " " + user.StoreAssistantManager.LastName
+			case "storeAssociate":
+				firstName = user.StoreAssociate.FirstName
+				lastName = user.StoreAssociate.LastName
+				email = user.Login.Email
+				image = user.StoreAssociate.Image
+				role = user.Role
+				zipCode = user.StoreAssociate.PinNumber
+				submittedBy = user.StoreAssociate.FirstName + " " + user.StoreAssociate.LastName
+			case "operation":
+				firstName = user.Operation.FirstName
+				lastName = user.Operation.LastName
+				email = user.Login.Email
+				image = user.Operation.Image
+				role = user.Role
+				zipCode = user.Operation.PinNumber
+				submittedBy = user.Operation.FirstName + " " + user.Operation.LastName
+			default:
+				return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+					Status:  false,
+					Message: "Invalid Role",
+				})
+			}
 
-	var userDetails map[string]entity.UserEntity
-	if len(userIds) > 0 {
-		userDetails, err = dataAccess.FetchUserDetails(userIds)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
-				Status:  false,
-				Message: "Failed to fetch user details: " + err.Error(),
-			})
-		}
-	}
-
-	// fmt.Println("241")
-	for i, _ := range response.IncidentsRes {
-		if i < len(userIds) {
-			user, exists := userDetails[userIds[i]]
-			if exists {
-				var storeId primitive.ObjectID
-				var storeName string
-				if user.Store != nil {
-					storeId = user.Store.Id
-					storeName = user.Store.StoreName
-				}
-
-				response.IncidentsRes[i].StoreId = &user.Store.Id
-				response.IncidentsRes[i].StoreName = &user.Store.StoreName
-				response.IncidentsRes[i].Position = user.Position
-				// response.IncidentsRes[i].RepName = ""
-				response.IncidentsRes[i].ZipCode = user.ZipCode
-				response.IncidentsRes[i].SubmittedBy = user.FirstName + " " + user.LastName
-				response.IncidentsRes[i].User.Id = user.Id
-				response.IncidentsRes[i].User.FirstName = user.FirstName
-				response.IncidentsRes[i].User.LastName = user.LastName
-				response.IncidentsRes[i].User.Email = user.Email
-				response.IncidentsRes[i].User.Image = user.Image
-				response.IncidentsRes[i].User.Number = user.Number
-				// response.IncidentsRes[i].User.Role = user.Role
-				response.IncidentsRes[i].User.Position = user.Position
-				response.IncidentsRes[i].User.StoreId = &storeId
-				response.IncidentsRes[i].User.StoreName = &storeName
-				response.IncidentsRes[i].User.ZipCode = user.ZipCode
-				response.IncidentsRes[i].User.TspId = user.TspId
+			incidentRes.ZipCode = zipCode
+			incidentRes.SubmittedBy = submittedBy
+			incidentRes.User = incident.UserDetails{
+				Id:        user.Id,
+				FirstName: firstName,
+				LastName:  lastName,
+				Email:     email,
+				ZipCode:   zipCode,
+				Image:     image,
+				Position:  &role,
 			}
 		}
+
+		if store, exists := storeDetails[incidentData.StoreId]; exists {
+			incidentRes.StoreId = store.Id
+			incidentRes.StoreName = &store.BusinessName
+		}
+
+		response.IncidentsRes = append(response.IncidentsRes, incidentRes)
 	}
 
 	totalCount, err := incidentColl.CountDocuments(ctx, filter)
@@ -284,7 +363,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 
 	finalResponse := incident.GetIncidentsPaginationRes{
 		Status:  true,
-		Message: "Incidents fetched data",
+		Message: "Incidents fetched successfully",
 		Data:    response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)

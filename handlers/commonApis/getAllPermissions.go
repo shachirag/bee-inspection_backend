@@ -1,4 +1,4 @@
-package dealer
+package commonApis
 
 import (
 	"tbvAssistant/database"

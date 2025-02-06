@@ -59,7 +59,23 @@ func FetchIncidentById(c *fiber.Ctx) error {
 		})
 	}
 
-	var user entity.UserEntity
+	var storeData entity.VeryNewStoreEntity
+	storeColl := database.GetCollection("store")
+	err = storeColl.FindOne(ctx, bson.M{"_id": incidentData.StoreId}).Decode(&storeData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(incident.GetIncidentsDetails{
+				Status:  false,
+				Message: "store not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsDetails{
+			Status:  false,
+			Message: "Failed to fetch store from MongoDB: " + err.Error(),
+		})
+	}
+
+	var user entity.VeryUserEntity
 	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": incidentData.UserId}).Decode(&user)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsDetails{
@@ -68,11 +84,60 @@ func FetchIncidentById(c *fiber.Ctx) error {
 		})
 	}
 
-	var storeId primitive.ObjectID
-	var storeName string
-	if user.Store != nil {
-		storeId = user.Store.Id
-		storeName = user.Store.StoreName
+	var zipCode *string
+	firstName := ""
+	lastName := ""
+	email := ""
+	image := ""
+	number := ""
+	switch user.Role {
+	case "dealer":
+		zipCode = user.Dealer.PinNumber
+		firstName = user.Dealer.FirstName
+		lastName = user.Dealer.LastName
+		email = user.Login.Email
+		image = user.Dealer.Image
+		number = user.Dealer.MobileNumber.Number
+	case "storeManager":
+		zipCode = user.StoreManager.PinNumber
+		firstName = user.StoreManager.FirstName
+		lastName = user.StoreManager.LastName
+		email = user.Login.Email
+		image = user.StoreManager.Image
+		number = user.StoreManager.MobileNumber.Number
+	case "districtManager":
+		firstName = user.DistrictManager.FirstName
+		lastName = user.DistrictManager.LastName
+		email = user.Login.Email
+		image = user.DistrictManager.Image
+		number = user.DistrictManager.MobileNumber.Number
+		zipCode = user.DistrictManager.PinNumber
+	case "storeAssistantManager":
+		firstName = user.StoreAssistantManager.FirstName
+		lastName = user.StoreAssistantManager.LastName
+		email = user.Login.Email
+		image = user.StoreAssistantManager.Image
+		number = user.StoreAssistantManager.MobileNumber.Number
+		zipCode = user.StoreAssistantManager.PinNumber
+	case "storeAssociate":
+		firstName = user.StoreAssociate.FirstName
+		lastName = user.StoreAssociate.LastName
+		email = user.Login.Email
+		number = user.StoreAssociate.MobileNumber.Number
+		image = user.StoreAssociate.Image
+		zipCode = user.StoreAssociate.PinNumber
+	case "operation":
+		firstName = user.Operation.FirstName
+		lastName = user.Operation.LastName
+		email = user.Login.Email
+		number = user.Operation.MobileNumber.Number
+		image = user.Operation.Image
+		zipCode = user.Operation.PinNumber
+	default:
+		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+			Status:  false,
+			Message: "Invalid Role",
+		})
 	}
 
 	return c.Status(fiber.StatusOK).JSON(incident.GetIncidentsDetails{
@@ -81,19 +146,14 @@ func FetchIncidentById(c *fiber.Ctx) error {
 		Data: incident.IncidentsDetailResponse{
 			UserInfo: incident.UserInfo{
 				Id:                user.Id,
-				FirstName:         user.FirstName,
-				LastName:          user.LastName,
-				Email:             user.Email,
-				Image:             user.Image,
-				Number:            user.Number,
-				Position:          user.Position,
-				PositionShortName: user.PostionShortName,
-				ZipCode:           user.ZipCode,
-				Store: &incident.Store{
-					Id:        storeId,
-					StoreName: storeName,
-				},
-				TspId: user.TspId,
+				FirstName:         firstName,
+				LastName:          lastName,
+				Email:             email,
+				Image:             image,
+				Number:            number,
+				Position:          user.Role,
+				PositionShortName: user.RoleShortName,
+				ZipCode:           zipCode,
 			},
 			IncidentInfo: incident.IncidentInfo{
 				Id:   incidentData.Id,
@@ -101,8 +161,8 @@ func FetchIncidentById(c *fiber.Ctx) error {
 				Date: incidentData.CreatedAt.Format("02-01-2006T15:04:05.347+00:00"),
 				Type: incidentData.Type,
 				Store: &incident.Store{
-					Id:        storeId,
-					StoreName: storeName,
+					Id:        storeData.Id,
+					StoreName: storeData.BusinessName,
 				},
 				ShortDesc:        incidentData.ShortDescription,
 				LongDesc:         incidentData.LongDescription,
@@ -112,8 +172,8 @@ func FetchIncidentById(c *fiber.Ctx) error {
 				PasteScreenshots: incidentData.PasteScreenshots,
 				Brand:            incidentData.Brand,
 				Phone:            incidentData.Number,
-				ZipCode:          user.ZipCode,
-				SubmittedBy:      user.FirstName + " " + user.LastName,
+				ZipCode:          zipCode,
+				SubmittedBy:      firstName + " " + lastName,
 			},
 		},
 	})

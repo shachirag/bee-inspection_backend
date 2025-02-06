@@ -2,6 +2,7 @@ package dealer
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"os"
 	"tbvAssistant/database"
@@ -111,7 +112,6 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
 			"status.isDeleted": false,
 			"status.isBlocked": false,
-			"status.registration.registrationRequestStatus": "accepted",
 		}
 		var existingUser interface{}
 		err = database.GetCollection("user").FindOne(sessCtx, filter).Decode(&existingUser)
@@ -119,7 +119,7 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 			if err == mongo.ErrNoDocuments {
 				_, insertErr := database.GetCollection("user").InsertOne(sessCtx, newEntity)
 				if insertErr != nil {
-					return nil, err
+					return nil, errors.New("failed to insert user")
 				}
 			}
 			return nil, err

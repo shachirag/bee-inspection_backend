@@ -3,7 +3,6 @@ package sales
 import (
 	"fmt"
 	"tbvAssistant/database"
-	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"time"
 
@@ -40,29 +39,23 @@ type StoreResponse struct {
 // @Router /customer/sales/get-all-sale [get]
 func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	typeParam := c.Query("type", "")
-
-	salesColl := database.GetCollection("sale")
-	middlewareData := middleware.GetMiddlewareData(c)
-
-	var userData entity.UserEntity
-	userColl := database.GetCollection("user")
-	err := userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
+	storeId := c.Query("storeId", "")
+	storeObjId, err := primitive.ObjectIDFromHex(storeId)
 	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-				"status":  false,
-				"message": "No sales data found",
-			})
-		}
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"status":  false,
-			"message": "Failed to fetch sales from MongoDB: " + err.Error(),
+			"message": "Failed to convert objectId",
 		})
 	}
 
+	salesColl := database.GetCollection("sale")
+
 	filter := bson.M{
-		"store.id":  userData.Store.Id,
 		"isDeleted": false,
+	}
+
+	if storeId != "" {
+		filter["store.id"] = storeObjId
 	}
 
 	findOptions := options.Find().SetSort(bson.M{"updatedAt": -1})

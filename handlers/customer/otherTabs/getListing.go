@@ -53,9 +53,9 @@ func FetchTabListing(c *fiber.Ctx) error {
 	case "storeAssistantManager":
 		filter["storeAssistantManagers"] = roleObjId
 	case "storeAssosicate":
-		filter["storeAssosicate"] = roleObjId
+		filter["storeAssosicates"] = roleObjId
 	case "operation":
-		filter["operation"] = roleObjId
+		filter["operations"] = roleObjId
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabListingRes{
 			Status:  false,

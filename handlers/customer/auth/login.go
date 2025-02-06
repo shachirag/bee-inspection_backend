@@ -94,6 +94,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 	case "admin":
 		customerRes = customerAuth.CustomerResDto{
 			Id:            selectedEntity.Id,
+			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
 			Role:          selectedEntity.Role,
 			RoleShortName: selectedEntity.RoleShortName,
 			FirstName:     selectedEntity.Admin.FirstName,
@@ -119,6 +120,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				DialCode: selectedEntity.Dealer.MobileNumber.DialCode,
 				Number:   selectedEntity.Dealer.MobileNumber.Number,
 			},
+			Status:    selectedEntity.Status.Registration.RegistrationRequestStatus,
 			PinNumber: selectedEntity.Dealer.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: selectedEntity.Dealer.Address.MainOfficeAddress,
@@ -143,6 +145,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				DialCode: selectedEntity.MasterAgent.MobileNumber.DialCode,
 				Number:   selectedEntity.MasterAgent.MobileNumber.Number,
 			},
+			Status:    selectedEntity.Status.Registration.RegistrationRequestStatus,
 			PinNumber: selectedEntity.MasterAgent.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: selectedEntity.MasterAgent.Address.MainOfficeAddress,
@@ -161,6 +164,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			FirstName:     selectedEntity.DistrictManager.FirstName,
 			LastName:      selectedEntity.DistrictManager.LastName,
 			Email:         selectedEntity.Login.Email,
+			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
 			Image:         selectedEntity.DistrictManager.Image,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: selectedEntity.DistrictManager.MobileNumber.DialCode,
@@ -184,6 +188,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			FirstName:     selectedEntity.StoreManager.FirstName,
 			LastName:      selectedEntity.StoreManager.LastName,
 			Email:         selectedEntity.Login.Email,
+			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
 			Image:         selectedEntity.StoreManager.Image,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: selectedEntity.StoreManager.MobileNumber.DialCode,
@@ -212,6 +217,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				DialCode: selectedEntity.StoreAssistantManager.MobileNumber.DialCode,
 				Number:   selectedEntity.StoreAssistantManager.MobileNumber.Number,
 			},
+			Status:    selectedEntity.Status.Registration.RegistrationRequestStatus,
 			PinNumber: selectedEntity.StoreAssistantManager.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: selectedEntity.StoreAssistantManager.Address.MainOfficeAddress,
@@ -229,6 +235,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			RoleShortName: selectedEntity.RoleShortName,
 			FirstName:     selectedEntity.StoreAssociate.FirstName,
 			LastName:      selectedEntity.StoreAssociate.LastName,
+			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
 			Email:         selectedEntity.Login.Email,
 			Image:         selectedEntity.StoreAssociate.Image,
 			MobileNumber: customerAuth.MobileNumber{
@@ -253,6 +260,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			FirstName:     selectedEntity.Operation.FirstName,
 			LastName:      selectedEntity.Operation.LastName,
 			Email:         selectedEntity.Login.Email,
+			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
 			Image:         selectedEntity.Operation.Image,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: selectedEntity.Operation.MobileNumber.DialCode,
@@ -297,17 +305,17 @@ func mapPermissions(entityPermissions *[]entity.Permissions) *[]customerAuth.Per
 				Calculator: perm.Calculator.Calculator,
 				Sheets:     mapSheetsData(perm.Calculator.Sheets),
 			},
-			Other: customerAuth.Other{
-				Store:                 perm.Other.Store,
-				MasterAgent:           perm.Other.MasterAgent,
-				Dealer:                perm.Other.Dealer,
-				District:              perm.Other.District,
-				DistrictManager:       perm.Other.DistrictManager,
-				StoreManager:          perm.Other.StoreManager,
-				StoreAssociateManager: perm.Other.StoreAssociateManager,
-				StoreAssociate:        perm.Other.StoreAssociate,
-				Operations:            perm.Other.Operations,
-			},
+			// Other: customerAuth.Other{
+			// 	Store:                 perm.Other.Store,
+			// 	MasterAgent:           perm.Other.MasterAgent,
+			// 	Dealer:                perm.Other.Dealer,
+			// 	District:              perm.Other.District,
+			// 	DistrictManager:       perm.Other.DistrictManager,
+			// 	StoreManager:          perm.Other.StoreManager,
+			// 	StoreAssociateManager: perm.Other.StoreAssociateManager,
+			// 	StoreAssociate:        perm.Other.StoreAssociate,
+			// 	Operations:            perm.Other.Operations,
+			// },
 		})
 	}
 	return &customerPermissions

@@ -323,17 +323,17 @@ func mapPermissionsDetail(entityPermissions *[]entity.Permissions) *[]commonApis
 				Calculator: perm.Calculator.Calculator,
 				Sheets:     mapSheetsDataDetail(perm.Calculator.Sheets),
 			},
-			Other: commonApis.Other{
-				Store:                 perm.Other.Store,
-				MasterAgent:           perm.Other.MasterAgent,
-				Dealer:                perm.Other.Dealer,
-				District:              perm.Other.District,
-				DistrictManager:       perm.Other.DistrictManager,
-				StoreManager:          perm.Other.StoreManager,
-				StoreAssociateManager: perm.Other.StoreAssociateManager,
-				StoreAssociate:        perm.Other.StoreAssociate,
-				Operations:            perm.Other.Operations,
-			},
+			// Other: commonApis.Other{
+			// 	Store:                 perm.Other.Store,
+			// 	MasterAgent:           perm.Other.MasterAgent,
+			// 	Dealer:                perm.Other.Dealer,
+			// 	District:              perm.Other.District,
+			// 	DistrictManager:       perm.Other.DistrictManager,
+			// 	StoreManager:          perm.Other.StoreManager,
+			// 	StoreAssociateManager: perm.Other.StoreAssociateManager,
+			// 	StoreAssociate:        perm.Other.StoreAssociate,
+			// 	Operations:            perm.Other.Operations,
+			// },
 		})
 	}
 	return &customerPermissions

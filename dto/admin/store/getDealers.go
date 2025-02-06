@@ -1,8 +1,11 @@
 package store
 
+import "go.mongodb.org/mongo-driver/bson/primitive"
+
 type DealersRes struct {
-	Id   string `json:"id" bson:"id"`
-	Name string `json:"name" bson:"name"`
+	Id        primitive.ObjectID `json:"id" bson:"id"`
+	FirstName string             `json:"firstName" bson:"firstName"`
+	LastName  string             `json:"lastName" bson:"lastName"`
 }
 
 type GetDealersRes struct {

@@ -20,6 +20,7 @@ type CustomerResDto struct {
 	RoleShortName string             `json:"roleShortName" bson:"roleShortName"`
 	FirstName     string             `json:"firstName" bson:"firstName"`
 	LastName      string             `json:"lastName" bson:"lastName"`
+	Status        *string            `json:"status" bson:"status"`
 	Email         string             `json:"email" bson:"email"`
 	Image         string             `json:"image" bson:"image"`
 	MobileNumber  MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`

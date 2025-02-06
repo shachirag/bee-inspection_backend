@@ -27,9 +27,9 @@ type GetIncidentsRes struct {
 	LongDesc          string             `json:"longDesc" bson:"longDesc"`
 	Sim               string             `json:"sim" bson:"sim"`
 	Esn               string             `json:"esn" bson:"esn"`
-	PositionShortName *string            `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
+	PositionShortName string             `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	SubmittedBy       string             `json:"submittedBy" bson:"submittedBy"`
-	Store             *Store             `json:"store,omitempty" bson:"store,omitempty"`
+	Store             Store              `json:"store" bson:"store"`
 	UserId            string             `json:"userId" bson:"userId"`
 	ZipCode           *string            `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
 	RepName           *string            `json:"repName,omitempty" bson:"repName,omitempty"`

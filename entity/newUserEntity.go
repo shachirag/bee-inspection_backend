@@ -51,10 +51,11 @@ type DistrictStores struct {
 }
 
 type Permissions struct {
-	IncidentReport []string              `json:"incidentReport" bson:"incidentReport"`
-	Sales          []string              `json:"sales" bson:"sales"`
-	Calculator     CalculatorPermissions `json:"calculator" bson:"calculator"`
-	Other          Other                 `json:"other" bson:"other"`
+	IncidentReport        []string              `json:"incidentReport" bson:"incidentReport"`
+	Sales                 []string              `json:"sales" bson:"sales"`
+	CalculatorPermsission []string              `json:"calculatorPermsission" bson:"calculatorPermsission"`
+	Calculator            CalculatorPermissions `json:"calculator" bson:"calculator"`
+	// Other                 Other                 `json:"other" bson:"other"`
 }
 
 type Other struct {

@@ -1,4 +1,4 @@
-package storeHandlers
+package commonApis
 
 import (
 	"tbvAssistant/database"
@@ -19,7 +19,7 @@ import (
 // @Param listingType query string true "listingType"
 // @Produce json
 // @Success 200 {object} dealer.GetDistrictManagerRes
-// @Router /admin/stores/get-all-listings [get]
+// @Router /admin/common/get-stores-listings [get]
 func FetchStoreTabListing(c *fiber.Ctx) error {
 	userColl := database.GetCollection("user")
 	storeColl := database.GetCollection("store")
@@ -255,6 +255,18 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 			email = user.Login.Email
 			dialCode = user.StoreManager.MobileNumber.DialCode
 			number = user.StoreManager.MobileNumber.Number
+			usersRes = append(usersRes, dealer.DistrictManagerRes{
+				Id:        user.Id,
+				FirstName: firstName,
+				LastName:  lastName,
+				Email:     email,
+				MobileNumber: dealer.MobileNumber{
+					DialCode: dialCode,
+					Number:   number,
+				},
+				FirstStoreName: firstStoreMap[user.Id],
+				NumbOfStores:   int64(storeCountMap[user.Id]),
+			})
 		case "storeAssistantManager":
 			firstName = user.StoreAssistantManager.FirstName
 			lastName = user.StoreAssistantManager.LastName
@@ -285,19 +297,6 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 				Message: "Invalid Role",
 			})
 		}
-
-		usersRes = append(usersRes, dealer.DistrictManagerRes{
-			Id:        user.Id,
-			FirstName: firstName,
-			LastName:  lastName,
-			Email:     email,
-			MobileNumber: dealer.MobileNumber{
-				DialCode: dialCode,
-				Number:   number,
-			},
-			FirstStoreName: firstStoreMap[user.Id],       
-			NumbOfStores:   int64(storeCountMap[user.Id]),
-		})
 	}
 
 	if len(usersRes) == 0 {

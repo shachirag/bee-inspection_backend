@@ -26,11 +26,11 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
 	// app.Get("/get-data", incidentsHandlers.TempUpdateIncident)
-	// app.Get("/get-data1", incidentsHandlers.TempUpdateIncident1)
+	// app.Get("/get-data", incidentsHandlers.UpdateDealerPermissions)
 
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", scripts.NewImportStore)
-	app.Get("/add-id", scripts.UpdateStoreWithUserIds)
+	// app.Get("/add-id", scripts.UpdateStoreWithUserIds)
 	// app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
 	// app.Post("/update-sale-to-int", scripts.UpdateSimToInt64)
 
@@ -55,14 +55,17 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdmin.Post("/resend-otp", auth.ResendOTP)
 
 	customerAdminCommon := customerAdmin.Group("/common")
-	// customerAdminCommon.Use(jwt, middlewares.Data)
+	customerAdminCommon.Use(jwt, middlewares.Data)
 	customerAdminCommon.Get("/get-all-inboxes", commonApis.FetchAllInboxesWithPagination)
 	customerAdminCommon.Get("/get-inbox-detail", commonApis.FetchInboxById)
 	customerAdminCommon.Post("/acceptOrRejectRequest", commonApis.AcceptOrRejectRequest)
 	customerAdminCommon.Post("/send-email-link", commonApis.SendEmailLink)
-	customerAdminCommon.Get("/get-permissions", dealer.FetchPermissions)
-	customerAdminCommon.Post("/get-email-link-md", dealer.SendEmailLinkDealerAndMasterAgent)
+	customerAdminCommon.Get("/get-permissions", commonApis.FetchPermissions)
+	customerAdminCommon.Get("/get-unused-stores", commonApis.FetchStoresBasedOnRole)
+	customerAdminCommon.Get("/get-store-detail", commonApis.FetchStoreById)
+	customerAdminCommon.Post("/send-email-link-md", dealer.SendEmailLinkDealerAndMasterAgent)
 	customerAdminCommon.Get("/listing-detail", commonApis.ListingDetail)
+	customerAdminCommon.Get("/get-store-listings", commonApis.FetchStoreTabListing)
 
 	customerAdminProfile := customerAdmin.Group("/profile")
 	customerAdminProfile.Use(jwt, middlewares.Data)
@@ -132,16 +135,14 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	stores := admin.Group("/stores")
 	stores.Use(jwt, middlewares.Data)
 	stores.Get("/get-all-stores", storeHandlers.FetchStoresWithPagination)
-	stores.Get("/get-store-detail", storeHandlers.FetchStoreById)
-	stores.Get("/get-unused-dealers", storeHandlers.FetchDealers)
-	stores.Get("/get-unused-masterAgents", storeHandlers.FetchMasterAgents)
-	stores.Get("/get-all-listings", storeHandlers.FetchStoreTabListing)
+	stores.Get("/get-unused-dealers-masterAgents", storeHandlers.FetchUnusedMasterAgentsAndDealers)
 
 	dealers := admin.Group("/dealers")
 	stores.Use(jwt, middlewares.Data)
 	dealers.Get("/get-all-dealers", dealer.FetchDealersWithPagination)
 	dealers.Get("/get-dealer-detail", dealer.FetchDealerById)
 	dealers.Get("/get-all-listings", dealer.FetchDealerTabListing)
+	dealers.Get("/get-unused-dealers", dealer.FetchDealersDistrictsAndStores)
 
 	masterAgents := admin.Group("/masterAgents")
 	masterAgents.Use(jwt, middlewares.Data)

@@ -135,30 +135,31 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 
 	var userId *primitive.ObjectID
 	var roleShortName string
+	var status *string
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
 		displayedOnly := []string{}
 		switch data.Role {
 		case "dealer":
 			displayedOnly = []string{"admin"}
-			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
 		case "masterAgent":
 			displayedOnly = []string{"admin"}
-			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
 		case "districtManager":
 			displayedOnly = []string{"admin", "dealer"}
-			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
 		case "storeManager":
 			displayedOnly = []string{"admin", "dealer", "districtManager"}
-			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
 		case "storeAssistantManager":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager"}
-			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
 		case "storeAssociate":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "operations"}
-			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
 		case "operations":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "storeAssociate"}
-			userId, roleShortName, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
 		default:
 			return nil, errors.New("invalid role")
 		}
@@ -223,6 +224,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			LastName:  data.LastName,
 			Email:     data.Email,
 			Image:     "",
+			Status:    status,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: data.MobileNumber.DialCode,
 				Number:   data.MobileNumber.Number,
@@ -252,27 +254,26 @@ func convertAddAddressRes(input *customerAuth.StoreAddress) *customerAuth.StoreA
 	return &keyEventsEntity
 }
 
-func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyOtpReqDto, hashedPassword []byte) (*primitive.ObjectID, string, error) {
+func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyOtpReqDto, hashedPassword []byte) (*primitive.ObjectID, string, *string, error) {
 	userColl := database.GetCollection("user")
 
 	userFilter := bson.M{
 		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
 		"status.isDeleted": false,
 		"status.isBlocked": false,
-		"status.registration.registrationRequestStatus": "accepted",
 	}
 
 	result := userColl.FindOne(sessCtx, userFilter)
 	if result.Err() != nil {
 		if result.Err() == mongo.ErrNoDocuments {
-			return nil, "", result.Err()
+			return nil, "", nil, result.Err()
 		}
-		return nil, "", result.Err()
+		return nil, "", nil, result.Err()
 	}
 
 	var userData entity.VeryUserEntity
 	if err := result.Decode(&userData); err != nil {
-		return nil, "", err
+		return nil, "", nil, err
 	}
 
 	var customerEntity subEntity.VeryUserEntitySubEntity
@@ -280,7 +281,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 	switch data.Role {
 	case "dealer":
 		if !isDealerEmailValid(data.Email, userData.Dealer) {
-			return nil, "", errors.New("your email is incorrect")
+			return nil, "", nil, errors.New("your email is incorrect")
 		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
@@ -312,7 +313,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		}
 	case "masterAgent":
 		if !isMasterAgentEmailValid(data.Email, userData.MasterAgent) {
-			return nil, "", errors.New("your email is incorrect")
+			return nil, "", nil, errors.New("your email is incorrect")
 		}
 		landLine := ""
 		if data.LandLine != nil {
@@ -350,7 +351,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		}
 	case "districtManager":
 		if !isDistrictManagerEmailValid(data.Email, userData.DistrictManager) {
-			return nil, "", errors.New("your email is incorrect")
+			return nil, "", nil, errors.New("your email is incorrect")
 		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
@@ -382,7 +383,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		}
 	case "storeManager":
 		if !isStoreManagerEmailValid(data.Email, userData.StoreManager) {
-			return nil, "", errors.New("your email is incorrect")
+			return nil, "", nil, errors.New("your email is incorrect")
 		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
@@ -414,7 +415,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		}
 	case "storeAssistantManager":
 		if !isStoreAssistantManagerEmailValid(data.Email, userData.StoreAssistantManager) {
-			return nil, "", errors.New("your email is incorrect")
+			return nil, "", nil, errors.New("your email is incorrect")
 		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
@@ -446,7 +447,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		}
 	case "storeAssociate":
 		if !isStoreAssociateEmailValid(data.Email, userData.StoreAssociate) {
-			return nil, "", errors.New("your email is incorrect")
+			return nil, "", nil, errors.New("your email is incorrect")
 		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
@@ -478,7 +479,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		}
 	case "operation":
 		if !isOperationEmailValid(data.Email, userData.Operation) {
-			return nil, "", errors.New("your email is incorrect")
+			return nil, "", nil, errors.New("your email is incorrect")
 		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
@@ -509,7 +510,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	default:
-		return nil, "", errors.New("invalid role")
+		return nil, "", nil, errors.New("invalid role")
 	}
 
 	userUpdateFilter := bson.M{
@@ -520,10 +521,10 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 
 	_, err := userColl.UpdateOne(sessCtx, userUpdateFilter, bson.M{"$set": customerEntity}, options.Update().SetUpsert(true))
 	if err != nil {
-		return nil, "", err
+		return nil, "", nil, err
 	}
 
-	return &userData.Id, userData.RoleShortName, nil
+	return &userData.Id, userData.RoleShortName, userData.Status.Registration.RegistrationRequestStatus, nil
 }
 
 func isDealerEmailValid(email string, dealer *entity.DealerRoleEntity) bool {

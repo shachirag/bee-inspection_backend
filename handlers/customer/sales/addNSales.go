@@ -41,7 +41,7 @@ func AddSales(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	var userData entity.UserEntity
+	var userData entity.VeryUserEntity
 	userColl := database.GetCollection("user")
 	err = userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
 	if err != nil {
@@ -57,11 +57,48 @@ func AddSales(c *fiber.Ctx) error {
 		})
 	}
 
-	var storeId primitive.ObjectID
-	var storeName string
-	if userData.Store != nil {
-		storeId = userData.Store.Id
-		storeName = userData.Store.StoreName
+	userFirstName := ""
+	userLastName := ""
+	switch userData.Role {
+	case "dealer":
+		userFirstName = userData.Dealer.FirstName
+		userLastName = userData.Dealer.LastName
+	case "districtManager":
+		userFirstName = userData.DistrictManager.FirstName
+		userLastName = userData.DistrictManager.LastName
+	case "storeManager":
+		userFirstName = userData.StoreManager.FirstName
+		userLastName = userData.StoreManager.LastName
+	case "storeAssistantManager":
+		userFirstName = userData.StoreAssistantManager.FirstName
+		userLastName = userData.StoreAssistantManager.LastName
+	case "storeAssociate":
+		userFirstName = userData.StoreAssociate.FirstName
+		userLastName = userData.StoreAssociate.LastName
+	case "operation":
+		userFirstName = userData.Operation.FirstName
+		userLastName = userData.Operation.LastName
+	default:
+		return c.Status(fiber.StatusNotFound).JSON(sales.AddSalesResDto{
+			Status:  false,
+			Message: "Invalid Role",
+		})
+	}
+
+	var storeData entity.VeryNewStoreEntity
+	storeColl := database.GetCollection("store")
+	err = storeColl.FindOne(ctx, bson.M{"_id": data.StoreId}).Decode(&storeData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "store not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+			Status:  false,
+			Message: "Failed to fetch store from MongoDB: " + err.Error(),
+		})
 	}
 
 	customerId := primitive.NewObjectID()
@@ -75,7 +112,7 @@ func AddSales(c *fiber.Ctx) error {
 			var existingCustomer entity.CustomerEntity
 			err := database.GetCollection("customer").FindOne(ctx, bson.M{
 				"email":   data.NewCustomer.Email,
-				"storeId": storeId,
+				"storeId": data.StoreId,
 			}).Decode(&existingCustomer)
 
 			if err == nil {
@@ -97,7 +134,7 @@ func AddSales(c *fiber.Ctx) error {
 				Email:     data.NewCustomer.Email,
 				Address:   data.NewCustomer.Address,
 				UserId:    middlewareData.Id.Hex(),
-				StoreId:   storeId,
+				StoreId:   data.StoreId,
 				CreatedAt: time.Now().UTC(),
 				UpdatedAt: time.Now().UTC(),
 			}
@@ -158,13 +195,14 @@ func AddSales(c *fiber.Ctx) error {
 			},
 			User: entity.User{
 				Id:        middlewareData.Id.Hex(),
-				FirstName: userData.FirstName,
-				LastName:  userData.LastName,
-				TspId:     userData.TspId,
+				FirstName: userFirstName,
+				LastName:  userLastName,
+				TspId:     &storeData.TspId,
+				Role:      userData.Role,
 			},
 			Store: entity.Store{
-				Id:        storeId,
-				StoreName: storeName,
+				Id:        data.StoreId,
+				StoreName: storeData.BusinessName,
 			},
 			Plan: entity.Plan{
 				Id:    sale.Plan.Id,

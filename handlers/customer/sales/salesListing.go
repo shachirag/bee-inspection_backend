@@ -68,6 +68,14 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	dateTime := c.Query("dateTime", "")
 	tspId := c.Query("tspId", "")
 	lineNumber := c.Query("line")
+	storeId := c.Query("storeId", "")
+	storeObjId, err := primitive.ObjectIDFromHex(storeId)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status":  false,
+			"message": "Failed to convert objectId",
+		})
+	}
 
 	var sortDirection int
 	if sortOrder == "ascending" {
@@ -82,9 +90,9 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
-	var user entity.UserEntity
+	var user entity.VeryUserEntity
 	userFilter := bson.M{"_id": middlewareData.Id}
-	err := database.GetCollection("user").FindOne(ctx, userFilter).Decode(&user)
+	err = database.GetCollection("user").FindOne(ctx, userFilter).Decode(&user)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(sales.GetSalesPaginationRes{
@@ -98,14 +106,12 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
-	storeId := primitive.ObjectID{}
-	if user.Store != nil {
-		storeId = user.Store.Id
+	filter := bson.M{
+		"isDeleted": false,
 	}
 
-	filter := bson.M{
-		"store.id":  storeId,
-		"isDeleted": false,
+	if storeId != "" {
+		filter["store.id"] = storeObjId
 	}
 
 	var multipleFilter []bson.M

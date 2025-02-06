@@ -3,16 +3,36 @@ package store
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type StoreDetailRes struct {
-	Id               primitive.ObjectID `json:"id" bson:"id"`
-	BusinessName     string             `json:"businessName" bson:"businessName"`
-	Dba              string             `json:"dba" bson:"dba"`
-	StorePhoneNumber string             `json:"storePhoneNumber" bson:"storePhoneNumber"`
-	Whatsapp         string             `json:"whatsapp" bson:"whatsapp"`
-	Address          Address            `json:"address" bson:"address"`
-	TspId            int64              `json:"tspId" bson:"tspId"`
-	Email            string             `json:"email" bson:"email"`
-	Dealer           Dealer             `json:"dealer" bson:"dealer"`
-	MasterAgent      MasterAgent        `json:"masterAgent" bson:"masterAgent"`
+	Id                     primitive.ObjectID `json:"id" bson:"id"`
+	BusinessName           string             `json:"businessName" bson:"businessName"`
+	Dba                    string             `json:"dba" bson:"dba"`
+	StorePhoneNumber       string             `json:"storePhoneNumber" bson:"storePhoneNumber"`
+	Whatsapp               string             `json:"whatsapp" bson:"whatsapp"`
+	Address                Address            `json:"address" bson:"address"`
+	TspId                  int64              `json:"tspId" bson:"tspId"`
+	Email                  string             `json:"email" bson:"email"`
+	Dealer                 Dealer             `json:"dealer" bson:"dealer"`
+	MasterAgent            MasterAgent        `json:"masterAgent" bson:"masterAgent"`
+	DistrictManagers       []Managers         `json:"districtManagers" bson:"districtManagers"`
+	StoreManagers          []Managers         `json:"storeManagers" bson:"storeManagers"`
+	StoreAssistantManagers []Managers         `json:"storeAssistantManagers" bson:"storeAssistantManagers"`
+	StoreAssociates        []Managers         `json:"storeAssociates" bson:"storeAssociates"`
+	Operations             []Managers         `json:"operations" bson:"operations"`
+}
+
+type Managers struct {
+	Id             primitive.ObjectID `json:"id" bson:"id"`
+	FirstName      string             `json:"firstName" bson:"firstName"`
+	LastName       string             `json:"lastName" bson:"lastName"`
+	Email          string             `json:"email" bson:"email"`
+	MobileNumber   MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
+	FirstStoreName string             `json:"firstStoreName" bson:"firstStoreName"`
+	NumbOfStores   int64              `json:"numbOfStores" bson:"numbOfStores"`
+}
+
+type MobileNumber struct {
+	DialCode string `json:"dialCode" bson:"dialCode"`
+	Number   string `json:"number" bson:"number"`
 }
 
 type Address struct {

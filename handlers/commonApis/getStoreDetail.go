@@ -1,4 +1,4 @@
-package storeHandlers
+package commonApis
 
 import (
 	"tbvAssistant/database"
@@ -19,7 +19,7 @@ import (
 // @Param storeId query string true "inboxId"
 // @Produce json
 // @Success 200 {object} store.StoreDetailResDto
-// @Router /admin/stores/get-store-detail [get]
+// @Router /admin/common/get-store-detail [get]
 func FetchStoreById(c *fiber.Ctx) error {
 	storeId := c.Query("storeId", "")
 	if storeId == "" {

@@ -8,6 +8,17 @@ definitions:
           $ref: '#/definitions/commonApis.SheetsData'
         type: array
     type: object
+  commonApis.GetStoresRes:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/commonApis.StoresRes'
+        type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   commonApis.GetTabDetailRes:
     properties:
       data:
@@ -110,6 +121,13 @@ definitions:
         type: string
     type: object
   commonApis.Stores:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  commonApis.StoresRes:
     properties:
       id:
         type: string
@@ -251,6 +269,8 @@ definitions:
       role:
         type: string
       roleShortName:
+        type: string
+      status:
         type: string
       storeAddress:
         $ref: '#/definitions/customerAuth.StoreAddress'
@@ -499,6 +519,15 @@ definitions:
           type: string
         type: array
     type: object
+  dealer.CalculatorPermissions:
+    properties:
+      calculator:
+        type: string
+      sheets:
+        items:
+          $ref: '#/definitions/dealer.SheetsData'
+        type: array
+    type: object
   dealer.Dealer:
     properties:
       firstName:
@@ -559,6 +588,15 @@ definitions:
       totalPages:
         type: integer
     type: object
+  dealer.District:
+    properties:
+      id:
+        type: string
+      storeIds:
+        items:
+          type: string
+        type: array
+    type: object
   dealer.DistrictManagerRes:
     properties:
       email:
@@ -605,6 +643,26 @@ definitions:
       status:
         type: boolean
     type: object
+  dealer.DistrictsAndStoresRes:
+    properties:
+      districts:
+        items:
+          $ref: '#/definitions/dealer.DistrictsData'
+        type: array
+      stores:
+        items:
+          $ref: '#/definitions/dealer.StoresData'
+        type: array
+    type: object
+  dealer.DistrictsData:
+    properties:
+      id:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/dealer.StoresData'
+        type: array
+    type: object
   dealer.GetDealersPaginationRes:
     properties:
       data:
@@ -642,6 +700,15 @@ definitions:
       status:
         type: boolean
     type: object
+  dealer.GetDistrictsAndStoresRes:
+    properties:
+      data:
+        $ref: '#/definitions/dealer.DistrictsAndStoresRes'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   dealer.GetPermissionsResDto:
     properties:
       data:
@@ -669,6 +736,19 @@ definitions:
       number:
         type: string
     type: object
+  dealer.Permissions:
+    properties:
+      calculator:
+        $ref: '#/definitions/dealer.CalculatorPermissions'
+      incidentReport:
+        items:
+          type: string
+        type: array
+      sales:
+        items:
+          type: string
+        type: array
+    type: object
   dealer.PermissionsResponse:
     properties:
       allPermissions:
@@ -694,6 +774,30 @@ definitions:
       status:
         type: boolean
     type: object
+  dealer.SendEmailUserReqDto:
+    properties:
+      districts:
+        items:
+          $ref: '#/definitions/dealer.District'
+        type: array
+      email:
+        type: string
+      permissions:
+        $ref: '#/definitions/dealer.Permissions'
+      role:
+        type: string
+      storeIds:
+        items:
+          type: string
+        type: array
+    type: object
+  dealer.SheetsData:
+    properties:
+      sheetId:
+        type: string
+      sheetNumber:
+        type: string
+    type: object
   dealer.Stores:
     properties:
       businessName:
@@ -708,6 +812,13 @@ definitions:
         $ref: '#/definitions/dealer.MasterAgent'
       tspId:
         type: integer
+    type: object
+  dealer.StoresData:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
     type: object
   district.AddDistrictReqDto:
     properties:
@@ -853,7 +964,7 @@ definitions:
         type: string
       lastName:
         type: string
-      number:
+      mobileNumber:
         $ref: '#/definitions/inbox.MobileNumber'
       role:
         type: string
@@ -951,6 +1062,8 @@ definitions:
       shortDescription:
         type: string
       sim:
+        type: string
+      storeId:
         type: string
       type:
         type: string
@@ -1072,8 +1185,6 @@ definitions:
     type: object
   incident.UserDetails:
     properties:
-      StoreId:
-        type: string
       email:
         type: string
       firstName:
@@ -1088,6 +1199,8 @@ definitions:
         type: string
       position:
         description: Role      string              `json:"role" bson:"role"`
+        type: string
+      storeId:
         type: string
       storeName:
         type: string
@@ -1199,6 +1312,8 @@ definitions:
         items:
           $ref: '#/definitions/sales.Sales'
         type: array
+      storeId:
+        type: string
       type:
         type: string
     type: object
@@ -2089,9 +2204,11 @@ definitions:
     type: object
   store.DealersRes:
     properties:
+      firstName:
+        type: string
       id:
         type: string
-      name:
+      lastName:
         type: string
     type: object
   store.GetDealersRes:
@@ -2099,17 +2216,6 @@ definitions:
       data:
         items:
           $ref: '#/definitions/store.DealersRes'
-        type: array
-      message:
-        type: string
-      status:
-        type: boolean
-    type: object
-  store.GetMasterAgentsRes:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/store.MasterAgentsRes'
         type: array
       message:
         type: string
@@ -2140,6 +2246,23 @@ definitions:
       tspId:
         type: integer
     type: object
+  store.Managers:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      firstStoreName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      mobileNumber:
+        $ref: '#/definitions/store.MobileNumber'
+      numbOfStores:
+        type: integer
+    type: object
   store.MasterAgent:
     properties:
       firstName:
@@ -2151,11 +2274,11 @@ definitions:
       lastName:
         type: string
     type: object
-  store.MasterAgentsRes:
+  store.MobileNumber:
     properties:
-      id:
+      dialCode:
         type: string
-      name:
+      number:
         type: string
     type: object
   store.StoreDetailRes:
@@ -2168,12 +2291,32 @@ definitions:
         type: string
       dealer:
         $ref: '#/definitions/store.Dealer'
+      districtManagers:
+        items:
+          $ref: '#/definitions/store.Managers'
+        type: array
       email:
         type: string
       id:
         type: string
       masterAgent:
         $ref: '#/definitions/store.MasterAgent'
+      operations:
+        items:
+          $ref: '#/definitions/store.Managers'
+        type: array
+      storeAssistantManagers:
+        items:
+          $ref: '#/definitions/store.Managers'
+        type: array
+      storeAssociates:
+        items:
+          $ref: '#/definitions/store.Managers'
+        type: array
+      storeManagers:
+        items:
+          $ref: '#/definitions/store.Managers'
+        type: array
       storePhoneNumber:
         type: string
       tspId:
@@ -2216,8 +2359,6 @@ definitions:
     type: object
   tbvAssistant_dto_admin_incidents.GetIncidentsRes:
     properties:
-      StoreId:
-        type: string
       brand:
         type: string
       date:
@@ -2243,6 +2384,8 @@ definitions:
       shortDesc:
         type: string
       sim:
+        type: string
+      storeId:
         type: string
       storeName:
         type: string
@@ -2548,6 +2691,58 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
+  /admin/common/get-store-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch store detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: inboxId
+        in: query
+        name: storeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/store.StoreDetailResDto'
+      summary: Fetch store detail
+      tags:
+      - admin
+  /admin/common/get-stores-listings:
+    get:
+      consumes:
+      - application/json
+      description: Fetch store listings
+      parameters:
+      - description: dealerId
+        in: query
+        name: dealerId
+        required: true
+        type: string
+      - description: listingType
+        in: query
+        name: listingType
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.GetDistrictManagerRes'
+      summary: Fetch store listings
+      tags:
+      - admin
   /admin/dealer/get-all-listings:
     get:
       consumes:
@@ -2610,7 +2805,7 @@ paths:
       summary: Fetch inbox detail
       tags:
       - admin
-  /admin/dealers/get--all-dealers:
+  /admin/dealers/get-all-dealers:
     get:
       consumes:
       - application/json
@@ -2646,6 +2841,21 @@ paths:
           schema:
             $ref: '#/definitions/dealer.GetDealersPaginationRes'
       summary: Fetch incidents
+      tags:
+      - admin
+  /admin/dealers/get-unused-dealers:
+    get:
+      consumes:
+      - application/json
+      description: Fetch FetchDealersDistrictsAndStores
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.GetDistrictsAndStoresRes'
+      summary: Fetch FetchDealersDistrictsAndStores
       tags:
       - admin
   /admin/get-sheets-data:
@@ -3151,36 +3361,6 @@ paths:
       summary: Fetch portTypes
       tags:
       - admin
-  /admin/salesEntry/get-unused-dealers:
-    get:
-      consumes:
-      - application/json
-      description: Fetch dealers
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/store.GetDealersRes'
-      summary: Fetch dealers
-      tags:
-      - admin
-  /admin/salesEntry/get-unused-masterAgents:
-    get:
-      consumes:
-      - application/json
-      description: Fetch masterAgent
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/store.GetMasterAgentsRes'
-      summary: Fetch masterAgent
-      tags:
-      - admin
   /admin/salesEntry/listing:
     get:
       consumes:
@@ -3267,32 +3447,6 @@ paths:
       summary: add store
       tags:
       - admin
-  /admin/stores/get-all-listings:
-    get:
-      consumes:
-      - application/json
-      description: Fetch store listings
-      parameters:
-      - description: dealerId
-        in: query
-        name: dealerId
-        required: true
-        type: string
-      - description: listingType
-        in: query
-        name: listingType
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/dealer.GetDistrictManagerRes'
-      summary: Fetch store listings
-      tags:
-      - admin
   /admin/stores/get-all-stores:
     get:
       consumes:
@@ -3326,20 +3480,15 @@ paths:
       summary: Fetch incidents
       tags:
       - admin
-  /admin/stores/get-store-detail:
+  /admin/stores/get-unused-dealers-masterAgents:
     get:
       consumes:
       - application/json
-      description: Fetch store detail
+      description: Fetch dealers
       parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: inboxId
+      - description: role
         in: query
-        name: storeId
+        name: role
         required: true
         type: string
       produces:
@@ -3348,8 +3497,8 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/store.StoreDetailResDto'
-      summary: Fetch store detail
+            $ref: '#/definitions/store.GetDealersRes'
+      summary: Fetch dealers
       tags:
       - admin
   /admin/websiteUsers/add-permissions:
@@ -3614,6 +3763,10 @@ paths:
         in: query
         name: incidentType
         type: string
+      - description: storeId
+        in: query
+        name: storeId
+        type: string
       produces:
       - application/json
       responses:
@@ -3837,6 +3990,10 @@ paths:
       - description: search by name
         in: query
         name: search
+        type: string
+      - description: storeId
+        in: query
+        name: storeId
         type: string
       produces:
       - application/json
@@ -4134,7 +4291,31 @@ paths:
       summary: Fetch permissions
       tags:
       - admin
-  /customerAdmin/common/tab-detail:
+  /customerAdmin/common/get-unused-stores:
+    get:
+      consumes:
+      - application/json
+      description: Fetch stores
+      parameters:
+      - description: roleId
+        in: query
+        name: roleId
+        type: string
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commonApis.GetStoresRes'
+      summary: Fetch stores
+      tags:
+      - admin
+  /customerAdmin/common/listing-detail:
     get:
       consumes:
       - application/json
@@ -4434,7 +4615,7 @@ paths:
         name: admin
         required: true
         schema:
-          $ref: '#/definitions/dealer.SendEmailDealerReqDto'
+          $ref: '#/definitions/dealer.SendEmailUserReqDto'
       produces:
       - application/json
       responses:

@@ -24,10 +24,13 @@ type Login struct {
 }
 
 type Status struct {
+	IsDeleted    bool         `json:"isDeleted" bson:"isDeleted"`
+	IsBlocked    bool         `json:"isBlocked" bson:"isBlocked"`
 	Registration Registration `json:"registration" bson:"registration"`
 }
 
 type Registration struct {
+	IsRegistered              bool    `json:"isRegistered" bson:"isRegistered"`
 	RegistrationRequestStatus *string `json:"registrationRequestStatus,omitempty" bson:"registrationRequestStatus,omitempty"`
 }
 
