@@ -51,6 +51,13 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	userId := primitive.NewObjectID()
 	switch data.Role {
 	case "dealer":
+		defaultPermissions := []entity.Permissions{
+			{
+				IncidentReport:        []string{"create", "update", "view", "delete", "export"},
+				Sales:                 []string{"create", "update", "view", "delete"},
+				CalculatorPermsission: []string{"view"},
+			},
+		}
 		roleShortName = "DLA"
 		newEntity = entity.VeryUserEntity{
 			Id:   userId,
@@ -68,9 +75,16 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 			RoleShortName: roleShortName,
 			CreatedAt:     time.Now().UTC(),
 			UpdatedAt:     time.Now().UTC(),
-			// Permissions:    mapPermissions(data.Perimssions),
+			Permissions:   &defaultPermissions,
 		}
 	case "masterAgent":
+		defaultPermissions := []entity.Permissions{
+			{
+				IncidentReport:        []string{"view"},
+				Sales:                 []string{"view"},
+				CalculatorPermsission: []string{"view"},
+			},
+		}
 		roleShortName = "MA"
 		newEntity = entity.VeryUserEntity{
 			Id:            userId,
@@ -86,9 +100,9 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 			StoreManager: &entity.StoreManagerRoleEntity{
 				ContactEmails: []string{data.Email},
 			},
-			CreatedAt: time.Now().UTC(),
-			UpdatedAt: time.Now().UTC(),
-			// Permissions:    mapPermissions(data.Perimssions),
+			CreatedAt:   time.Now().UTC(),
+			UpdatedAt:   time.Now().UTC(),
+			Permissions: &defaultPermissions,
 		}
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
