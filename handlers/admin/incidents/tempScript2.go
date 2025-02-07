@@ -38,8 +38,7 @@ func UpdateDealerEmails(c *fiber.Ctx) error {
 			Message: "Failed to decode dealers: " + err.Error(),
 		})
 	}
-
-	// If no dealers found
+	
 	if len(dealers) == 0 {
 		return c.Status(fiber.StatusOK).JSON(incident.UpdateIncidentResDto{
 			Status:  true,

@@ -257,6 +257,37 @@ func UpdateCustomer(c *fiber.Ctx) error {
 			return nil, errors.New("failed to update user in inbox")
 		}
 
+		if user.Role == "dealer" || user.Role == "masterAgent" {
+			storeFilter := bson.M{}
+			storeUpdate := bson.M{}
+			switch user.Role {
+			case "dealer":
+				storeFilter = bson.M{
+					"dealer.id": middlewareData.Id,
+				}
+				storeUpdate = bson.M{
+					"$set": bson.M{
+						"dealer.firstName": data.FirstName,
+						"dealer.lastName":  data.LastName,
+					},
+				}
+			case "masterAgent":
+				storeFilter = bson.M{
+					"masterAgent.id": middlewareData.Id,
+				}
+				storeUpdate = bson.M{
+					"$set": bson.M{
+						"masterAgent.firstName": data.FirstName,
+						"masterAgent.lastName":  data.LastName,
+					},
+				}
+			}
+			_, err = database.GetCollection("store").UpdateOne(sessCtx, storeFilter, storeUpdate)
+			if err != nil {
+				return nil, errors.New("failed to update store")
+			}
+		}
+
 		return nil, nil
 	}
 

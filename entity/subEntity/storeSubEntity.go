@@ -11,6 +11,8 @@ type VeryNewStoreSubEntity struct {
 	TspId               int64                         `json:"tspId" bson:"tspId"`
 	StorePhoneNumber    string                        `json:"storePhoneNumber" bson:"storePhoneNumber"`
 	StoreEmail          string                        `json:"storeEmail" bson:"storeEmail"`
+	Dealer              VeryDealerStoreSubEntity      `json:"dealer" bson:"dealer"`
+	MasterAgent         VeryMasterAgentStoreSubEntity `json:"masterAgent" bson:"masterAgent"`
 	StoreAddress        Address                       `json:"businessAddress" bson:"businessAddress"`
 	BusinessName        string                        `json:"businessName" bson:"businessName"`
 	DbaName             string                        `json:"dbaName" bson:"dbaName"`

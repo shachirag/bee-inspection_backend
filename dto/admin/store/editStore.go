@@ -6,6 +6,8 @@ type EditStoreReqDto struct {
 	StoreId             primitive.ObjectID `json:"storeId" bson:"storeId"`
 	TwsNumber           string             `json:"twsNumber" bson:"twsNumber"`
 	TspId               int64              `json:"tspId" bson:"tspId"`
+	MasterAgentId       primitive.ObjectID `json:"masterAgentId" bson:"masterAgentId"`
+	DealerId            primitive.ObjectID `json:"dealerId" bson:"dealerId"`
 	StorePhoneNumber    string             `json:"storePhoneNumber" bson:"storePhoneNumber"`
 	StoreEmail          string             `json:"storeEmail" bson:"storeEmail"`
 	StoreAddress        Address            `json:"businessAddress" bson:"businessAddress"`

@@ -12,8 +12,7 @@ type CustomerEntity struct {
 	LastName  string             `json:"lastName" bson:"lastName"`
 	Email     string             `json:"email" bson:"email"`
 	Address   string             `json:"address" bson:"address"`
-	UserId    string             `json:"userId" bson:"userId"`
-	// SaleIds   []primitive.ObjectID `json:"saleIds" bson:"saleIds"`
+	UserId    primitive.ObjectID `json:"userId" bson:"userId"`
 	StoreId   primitive.ObjectID `json:"storeId" bson:"storeId"`
 	CreatedAt time.Time          `json:"createdAt" bson:"createdAt"`
 	UpdatedAt time.Time          `json:"updatedAt" bson:"updatedAt"`

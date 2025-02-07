@@ -72,6 +72,21 @@ func DeleteDistrict(c *fiber.Ctx) error {
 			return nil, errors.New("district not found")
 		}
 
+		storeFilter := bson.M{
+			"districtId": districtObjId,
+		}
+
+		storeUpdate := bson.M{
+			"$unset": bson.M{
+				"districtId": "",
+			},
+		}
+
+		_, err = database.GetCollection("store").UpdateOne(sessCtx, storeFilter, storeUpdate)
+		if err != nil {
+			return nil, errors.New("failed to update store")
+		}
+
 		return nil, nil
 	}
 

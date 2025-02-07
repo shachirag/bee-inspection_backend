@@ -95,6 +95,12 @@ func NewImportStore(c *fiber.Ctx) error {
 		masterAgentName := getStringValue(12)
 		storeNumber := getStringValue(14)
 
+		if len(businessZipCode) == 4 {
+			businessZipCode = fmt.Sprintf("0%s", businessZipCode)
+		}
+
+		// Now you can send businessZipCode forward
+
 		if tspId == "-" {
 			tspId = "0"
 		}

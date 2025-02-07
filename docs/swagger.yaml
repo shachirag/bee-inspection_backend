@@ -2351,6 +2351,10 @@ definitions:
         type: string
       dbaName:
         type: string
+      dealerId:
+        type: string
+      masterAgentId:
+        type: string
       storeEmail:
         type: string
       storeId:
@@ -4645,6 +4649,10 @@ paths:
       - description: roleId
         in: query
         name: roleId
+        type: string
+      - description: role
+        in: query
+        name: role
         type: string
       - description: search
         in: query

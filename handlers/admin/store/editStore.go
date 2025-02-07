@@ -49,6 +49,24 @@ func EditStore(c *fiber.Ctx) error {
 		})
 	}
 
+	var masterAgentData entity.VeryUserEntity
+	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": data.MasterAgentId}).Decode(&masterAgentData)
+	if err != nil {
+		return c.Status(500).JSON(store.EditStoreResDto{
+			Status:  false,
+			Message: "Failed to get masterAgent data: " + err.Error(),
+		})
+	}
+
+	var dealerData entity.VeryUserEntity
+	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": data.MasterAgentId}).Decode(&dealerData)
+	if err != nil {
+		return c.Status(500).JSON(store.EditStoreResDto{
+			Status:  false,
+			Message: "Failed to get dealer data: " + err.Error(),
+		})
+	}
+
 	subEntity := subEntity.VeryNewStoreSubEntity{
 		TwsNumber:           data.TwsNumber,
 		TspId:               data.TspId,
@@ -57,6 +75,16 @@ func EditStore(c *fiber.Ctx) error {
 		BusinessName:        data.BusinessName,
 		DbaName:             data.DbaName,
 		StoreWhatsAppNumber: data.StoreWhatsAppNumber,
+		Dealer: subEntity.VeryDealerStoreSubEntity{
+			Id:        dealerData.Id,
+			FirstName: dealerData.Dealer.FirstName,
+			LastName:  dealerData.Dealer.LastName,
+		},
+		MasterAgent: subEntity.VeryMasterAgentStoreSubEntity{
+			Id:        masterAgentData.Id,
+			FirstName: masterAgentData.MasterAgent.FirstName,
+			LastName:  masterAgentData.MasterAgent.LastName,
+		},
 		StoreAddress: subEntity.Address{
 			MainOfficeAddress: data.StoreAddress.MainOfficeAddress,
 			ZipCode:           data.StoreAddress.ZipCode,

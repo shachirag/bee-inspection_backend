@@ -132,7 +132,7 @@ func AddSales(c *fiber.Ctx) error {
 				LastName:  data.NewCustomer.LastName,
 				Email:     data.NewCustomer.Email,
 				Address:   data.NewCustomer.Address,
-				UserId:    middlewareData.Id.Hex(),
+				UserId:    middlewareData.Id,
 				StoreId:   data.StoreId,
 				CreatedAt: time.Now().UTC(),
 				UpdatedAt: time.Now().UTC(),

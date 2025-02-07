@@ -293,7 +293,7 @@ func ImportSales(c *fiber.Ctx) error {
 				LastName:  customerLastName,
 				Email:     customerEmail,
 				Address:   customerAddress,
-				UserId:    middlewareData.Id.Hex(),
+				UserId:    middlewareData.Id,
 				StoreId:   storeObjId,
 				CreatedAt: time.Now().UTC(),
 				UpdatedAt: time.Now().UTC(),

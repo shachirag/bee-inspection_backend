@@ -13,6 +13,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -44,11 +45,29 @@ func LoginCustomer(c *fiber.Ctx) error {
 		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
 		"status.isDeleted": false,
 		"status.isBlocked": false,
-		"status.registration.registrationRequestStatus": "accepted",
+		// "status.registration.registrationRequestStatus": "accepted",
 	}
 
 	err = customerColl.FindOne(ctx, filter).Decode(&selectedEntity)
 	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			inboxFilter := bson.M{
+				"userId": selectedEntity.Id,
+				"status": "pending",
+			}
+
+			inboxUpdate := bson.M{
+				"updatedAt": time.Now().UTC(),
+			}
+
+			_, err = database.GetCollection("inbox").UpdateOne(ctx, inboxFilter, inboxUpdate)
+			if err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+					Status:  false,
+					Message: "failed to update inbox",
+				})
+			}
+		}
 		return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
 			Status:  false,
 			Message: "Invalid credentials or user not found",

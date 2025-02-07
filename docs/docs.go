@@ -2733,6 +2733,12 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "role",
+                        "name": "role",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "search",
                         "name": "search",
                         "in": "query"
@@ -7011,6 +7017,12 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "dbaName": {
+                    "type": "string"
+                },
+                "dealerId": {
+                    "type": "string"
+                },
+                "masterAgentId": {
                     "type": "string"
                 },
                 "storeEmail": {
