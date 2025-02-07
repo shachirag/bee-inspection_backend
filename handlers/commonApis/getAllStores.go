@@ -12,7 +12,7 @@ import (
 
 // @Summary Fetch stores
 // @Description Fetch stores
-// @Tags admin
+// @Tags commonApis
 // @Accept application/json
 // @Produce json
 // @Param roleId query string false "roleId"
@@ -22,17 +22,17 @@ import (
 func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 	storeColl := database.GetCollection("store")
 
-	role := c.Query("role", "")
-	roleId := c.Query("roleId", "")
+	// role := c.Query("role", "")
+	// roleId := c.Query("roleId", "")
 	search := c.Query("search", "")
 
-	roleObjID, err := primitive.ObjectIDFromHex(roleId)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(commonApis.GetStoresRes{
-			Status:  false,
-			Message: "Invalid ID format",
-		})
-	}
+	// roleObjID, err := primitive.ObjectIDFromHex(roleId)
+	// if err != nil {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(commonApis.GetStoresRes{
+	// 		Status:  false,
+	// 		Message: "Invalid ID format",
+	// 	})
+	// }
 
 	filter := bson.M{
 		"isDeleted": false,
@@ -42,25 +42,25 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 		filter["businessName"] = primitive.Regex{Pattern: search, Options: "i"}
 	}
 
-	switch role {
-	case "dealer":
-		filter["dealer.id"] = roleObjID
-	case "masterAgent":
-		filter["masterAgent.id"] = roleObjID
-	case "storeManager":
-		filter["storeManagers"] = roleObjID
-	case "storeAssistantManager":
-		filter["storeAssistantManagers"] = roleObjID
-	case "storeAssosicate":
-		filter["storeAssosicates"] = roleObjID
-	case "operation":
-		filter["operation"] = roleObjID
-	default:
-		return c.Status(fiber.StatusBadRequest).JSON(commonApis.GetStoresRes{
-			Status:  false,
-			Message: "Invalid Role",
-		})
-	}
+	// switch role {
+	// case "dealer":
+	// 	filter["dealer.id"] = roleObjID
+	// case "masterAgent":
+	// 	filter["masterAgent.id"] = roleObjID
+	// case "storeManager":
+	// 	filter["storeManagers"] = roleObjID
+	// case "storeAssistantManager":
+	// 	filter["storeAssistantManagers"] = roleObjID
+	// case "storeAssosicate":
+	// 	filter["storeAssosicates"] = roleObjID
+	// case "operation":
+	// 	filter["operation"] = roleObjID
+	// default:
+	// 	return c.Status(fiber.StatusBadRequest).JSON(commonApis.GetStoresRes{
+	// 		Status:  false,
+	// 		Message: "Invalid Role",
+	// 	})
+	// }
 
 	cursor, err := storeColl.Find(ctx, filter)
 	if err != nil {

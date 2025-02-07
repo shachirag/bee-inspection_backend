@@ -7,7 +7,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 // @Summary Fetch dealers
@@ -20,47 +19,8 @@ import (
 // @Router /admin/stores/get-unused-dealers-masterAgents [get]
 func FetchUnusedMasterAgentsAndDealers(c *fiber.Ctx) error {
 	userColl := database.GetCollection("user")
-	storeColl := database.GetCollection("store")
 
 	role := c.Query("role", "")
-
-	var stores []entity.VeryNewStoreEntity
-	storeFilter := bson.M{}
-	if role == "dealer" {
-		storeFilter = bson.M{"dealer.id": bson.M{"$exists": true}}
-	} else if role == "masterAgent" {
-		storeFilter = bson.M{"masterAgent.id": bson.M{"$exists": true}}
-	} else {
-		return c.Status(fiber.StatusBadRequest).JSON(store.GetDealersRes{
-			Status:  false,
-			Message: "Invalid Role",
-		})
-	}
-
-	cursor, err := storeColl.Find(ctx, storeFilter)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(store.GetDealersRes{
-			Status:  false,
-			Message: "Failed to fetch stores: " + err.Error(),
-		})
-	}
-	defer cursor.Close(ctx)
-
-	if err := cursor.All(ctx, &stores); err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(store.GetDealersRes{
-			Status:  false,
-			Message: "Failed to decode stores: " + err.Error(),
-		})
-	}
-
-	var userIds []primitive.ObjectID
-	for _, store := range stores {
-		if role == "dealer" && store.Dealer.Id != primitive.NilObjectID {
-			userIds = append(userIds, store.Dealer.Id)
-		} else if role == "masterAgent" && store.MasterAgent.Id != primitive.NilObjectID {
-			userIds = append(userIds, store.MasterAgent.Id)
-		}
-	}
 
 	filter := bson.M{
 		"role":             role,
@@ -69,11 +29,7 @@ func FetchUnusedMasterAgentsAndDealers(c *fiber.Ctx) error {
 		"status.registration.registrationRequestStatus": "accepted",
 	}
 
-	if len(userIds) > 0 {
-		filter["_id"] = bson.M{"$nin": userIds}
-	}
-
-	cursor, err = userColl.Find(ctx, filter)
+	cursor, err := userColl.Find(ctx, filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(store.GetDealersRes{
 			Status:  false,

@@ -53,6 +53,13 @@ func AddIncident(c *fiber.Ctx) error {
 		})
 	}
 
+	if data.StoreId == nil {
+		return c.Status(fiber.StatusForbidden).JSON(incident.AddIncidentResDto{
+			Status:  false,
+			Message: "You cannot add an incident to this store because you are not part of it.",
+		})
+	}
+
 	form, err := c.MultipartForm()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.AddIncidentResDto{
@@ -79,7 +86,7 @@ func AddIncident(c *fiber.Ctx) error {
 		Id:               primitive.NewObjectID(),
 		Brand:            data.Brand,
 		Number:           data.Number,
-		StoreId:          data.StoreId,
+		StoreId:          *data.StoreId,
 		UserId:           middlewareData.Id,
 		Type:             data.Type,
 		Esn:              data.Esn,

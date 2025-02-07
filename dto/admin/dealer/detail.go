@@ -10,9 +10,8 @@ type DealerDetailRes struct {
 	MobileNumber MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
 	PinNumber    *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	Address      *Address           `json:"address,omitempty" bson:"address,omitempty"`
-	// MasterAgentRep *[]MasterAgentRep `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
-	IsRegistered bool     `json:"isRegistered" bson:"isRegistered"`
-	Stores       []Stores `json:"stores" bson:"stores"`
+	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
+	Stores       []Stores           `json:"stores" bson:"stores"`
 }
 
 type MasterAgentRep struct {

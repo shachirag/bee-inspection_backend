@@ -20,7 +20,7 @@ var ctx = context.Background()
 
 // @Summary get all inboxes
 // @Description get all inboxes
-// @Tags admin
+// @Tags commonApis
 // @Accept application/json
 //
 //	@Param Authorization header	string true	"Authentication header"

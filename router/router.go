@@ -26,7 +26,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
 	// app.Get("/get-data", incidentsHandlers.TempUpdateIncident)
-	// app.Get("/get-data", incidentsHandlers.UpdateDealerPermissions)
+	app.Get("/get-data", incidentsHandlers.UpdateStoreIds)
 
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", scripts.NewImportStore)
@@ -60,6 +60,8 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdminCommon.Get("/get-inbox-detail", commonApis.FetchInboxById)
 	customerAdminCommon.Post("/acceptOrRejectRequest", commonApis.AcceptOrRejectRequest)
 	customerAdminCommon.Post("/send-email-link", commonApis.SendEmailLink)
+	customerAdminCommon.Delete("/delete-user", commonApis.DeleteUser)
+	customerAdminCommon.Put("/edit-user", commonApis.EditUser)
 	customerAdminCommon.Get("/get-permissions", commonApis.FetchPermissions)
 	customerAdminCommon.Get("/get-unused-stores", commonApis.FetchStoresBasedOnRole)
 	customerAdminCommon.Get("/get-store-detail", commonApis.FetchStoreById)
@@ -135,6 +137,9 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	stores := admin.Group("/stores")
 	stores.Use(jwt, middlewares.Data)
 	stores.Get("/get-all-stores", storeHandlers.FetchStoresWithPagination)
+	stores.Post("/add-store", storeHandlers.AddStore)
+	stores.Delete("/delete-store", storeHandlers.DeleteStore)
+	stores.Put("/edit-store", storeHandlers.EditStore)
 	stores.Get("/get-unused-dealers-masterAgents", storeHandlers.FetchUnusedMasterAgentsAndDealers)
 
 	dealers := admin.Group("/dealers")
@@ -148,12 +153,16 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	masterAgents.Use(jwt, middlewares.Data)
 	masterAgents.Get("/get-all-masterAgents", masterAgent.FetchMasterAgentsWithPagination)
 	masterAgents.Post("/add-masterAgent-representative", masterAgent.AddMasterAgentRepresentative)
+	masterAgents.Delete("/delete-masterAgent-representative", masterAgent.DeleteMasterAgentRepresentative)
+	masterAgents.Get("/get-masterAgent-detail", masterAgent.FetchMasterAgentById)
 
 	districts := customerAdmin.Group("/districts")
 	districts.Use(jwt, middlewares.Data)
 	districts.Get("/get-all-districts", district.FetchDistricts)
 	districts.Post("/add-district", district.AddDistrict)
+	districts.Delete("/delete-district", district.DeleteDistrict)
 	districts.Get("/get-district-detail", district.FetchDistrictById)
+	districts.Put("/edit-district", district.EditDistrict)
 
 	userRole := customerAdmin.Group("/userRole")
 	userRole.Use(jwt, middlewares.Data)

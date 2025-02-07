@@ -21,14 +21,14 @@ import (
 // @Summary send Email link
 // @Description send Email link
 // @Tags admin
-// @Accept multipart/form-data
+// @Accept json
 //
 //	@Param Authorization header	string true	"Authentication header"
 //
 // @Param admin body dealer.SendEmailDealerReqDto true "dealer"
 // @Produce json
 // @Success 200 {object} dealer.SendEmailDealerResDto
-// @Router /cutomerAdmin/common/send-email-link [post]
+// @Router /customerAdmin/common/send-email-link [post]
 func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	var (
 		data dealer.SendEmailDealerReqDto

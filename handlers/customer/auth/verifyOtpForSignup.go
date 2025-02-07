@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
@@ -141,25 +142,25 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		switch data.Role {
 		case "dealer":
 			displayedOnly = []string{"admin"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, hashedPassword)
 		case "masterAgent":
 			displayedOnly = []string{"admin"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, hashedPassword)
 		case "districtManager":
 			displayedOnly = []string{"admin", "dealer"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, hashedPassword)
 		case "storeManager":
 			displayedOnly = []string{"admin", "dealer", "districtManager"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, hashedPassword)
 		case "storeAssistantManager":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, hashedPassword)
 		case "storeAssociate":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "operations"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, hashedPassword)
 		case "operations":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "storeAssociate"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, hashedPassword)
+			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, hashedPassword)
 		default:
 			return nil, errors.New("invalid role")
 		}
@@ -254,7 +255,7 @@ func convertAddAddressRes(input *customerAuth.StoreAddress) *customerAuth.StoreA
 	return &keyEventsEntity
 }
 
-func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyOtpReqDto, hashedPassword []byte) (*primitive.ObjectID, string, *string, error) {
+func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyOtpReqDto, mainTspId primitive.ObjectID, hashedPassword []byte) (*primitive.ObjectID, string, *string, error) {
 	userColl := database.GetCollection("user")
 
 	userFilter := bson.M{
@@ -274,6 +275,20 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 	var userData entity.VeryUserEntity
 	if err := result.Decode(&userData); err != nil {
 		return nil, "", nil, err
+	}
+
+	tspIdFound := false
+	if userData.Stores != nil {
+		for _, storeId := range *userData.Stores {
+			if storeId == mainTspId {
+				tspIdFound = true
+				break
+			}
+		}
+	}
+
+	if !tspIdFound {
+		return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
 	}
 
 	var customerEntity subEntity.VeryUserEntitySubEntity

@@ -1,4 +1,17 @@
 definitions:
+  commonApis.Address:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      mainOfficeAddress:
+        type: string
+      state:
+        type: string
+      zipCode:
+        type: string
+    type: object
   commonApis.CalculatorPermissions:
     properties:
       calculator:
@@ -7,6 +20,35 @@ definitions:
         items:
           $ref: '#/definitions/commonApis.SheetsData'
         type: array
+    type: object
+  commonApis.DeleteUserResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  commonApis.EditUserReqDto:
+    properties:
+      address:
+        $ref: '#/definitions/commonApis.Address'
+      firstName:
+        type: string
+      lastName:
+        type: string
+      mobileNumber:
+        $ref: '#/definitions/commonApis.MobileNumber'
+      pinNumber:
+        type: string
+      userId:
+        type: string
+    type: object
+  commonApis.EditUserResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   commonApis.GetStoresRes:
     properties:
@@ -321,55 +363,18 @@ definitions:
       number:
         type: string
     type: object
-  customerAuth.Other:
-    properties:
-      dealer:
-        items:
-          type: string
-        type: array
-      district:
-        items:
-          type: string
-        type: array
-      districtManager:
-        items:
-          type: string
-        type: array
-      masterAgent:
-        items:
-          type: string
-        type: array
-      operations:
-        items:
-          type: string
-        type: array
-      store:
-        items:
-          type: string
-        type: array
-      storeAssociate:
-        items:
-          type: string
-        type: array
-      storeAssociateManager:
-        items:
-          type: string
-        type: array
-      storeManager:
-        items:
-          type: string
-        type: array
-    type: object
   customerAuth.Permissions:
     properties:
       calculator:
         $ref: '#/definitions/customerAuth.CalculatorPermissions'
+      calculatorPermission:
+        items:
+          type: string
+        type: array
       incidentReport:
         items:
           type: string
         type: array
-      other:
-        $ref: '#/definitions/customerAuth.Other'
       sales:
         items:
           type: string
@@ -550,8 +555,6 @@ definitions:
       id:
         type: string
       isRegistered:
-        description: MasterAgentRep *[]MasterAgentRep `json:"masterAgentRep,omitempty"
-          bson:"masterAgentRep,omitempty"`
         type: boolean
       lastName:
         type: string
@@ -849,6 +852,13 @@ definitions:
       name:
         type: string
     type: object
+  district.DeleteDistrictResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   district.DistrictDetailRes:
     properties:
       dealer:
@@ -909,6 +919,20 @@ definitions:
         type: string
       name:
         type: string
+    type: object
+  district.EditDistrictReqDto:
+    properties:
+      districtid:
+        type: string
+      name:
+        type: string
+    type: object
+  district.EditDistrictResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   district.Stores:
     properties:
@@ -1252,6 +1276,37 @@ definitions:
       status:
         type: boolean
     type: object
+  masterAgent.Address:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      mainOfficeAddress:
+        type: string
+      state:
+        type: string
+      zipCode:
+        type: string
+    type: object
+  masterAgent.Dealer:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+    type: object
+  masterAgent.DeleteMasterAgentRepReqDto:
+    properties:
+      masterAgentId:
+        type: string
+      repId:
+        type: string
+    type: object
   masterAgent.GetMasterAgentsPaginationRes:
     properties:
       data:
@@ -1278,6 +1333,66 @@ definitions:
       noOfStores:
         type: integer
     type: object
+  masterAgent.MasterAgent:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
+        type: string
+    type: object
+  masterAgent.MasterAgentDetailRes:
+    properties:
+      address:
+        $ref: '#/definitions/masterAgent.Address'
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      landLine:
+        type: string
+      lastName:
+        type: string
+      masterAgentRep:
+        items:
+          $ref: '#/definitions/masterAgent.MasterAgentRep'
+        type: array
+      mobileNumber:
+        $ref: '#/definitions/masterAgent.MobileNumber'
+      pinNumber:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/masterAgent.Stores'
+        type: array
+    type: object
+  masterAgent.MasterAgentDetailResDto:
+    properties:
+      data:
+        $ref: '#/definitions/masterAgent.MasterAgentDetailRes'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  masterAgent.MasterAgentRep:
+    properties:
+      id:
+        type: string
+      repMobile:
+        type: string
+      repName:
+        type: string
+      repPosition:
+        type: string
+    type: object
   masterAgent.MasterAgentsPaginationResponse:
     properties:
       currentPage:
@@ -1299,6 +1414,21 @@ definitions:
         type: string
       number:
         type: string
+    type: object
+  masterAgent.Stores:
+    properties:
+      businessName:
+        type: string
+      dealer:
+        $ref: '#/definitions/masterAgent.Dealer'
+      email:
+        type: string
+      id:
+        type: string
+      masterAgent:
+        $ref: '#/definitions/masterAgent.MasterAgent'
+      tspId:
+        type: integer
     type: object
   sales.AddSalesReqDto:
     properties:
@@ -1412,6 +1542,8 @@ definitions:
         items:
           $ref: '#/definitions/sales.Sales'
         type: array
+      storeId:
+        type: string
       type:
         type: string
     type: object
@@ -2211,6 +2343,34 @@ definitions:
       lastName:
         type: string
     type: object
+  store.EditStoreReqDto:
+    properties:
+      businessAddress:
+        $ref: '#/definitions/store.Address'
+      businessName:
+        type: string
+      dbaName:
+        type: string
+      storeEmail:
+        type: string
+      storeId:
+        type: string
+      storePhoneNumber:
+        type: string
+      storeWhatsAppNumber:
+        type: string
+      tspId:
+        type: integer
+      twsNumber:
+        type: string
+    type: object
+  store.EditStoreResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   store.GetDealersRes:
     properties:
       data:
@@ -2716,7 +2876,7 @@ paths:
             $ref: '#/definitions/store.StoreDetailResDto'
       summary: Fetch store detail
       tags:
-      - admin
+      - commonApis
   /admin/common/get-stores-listings:
     get:
       consumes:
@@ -2726,6 +2886,11 @@ paths:
       - description: dealerId
         in: query
         name: dealerId
+        required: true
+        type: string
+      - description: role
+        in: query
+        name: role
         required: true
         type: string
       - description: listingType
@@ -2742,7 +2907,7 @@ paths:
             $ref: '#/definitions/dealer.GetDistrictManagerRes'
       summary: Fetch store listings
       tags:
-      - admin
+      - commonApis
   /admin/dealer/get-all-listings:
     get:
       consumes:
@@ -2788,11 +2953,6 @@ paths:
       - description: id
         in: query
         name: id
-        required: true
-        type: string
-      - description: role
-        in: query
-        name: role
         required: true
         type: string
       produces:
@@ -2856,6 +3016,59 @@ paths:
           schema:
             $ref: '#/definitions/dealer.GetDistrictsAndStoresRes'
       summary: Fetch FetchDealersDistrictsAndStores
+      tags:
+      - admin
+  /admin/districts/delete-district:
+    delete:
+      consumes:
+      - application/json
+      description: delete district
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: districtId
+        in: query
+        name: districtId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.DeleteDistrictResDto'
+      summary: delete district
+      tags:
+      - admin
+  /admin/districts/edit-district:
+    put:
+      consumes:
+      - application/json
+      description: edit district
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/district.EditDistrictReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.EditDistrictResDto'
+      summary: edit district
       tags:
       - admin
   /admin/get-sheets-data:
@@ -3036,6 +3249,33 @@ paths:
       summary: add master agent represenatative
       tags:
       - admin
+  /admin/masterAgents/delete-masterAgent-representative:
+    delete:
+      consumes:
+      - application/json
+      description: delete master agent represenatative
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/masterAgent.DeleteMasterAgentRepReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/masterAgent.AddMasterAgentRepResDto'
+      summary: delete master agent represenatative
+      tags:
+      - admin
   /admin/masterAgents/get-all-masterAgent:
     get:
       consumes:
@@ -3072,6 +3312,32 @@ paths:
           schema:
             $ref: '#/definitions/masterAgent.GetMasterAgentsPaginationRes'
       summary: Fetch masterAgents
+      tags:
+      - admin
+  /admin/masterAgents/get-masterAgent-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch inbox detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: id
+        in: query
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/masterAgent.MasterAgentDetailResDto'
+      summary: Fetch inbox detail
       tags:
       - admin
   /admin/salesEntry/add:
@@ -3445,6 +3711,59 @@ paths:
           schema:
             $ref: '#/definitions/store.AddStoreResDto'
       summary: add store
+      tags:
+      - admin
+  /admin/stores/delete-store:
+    delete:
+      consumes:
+      - application/json
+      description: delete Store
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: storeId
+        in: query
+        name: storeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.UpdateCustomerResDto'
+      summary: delete Store
+      tags:
+      - customer authorization
+  /admin/stores/edit-store:
+    put:
+      consumes:
+      - application/json
+      description: edit store
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/store.EditStoreReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/store.EditStoreResDto'
+      summary: edit store
       tags:
       - admin
   /admin/stores/get-all-stores:
@@ -4158,33 +4477,6 @@ paths:
       summary: Verify OTP for signup
       tags:
       - customer authorization
-  /customerAdmin/add-district:
-    post:
-      consumes:
-      - application/json
-      description: add district
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: Update data of Incident
-        in: body
-        name: admin
-        required: true
-        schema:
-          $ref: '#/definitions/district.AddDistrictReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/district.AddDistrictResDto'
-      summary: add district
-      tags:
-      - admin
   /customerAdmin/common/acceptOrRejectRequest:
     post:
       consumes:
@@ -4211,7 +4503,60 @@ paths:
             $ref: '#/definitions/dealer.AcceptRejectInvitationResDto'
       summary: accept or reject request
       tags:
-      - admin
+      - commonApis
+  /customerAdmin/common/delete-user:
+    delete:
+      consumes:
+      - application/json
+      description: delete user
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: userId
+        in: query
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commonApis.DeleteUserResDto'
+      summary: delete user
+      tags:
+      - commonApis
+  /customerAdmin/common/edit-user:
+    put:
+      consumes:
+      - application/json
+      description: edit district
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update user
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/commonApis.EditUserReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commonApis.EditUserResDto'
+      summary: edit user
+      tags:
+      - commonApis
   /customerAdmin/common/get-all-inboxes:
     get:
       consumes:
@@ -4244,7 +4589,7 @@ paths:
             $ref: '#/definitions/inbox.GetInboxPaginationRes'
       summary: get all inboxes
       tags:
-      - admin
+      - commonApis
   /customerAdmin/common/get-inbox-detail:
     get:
       consumes:
@@ -4270,7 +4615,7 @@ paths:
             $ref: '#/definitions/inbox.InboxDetailResDto'
       summary: Fetch inbox detail
       tags:
-      - admin
+      - commonApis
   /customerAdmin/common/get-permissions:
     get:
       consumes:
@@ -4290,7 +4635,7 @@ paths:
             $ref: '#/definitions/dealer.GetPermissionsResDto'
       summary: Fetch permissions
       tags:
-      - admin
+      - commonApis
   /customerAdmin/common/get-unused-stores:
     get:
       consumes:
@@ -4314,7 +4659,7 @@ paths:
             $ref: '#/definitions/commonApis.GetStoresRes'
       summary: Fetch stores
       tags:
-      - admin
+      - commonApis
   /customerAdmin/common/listing-detail:
     get:
       consumes:
@@ -4341,6 +4686,33 @@ paths:
       summary: Fetch listing detail
       tags:
       - commonApis
+  /customerAdmin/common/send-email-link:
+    post:
+      consumes:
+      - multipart/form-data
+      description: send Email link
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: dealer
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/dealer.SendEmailUserReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.SendEmailDealerResDto'
+      summary: send Email link
+      tags:
+      - commonApis
   /customerAdmin/district/get-all-districts:
     get:
       consumes:
@@ -4356,7 +4728,34 @@ paths:
       summary: Fetch districts
       tags:
       - admin
-  /customerAdmin/district/get-district-detail:
+  /customerAdmin/districts/add-district:
+    post:
+      consumes:
+      - application/json
+      description: add district
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/district.AddDistrictReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.AddDistrictResDto'
+      summary: add district
+      tags:
+      - admin
+  /customerAdmin/districts/get-district-detail:
     get:
       consumes:
       - application/json
@@ -4599,33 +4998,6 @@ paths:
       summary: Verify customer OTP
       tags:
       - customer authorization
-  /cutomerAdmin/common/send-email-link:
-    post:
-      consumes:
-      - multipart/form-data
-      description: send Email link
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: dealer
-        in: body
-        name: admin
-        required: true
-        schema:
-          $ref: '#/definitions/dealer.SendEmailUserReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/dealer.SendEmailDealerResDto'
-      summary: send Email link
-      tags:
-      - admin
   /fix-grammer:
     post:
       consumes:

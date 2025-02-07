@@ -305,6 +305,7 @@ func mapPermissions(entityPermissions *[]entity.Permissions) *[]customerAuth.Per
 				Calculator: perm.Calculator.Calculator,
 				Sheets:     mapSheetsData(perm.Calculator.Sheets),
 			},
+			CalculatorPermission: perm.CalculatorPermsission,
 			// Other: customerAuth.Other{
 			// 	Store:                 perm.Other.Store,
 			// 	MasterAgent:           perm.Other.MasterAgent,

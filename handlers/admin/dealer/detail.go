@@ -17,7 +17,6 @@ import (
 // @Accept application/json
 // @Param Authorization header string true "Authentication header"
 // @Param id query string true "id"
-// @Param role query string true "role"
 // @Produce json
 // @Success 200 {object} dealer.DealerDetailResDto
 // @Router /admin/dealer/get-dealer-detail [get]

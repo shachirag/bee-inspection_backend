@@ -14,7 +14,7 @@ import (
 
 // @Summary Fetch inbox detail
 // @Description Fetch inbox detail
-// @Tags admin
+// @Tags commonApis
 // @Accept application/json
 // @Param Authorization header string true "Authentication header"
 // @Param inboxId query string true "inboxId"

@@ -16,7 +16,7 @@ func UpdateDealerPermissions(c *fiber.Ctx) error {
 		tempColl = database.GetCollection("user")
 	)
 
-	filter := bson.M{"role": "dealer"}
+	filter := bson.M{"role": "admin"}
 
 	cursor, err := tempColl.Find(ctx, filter)
 	if err != nil {

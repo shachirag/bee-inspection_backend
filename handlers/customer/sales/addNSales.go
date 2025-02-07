@@ -40,7 +40,6 @@ func AddSales(c *fiber.Ctx) error {
 	}
 
 	middlewareData := middleware.GetMiddlewareData(c)
-
 	var userData entity.VeryUserEntity
 	userColl := database.GetCollection("user")
 	err = userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)

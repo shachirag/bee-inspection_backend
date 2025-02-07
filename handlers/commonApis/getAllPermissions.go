@@ -12,7 +12,7 @@ import (
 
 // @Summary Fetch permissions
 // @Description Fetch permissions
-// @Tags admin
+// @Tags commonApis
 // @Accept application/json
 // @Param role query string false "role"
 // @Produce json

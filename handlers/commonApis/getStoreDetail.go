@@ -13,7 +13,7 @@ import (
 
 // @Summary Fetch store detail
 // @Description Fetch store detail
-// @Tags admin
+// @Tags commonApis
 // @Accept application/json
 // @Param Authorization header string true "Authentication header"
 // @Param storeId query string true "inboxId"

@@ -23,6 +23,7 @@ type VeryUserEntity struct {
 	Stores                *[]primitive.ObjectID            `json:"stores,omitempty" bson:"stores,omitempty"`
 	DistrictStores        *[]DistrictStores                `json:"districtStores,omitempty" bson:"districtStores,omitempty"`
 	Permissions           *[]Permissions                   `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	MasterAgentRep        *[]MasterAgentRep                `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
 	CreatedAt             time.Time                        `json:"createdAt" bson:"createdAt"`
 	UpdatedAt             time.Time                        `json:"updatedAt" bson:"updatedAt"`
 }

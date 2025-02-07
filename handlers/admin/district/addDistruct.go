@@ -27,7 +27,7 @@ var ctx = context.Background()
 // @Param admin body district.AddDistrictReqDto true "Update data of Incident"
 // @Produce json
 // @Success 200 {object} district.AddDistrictResDto
-// @Router /customerAdmin/add-district [post]
+// @Router /customerAdmin/districts/add-district [post]
 func AddDistrict(c *fiber.Ctx) error {
 	var (
 		districtColl = database.GetCollection("district")

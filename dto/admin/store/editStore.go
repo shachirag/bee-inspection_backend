@@ -1,0 +1,20 @@
+package store
+
+import "go.mongodb.org/mongo-driver/bson/primitive"
+
+type EditStoreReqDto struct {
+	StoreId             primitive.ObjectID `json:"storeId" bson:"storeId"`
+	TwsNumber           string             `json:"twsNumber" bson:"twsNumber"`
+	TspId               int64              `json:"tspId" bson:"tspId"`
+	StorePhoneNumber    string             `json:"storePhoneNumber" bson:"storePhoneNumber"`
+	StoreEmail          string             `json:"storeEmail" bson:"storeEmail"`
+	StoreAddress        Address            `json:"businessAddress" bson:"businessAddress"`
+	BusinessName        string             `json:"businessName" bson:"businessName"`
+	DbaName             string             `json:"dbaName" bson:"dbaName"`
+	StoreWhatsAppNumber string             `json:"storeWhatsAppNumber" bson:"storeWhatsAppNumber"`
+}
+
+type EditStoreResDto struct {
+	Status  bool   `json:"status"`
+	Message string `json:"message"`
+}

@@ -18,7 +18,7 @@ import (
 
 // @Summary accept or reject request
 // @Description accept or reject request
-// @Tags admin
+// @Tags commonApis
 // @Accept json
 //
 // @Param Authorization header	string true	"Authentication header"

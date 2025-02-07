@@ -24,8 +24,8 @@ import (
 // @Router /admin/masterAgents/add-masterAgent-representative [post]
 func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 	var (
-		agentColl = database.GetCollection("masterAgent")
-		data      masterAgent.AddMasterAgentRepReqDto
+		userColl = database.GetCollection("user")
+		data     masterAgent.AddMasterAgentRepReqDto
 	)
 
 	err := c.BodyParser(&data)
@@ -46,7 +46,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 		},
 	}
 
-	exists, err := agentColl.CountDocuments(ctx, filter)
+	exists, err := userColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
 			Status:  false,
@@ -66,7 +66,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 	}
 
 	newRep := entity.MasterAgentRep{
-		Id:          primitive.NewObjectID().Hex(),
+		Id:          primitive.NewObjectID(),
 		RepMobile:   data.RepMobile,
 		RepName:     data.RepName,
 		RepPosition: data.RepPosition,
@@ -77,7 +77,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 	}
 
 	opts := options.Update().SetUpsert(true)
-	updateResult, err := agentColl.UpdateOne(ctx, repFilter, repUpdate, opts)
+	updateResult, err := userColl.UpdateOne(ctx, repFilter, repUpdate, opts)
 	if err != nil {
 		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
 			Status:  false,

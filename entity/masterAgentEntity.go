@@ -27,8 +27,8 @@ type MasterAgentEntity struct {
 	Permissions       *[]Permissions    `json:"permissions,omitempty" bson:"permissions,omitempty"`
 	Status            string            `json:"status" bson:"status"`
 	// ComesUnder        ComesUnder        `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
-	CreatedAt         time.Time         `json:"createdAt" bson:"createdAt"`
-	UpdatedAt         time.Time         `json:"updatedAt" bson:"updatedAt"`
+	CreatedAt time.Time `json:"createdAt" bson:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt" bson:"updatedAt"`
 }
 
 type StoreMasterAgent struct {
@@ -43,8 +43,8 @@ type StoreMasterAgent struct {
 // }
 
 type MasterAgentRep struct {
-	Id          string `json:"id" bson:"id"`
-	RepName     string `json:"repName" bson:"repName"`
-	RepMobile   string `json:"repMobile" bson:"repMobile"`
-	RepPosition string `json:"repPosition" bson:"repPosition"`
+	Id          primitive.ObjectID `json:"id" bson:"id"`
+	RepName     string             `json:"repName" bson:"repName"`
+	RepMobile   string             `json:"repMobile" bson:"repMobile"`
+	RepPosition string             `json:"repPosition" bson:"repPosition"`
 }

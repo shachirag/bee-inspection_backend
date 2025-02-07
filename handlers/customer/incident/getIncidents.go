@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"tbvAssistant/database"
 	incident "tbvAssistant/dto/customer/incident"
+	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils/dataAccess"
 
@@ -33,6 +34,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
 	storeId := c.Query("storeId", "")
+	incidentType := c.Query("incidentType", "")
 
 	var storeObjId primitive.ObjectID
 	if storeId != "" {
@@ -46,9 +48,16 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
+	middlewareData := middleware.GetMiddlewareData(c)
+
 	incidentColl := database.GetCollection("incident")
 
 	filter := bson.M{}
+
+	if incidentType == "myself" {
+		filter["userId"] = middlewareData.Id
+	}
+
 	if storeId != "" {
 		filter["storeId"] = storeObjId
 	}

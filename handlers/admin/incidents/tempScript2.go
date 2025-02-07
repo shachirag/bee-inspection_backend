@@ -19,7 +19,7 @@ func UpdateDealerEmails(c *fiber.Ctx) error {
 	)
 
 	// Filter to get all users with role "dealer"
-	filter := bson.M{"role": "masterAgent"}
+	filter := bson.M{"role": "dealer"}
 
 	// Fetch all dealers
 	cursor, err := tempColl.Find(ctx, filter)
@@ -49,14 +49,13 @@ func UpdateDealerEmails(c *fiber.Ctx) error {
 
 	var bulkUpdates []mongo.WriteModel
 	for _, dealer := range dealers {
-		if len(dealer.MasterAgent.ContactEmails) > 0 {
-			update := bson.M{
-				"$set": bson.M{"login.email": dealer.MasterAgent.ContactEmails[0]},
-			}
-			bulkUpdates = append(bulkUpdates, mongo.NewUpdateOneModel().
-				SetFilter(bson.M{"_id": dealer.Id}).
-				SetUpdate(update))
+		update := bson.M{
+			"$unset": bson.M{"stores": ""},
 		}
+		bulkUpdates = append(bulkUpdates, mongo.NewUpdateOneModel().
+			SetFilter(bson.M{"_id": dealer.Id}).
+			SetUpdate(update))
+
 	}
 
 	if len(bulkUpdates) > 0 {

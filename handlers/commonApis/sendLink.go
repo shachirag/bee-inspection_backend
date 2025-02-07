@@ -2,6 +2,7 @@ package commonApis
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"os"
 	"tbvAssistant/database"
@@ -19,7 +20,7 @@ import (
 
 // @Summary send Email link
 // @Description send Email link
-// @Tags admin
+// @Tags commonApis
 // @Accept multipart/form-data
 //
 //	@Param Authorization header	string true	"Authentication header"
@@ -27,7 +28,7 @@ import (
 // @Param admin body dealer.SendEmailUserReqDto true "dealer"
 // @Produce json
 // @Success 200 {object} dealer.SendEmailDealerResDto
-// @Router /cutomerAdmin/common/send-email-link [post]
+// @Router /customerAdmin/common/send-email-link [post]
 func SendEmailLink(c *fiber.Ctx) error {
 	var (
 		data dealer.SendEmailUserReqDto
@@ -103,25 +104,23 @@ func SendEmailLink(c *fiber.Ctx) error {
 			StoreManager: &entity.StoreManagerRoleEntity{
 				ContactEmails: []string{data.Email},
 			},
-			DistrictStores: &districtStores,
-			CreatedAt:      time.Now().UTC(),
-			UpdatedAt:      time.Now().UTC(),
-			Permissions:    mapPermissions(data.Perimssions),
+			CreatedAt:   time.Now().UTC(),
+			UpdatedAt:   time.Now().UTC(),
+			Permissions: mapPermissions(data.Perimssions),
 		}
 	case "storeAssistantManager":
 		roleShortName = "RAM"
 		newEntity = entity.VeryUserEntity{
-			Id:             userId,
-			Role:           "storeAssistantManager",
-			Stores:         &storeIds,
-			RoleShortName:  roleShortName,
-			DistrictStores: &districtStores,
+			Id:            userId,
+			Role:          "storeAssistantManager",
+			Stores:        &storeIds,
+			RoleShortName: roleShortName,
 			StoreAssistantManager: &entity.StoreAssistantManagerRoleEntity{
 				ContactEmails: []string{data.Email},
 			},
-			CreatedAt: time.Now().UTC(),
-			UpdatedAt: time.Now().UTC(),
-			Permissions:    mapPermissions(data.Perimssions),
+			CreatedAt:   time.Now().UTC(),
+			UpdatedAt:   time.Now().UTC(),
+			Permissions: mapPermissions(data.Perimssions),
 		}
 	case "storeAssociate":
 		roleShortName = "RSA"
@@ -132,11 +131,10 @@ func SendEmailLink(c *fiber.Ctx) error {
 			StoreAssociate: &entity.StoreAssociateRoleEntity{
 				ContactEmails: []string{data.Email},
 			},
-			RoleShortName:  roleShortName,
-			DistrictStores: &districtStores,
-			CreatedAt:      time.Now().UTC(),
-			UpdatedAt:      time.Now().UTC(),
-			Permissions:    mapPermissions(data.Perimssions),
+			RoleShortName: roleShortName,
+			CreatedAt:     time.Now().UTC(),
+			UpdatedAt:     time.Now().UTC(),
+			Permissions:   mapPermissions(data.Perimssions),
 		}
 	case "operation":
 		roleShortName = "OPS"
@@ -148,10 +146,9 @@ func SendEmailLink(c *fiber.Ctx) error {
 			Operation: &entity.OperationRoleEntity{
 				ContactEmails: []string{data.Email},
 			},
-			DistrictStores: &districtStores,
-			CreatedAt:      time.Now().UTC(),
-			UpdatedAt:      time.Now().UTC(),
-			Permissions:    mapPermissions(data.Perimssions),
+			CreatedAt:   time.Now().UTC(),
+			UpdatedAt:   time.Now().UTC(),
+			Permissions: mapPermissions(data.Perimssions),
 		}
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
@@ -171,11 +168,26 @@ func SendEmailLink(c *fiber.Ctx) error {
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
 
-		filter := bson.M{
+		countFilter := bson.M{
 			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
 			"status.isDeleted": false,
 			"status.isBlocked": false,
 			"status.registration.registrationRequestStatus": "accepted",
+		}
+
+		userCounts, err := database.GetCollection("user").CountDocuments(sessCtx, countFilter)
+		if err != nil {
+			return nil, err
+		}
+
+		if userCounts > 0 {
+			return nil, errors.New("email is already in use")
+		}
+
+		filter := bson.M{
+			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+			"status.isDeleted": false,
+			"status.isBlocked": false,
 		}
 		var existingUser interface{}
 		err = database.GetCollection("user").FindOne(sessCtx, filter).Decode(&existingUser)

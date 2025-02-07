@@ -13,9 +13,10 @@ import (
 
 // @Summary Fetch store listings
 // @Description Fetch store listings
-// @Tags admin
+// @Tags commonApis
 // @Accept application/json
 // @Param dealerId query string true "dealerId"
+// @Param role query string true "role"
 // @Param listingType query string true "listingType"
 // @Produce json
 // @Success 200 {object} dealer.GetDistrictManagerRes
