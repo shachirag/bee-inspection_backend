@@ -678,10 +678,6 @@ definitions:
         type: string
       status:
         type: boolean
-      vissibleOnly:
-        items:
-          type: string
-        type: array
     type: object
   dealer.GetDistrictsAndStoresRes:
     properties:

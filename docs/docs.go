@@ -4526,12 +4526,6 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
-                },
-                "vissibleOnly": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
                 }
             }
         },
