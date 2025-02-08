@@ -55,7 +55,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdmin.Post("/resend-otp", auth.ResendOTP)
 
 	customerAdminCommon := customerAdmin.Group("/common")
-	// customerAdminCommon.Use(jwt, middlewares.Data)
+	customerAdminCommon.Use(jwt, middlewares.Data)
 	customerAdminCommon.Get("/get-all-inboxes", commonApis.FetchAllInboxesWithPagination)
 	customerAdminCommon.Get("/get-inbox-detail", commonApis.FetchInboxById)
 	customerAdminCommon.Post("/acceptOrRejectRequest", commonApis.AcceptOrRejectRequest)

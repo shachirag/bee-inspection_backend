@@ -66,52 +66,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/admin/common/get-stores-listings": {
-            "get": {
-                "description": "Fetch store listings",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "commonApis"
-                ],
-                "summary": "Fetch store listings",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "storeId",
-                        "name": "storeId",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "role",
-                        "name": "role",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "listingType",
-                        "name": "listingType",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/dealer.GetDistrictManagerRes"
-                        }
-                    }
-                }
-            }
-        },
         "/admin/dealer/get-all-listings": {
             "get": {
                 "description": "Fetch listings",
@@ -2787,6 +2741,52 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/dealer.GetPermissionsResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/common/get-store-listings": {
+            "get": {
+                "description": "Fetch store listings",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "commonApis"
+                ],
+                "summary": "Fetch store listings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "storeId",
+                        "name": "storeId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "role",
+                        "name": "role",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "listingType",
+                        "name": "listingType",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.GetDistrictManagerRes"
                         }
                     }
                 }
@@ -7512,6 +7512,15 @@ const docTemplate = `{
                 },
                 "inc": {
                     "type": "string"
+                },
+                "isAdd": {
+                    "type": "boolean"
+                },
+                "isDelete": {
+                    "type": "boolean"
+                },
+                "isEdit": {
+                    "type": "boolean"
                 },
                 "longDesc": {
                     "type": "string"

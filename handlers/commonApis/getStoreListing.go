@@ -20,7 +20,7 @@ import (
 // @Param listingType query string true "listingType"
 // @Produce json
 // @Success 200 {object} dealer.GetDistrictManagerRes
-// @Router /admin/common/get-stores-listings [get]
+// @Router /customerAdmin/common/get-store-listings [get]
 func FetchStoreTabListing(c *fiber.Ctx) error {
 	userColl := database.GetCollection("user")
 	storeColl := database.GetCollection("store")

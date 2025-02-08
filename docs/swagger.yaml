@@ -2620,6 +2620,12 @@ definitions:
         type: string
       inc:
         type: string
+      isAdd:
+        type: boolean
+      isDelete:
+        type: boolean
+      isEdit:
+        type: boolean
       longDesc:
         type: string
       pasteScreenshots:
@@ -2895,37 +2901,6 @@ paths:
           schema:
             $ref: '#/definitions/store.StoreDetailResDto'
       summary: Fetch store detail
-      tags:
-      - commonApis
-  /admin/common/get-stores-listings:
-    get:
-      consumes:
-      - application/json
-      description: Fetch store listings
-      parameters:
-      - description: storeId
-        in: query
-        name: storeId
-        required: true
-        type: string
-      - description: role
-        in: query
-        name: role
-        required: true
-        type: string
-      - description: listingType
-        in: query
-        name: listingType
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/dealer.GetDistrictManagerRes'
-      summary: Fetch store listings
       tags:
       - commonApis
   /admin/dealer/get-all-listings:
@@ -4702,6 +4677,37 @@ paths:
           schema:
             $ref: '#/definitions/dealer.GetPermissionsResDto'
       summary: Fetch permissions
+      tags:
+      - commonApis
+  /customerAdmin/common/get-store-listings:
+    get:
+      consumes:
+      - application/json
+      description: Fetch store listings
+      parameters:
+      - description: storeId
+        in: query
+        name: storeId
+        required: true
+        type: string
+      - description: role
+        in: query
+        name: role
+        required: true
+        type: string
+      - description: listingType
+        in: query
+        name: listingType
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.GetDistrictManagerRes'
+      summary: Fetch store listings
       tags:
       - commonApis
   /customerAdmin/common/get-unused-stores:
