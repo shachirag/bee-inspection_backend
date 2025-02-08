@@ -88,67 +88,71 @@ func FetchStoreById(c *fiber.Ctx) error {
 	}
 
 	listings := []store.Listing{}
-	if role != "admin" {
-		roleListings := map[string]struct {
-			roles    []string
-			isAdd    bool
-			isEdit   bool
-			isDelete bool
-		}{
-			"masterAgent": {
-				roles:    []string{"District Managers", "Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
-				isAdd:    false,
-				isEdit:   false,
-				isDelete: false,
-			},
-			"dealer": {
-				roles:    []string{"District Managers", "Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
-				isAdd:    true,
-				isEdit:   true,
-				isDelete: true,
-			},
-			"districtManager": {
-				roles:    []string{"Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
-				isAdd:    true,
-				isEdit:   true,
-				isDelete: true,
-			},
-			"storeManager": {
-				roles:    []string{"Store Assistant Managers", "Store Associates", "Operations"},
-				isAdd:    true,
-				isEdit:   true,
-				isDelete: true,
-			},
-			"storeAssistantManager": {
-				roles:    []string{"Store Associates", "Operations"},
-				isAdd:    true,
-				isEdit:   true,
-				isDelete: true,
-			},
-			"storeAssociate": {
-				roles:    []string{"Operations"},
-				isAdd:    true,
-				isEdit:   true,
-				isDelete: true,
-			},
-		}
+	roleListings := map[string]struct {
+		roles    []string
+		isAdd    bool
+		isEdit   bool
+		isDelete bool
+	}{
+		"masterAgent": {
+			roles:    []string{"District Managers", "Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
+			isAdd:    false,
+			isEdit:   false,
+			isDelete: false,
+		},
+		"admin": {
+			roles:    []string{"District Managers", "Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
+			isAdd:    true,
+			isEdit:   true,
+			isDelete: true,
+		},
+		"dealer": {
+			roles:    []string{"District Managers", "Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
+			isAdd:    true,
+			isEdit:   true,
+			isDelete: true,
+		},
+		"districtManager": {
+			roles:    []string{"Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
+			isAdd:    true,
+			isEdit:   true,
+			isDelete: true,
+		},
+		"storeManager": {
+			roles:    []string{"Store Assistant Managers", "Store Associates", "Operations"},
+			isAdd:    true,
+			isEdit:   true,
+			isDelete: true,
+		},
+		"storeAssistantManager": {
+			roles:    []string{"Store Associates", "Operations"},
+			isAdd:    true,
+			isEdit:   true,
+			isDelete: true,
+		},
+		"storeAssociate": {
+			roles:    []string{"Operations"},
+			isAdd:    true,
+			isEdit:   true,
+			isDelete: true,
+		},
+	}
 
-		allowedRoles, exists := roleListings[role]
-		if !exists {
-			return c.Status(fiber.StatusInternalServerError).JSON(store.StoreDetailResDto{
-				Status:  false,
-				Message: "Invalid Role",
-			})
-		}
+	allowedRoles, exists := roleListings[role]
+	if !exists {
+		return c.Status(fiber.StatusInternalServerError).JSON(store.StoreDetailResDto{
+			Status:  false,
+			Message: "Invalid Role",
+		})
+	}
 
-		for _, r := range allowedRoles.roles {
-			listings = append(listings, store.Listing{
-				Name:     r,
-				IsAdd:    allowedRoles.isAdd,
-				IsEdit:   allowedRoles.isEdit,
-				IsDelete: allowedRoles.isDelete,
-			})
-		}
+	for _, r := range allowedRoles.roles {
+		listings = append(listings, store.Listing{
+			Name:     r,
+			IsAdd:    allowedRoles.isAdd,
+			IsEdit:   allowedRoles.isEdit,
+			IsDelete: allowedRoles.isDelete,
+		})
 	}
 
 	return c.Status(fiber.StatusOK).JSON(store.StoreDetailResDto{
