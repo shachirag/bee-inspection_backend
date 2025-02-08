@@ -27,8 +27,18 @@ type CustomerResDto struct {
 	PinNumber     *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	Landline      *string            `json:"landline,omitempty" bson:"landline,omitempty"`
 	StoreAddress  *StoreAddress      `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`
-	Permissions   *[]Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	Listing       *[]Listing         `json:"listing" bson:"listing"`
+	Permissions   *Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
 }
+
+
+type Listing struct {
+	Name     string `json:"name" bson:"name"`
+	IsEdit   bool   `json:"isEdit" bson:"isEdit "`
+	IsDelete bool   `json:"isDelete" bson:"isDelete"`
+	IsAdd    bool   `json:"isAdd" bson:"isAdd"`
+}
+
 
 type MobileNumber struct {
 	DialCode string `json:"dialCode" bson:"dialCode"`

@@ -13,7 +13,8 @@ type DistrictManagerRes struct {
 }
 
 type GetDistrictManagerRes struct {
-	Status  bool                 `json:"status"`
-	Message string               `json:"message"`
-	DataRes []DistrictManagerRes `json:"data"`
+	Status       bool                 `json:"status"`
+	Message      string               `json:"message"`
+	VissibleOnly []string             `json:"vissibleOnly"`
+	DataRes      []DistrictManagerRes `json:"data"`
 }

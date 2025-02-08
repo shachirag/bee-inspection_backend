@@ -43,7 +43,7 @@ func FetchPermissions(c *fiber.Ctx) error {
 func mapPermissionsToResponse(role string, permissionsData entity.PermissionsMisc) dealer.PermissionsResponse {
 	allPermissions := convertPermissions(permissionsData.Permissions)
 
-	var defaultPermissions []dealer.AllPermissions
+	var defaultPermissions dealer.AllPermissions
 	switch role {
 	case "dealer":
 		defaultPermissions = convertDefaultPermissions(*permissionsData.DealerDefaultPermissions)
@@ -60,7 +60,7 @@ func mapPermissionsToResponse(role string, permissionsData entity.PermissionsMis
 	case "operation":
 		defaultPermissions = convertDefaultPermissions(*permissionsData.OperationsDefaultPermissions)
 	default:
-		defaultPermissions = []dealer.AllPermissions{}
+		defaultPermissions = dealer.AllPermissions{}
 	}
 
 	return dealer.PermissionsResponse{
@@ -69,26 +69,23 @@ func mapPermissionsToResponse(role string, permissionsData entity.PermissionsMis
 	}
 }
 
-func convertPermissions(permissions []entity.AllPermissions) []dealer.AllPermissions {
-	var convertedPermissions []dealer.AllPermissions
-	for _, perm := range permissions {
-		convertedPermissions = append(convertedPermissions, dealer.AllPermissions{
-			IncidentReport: perm.IncidentReports,
-			Sales:          perm.Sales,
-			Calculator:     perm.Calculator,
-		})
+func convertPermissions(permissions entity.AllPermissions) dealer.AllPermissions {
+	var convertedPermissions dealer.AllPermissions
+	convertedPermissions = dealer.AllPermissions{
+		Calculator:     permissions.Calculator,
+		IncidentReport: permissions.IncidentReports,
+		Sales:          permissions.Sales,
 	}
+
 	return convertedPermissions
 }
 
-func convertDefaultPermissions(permissions []entity.AllPermissions) []dealer.AllPermissions {
-	var convertedPermissions []dealer.AllPermissions
-	for _, perm := range permissions {
-		convertedPermissions = append(convertedPermissions, dealer.AllPermissions{
-			IncidentReport: perm.IncidentReports,
-			Sales:          perm.Sales,
-			Calculator:     perm.Calculator,
-		})
+func convertDefaultPermissions(permissions entity.AllPermissions) dealer.AllPermissions {
+	var convertedPermissions dealer.AllPermissions
+	convertedPermissions = dealer.AllPermissions{
+		IncidentReport: permissions.IncidentReports,
+		Sales:          permissions.Sales,
+		Calculator:     permissions.Calculator,
 	}
 	return convertedPermissions
 }

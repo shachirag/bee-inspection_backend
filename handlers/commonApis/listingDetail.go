@@ -309,32 +309,20 @@ func ListingDetail(c *fiber.Ctx) error {
 	})
 }
 
-func mapPermissionsDetail(entityPermissions *[]entity.Permissions) *[]commonApis.Permissions {
+func mapPermissionsDetail(entityPermissions *entity.Permissions) *commonApis.Permissions {
 	if entityPermissions == nil {
 		return nil
 	}
 
-	var customerPermissions []commonApis.Permissions
-	for _, perm := range *entityPermissions {
-		customerPermissions = append(customerPermissions, commonApis.Permissions{
-			IncidentReport: perm.IncidentReport,
-			Sales:          perm.Sales,
-			Calculator: commonApis.CalculatorPermissions{
-				Calculator: perm.Calculator.Calculator,
-				Sheets:     mapSheetsDataDetail(perm.Calculator.Sheets),
-			},
-			// Other: commonApis.Other{
-			// 	Store:                 perm.Other.Store,
-			// 	MasterAgent:           perm.Other.MasterAgent,
-			// 	Dealer:                perm.Other.Dealer,
-			// 	District:              perm.Other.District,
-			// 	DistrictManager:       perm.Other.DistrictManager,
-			// 	StoreManager:          perm.Other.StoreManager,
-			// 	StoreAssociateManager: perm.Other.StoreAssociateManager,
-			// 	StoreAssociate:        perm.Other.StoreAssociate,
-			// 	Operations:            perm.Other.Operations,
-			// },
-		})
+	var customerPermissions commonApis.Permissions
+	customerPermissions = commonApis.Permissions{
+		IncidentReport:       entityPermissions.IncidentReport,
+		Sales:                entityPermissions.Sales,
+		CalculatorPermission: entityPermissions.CalculatorPermsission,
+		Calculator: commonApis.CalculatorPermissions{
+			Calculator: entityPermissions.Calculator.Calculator,
+			Sheets:     mapSheetsDataDetail(entityPermissions.Calculator.Sheets),
+		},
 	}
 	return &customerPermissions
 }

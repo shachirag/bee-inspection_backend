@@ -37,6 +37,9 @@ type GetIncidentsRes struct {
 	Phone             string             `json:"phone" bson:"phone"`
 	UploadMedia       []string           `json:"uploadMedia" bson:"uploadMedia"`
 	PasteScreenshots  []string           `json:"pasteScreenshots" bson:"pasteScreenshots"`
+	IsAdd             bool               `json:"isAdd" bson:"isAdd"`
+	IsDelete          bool               `json:"isDelete" bson:"isDelete"`
+	IsEdit            bool               `json:"isEdit" bson:"isEdit"`
 }
 
 type Store struct {

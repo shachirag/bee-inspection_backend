@@ -310,33 +310,30 @@ func LoginCustomer(c *fiber.Ctx) error {
 	})
 }
 
-func mapPermissions(entityPermissions *[]entity.Permissions) *[]customerAuth.Permissions {
+func mapPermissions(entityPermissions *entity.Permissions) *customerAuth.Permissions {
 	if entityPermissions == nil {
 		return nil
 	}
 
-	var customerPermissions []customerAuth.Permissions
-	for _, perm := range *entityPermissions {
-		customerPermissions = append(customerPermissions, customerAuth.Permissions{
-			IncidentReport: perm.IncidentReport,
-			Sales:          perm.Sales,
-			Calculator: customerAuth.CalculatorPermissions{
-				Calculator: perm.Calculator.Calculator,
-				Sheets:     mapSheetsData(perm.Calculator.Sheets),
-			},
-			CalculatorPermission: perm.CalculatorPermsission,
-			// Other: customerAuth.Other{
-			// 	Store:                 perm.Other.Store,
-			// 	MasterAgent:           perm.Other.MasterAgent,
-			// 	Dealer:                perm.Other.Dealer,
-			// 	District:              perm.Other.District,
-			// 	DistrictManager:       perm.Other.DistrictManager,
-			// 	StoreManager:          perm.Other.StoreManager,
-			// 	StoreAssociateManager: perm.Other.StoreAssociateManager,
-			// 	StoreAssociate:        perm.Other.StoreAssociate,
-			// 	Operations:            perm.Other.Operations,
-			// },
-		})
+	customerPermissions := customerAuth.Permissions{
+		IncidentReport: entityPermissions.IncidentReport,
+		Sales:          entityPermissions.Sales,
+		Calculator: customerAuth.CalculatorPermissions{
+			Calculator: entityPermissions.Calculator.Calculator,
+			Sheets:     mapSheetsData(entityPermissions.Calculator.Sheets),
+		},
+		CalculatorPermission: entityPermissions.CalculatorPermsission,
+		// Other: customerAuth.Other{
+		// 	Store:                 perm.Other.Store,
+		// 	MasterAgent:           perm.Other.MasterAgent,
+		// 	Dealer:                perm.Other.Dealer,
+		// 	District:              perm.Other.District,
+		// 	DistrictManager:       perm.Other.DistrictManager,
+		// 	StoreManager:          perm.Other.StoreManager,
+		// 	StoreAssociateManager: perm.Other.StoreAssociateManager,
+		// 	StoreAssociate:        perm.Other.StoreAssociate,
+		// 	Operations:            perm.Other.Operations,
+		// },
 	}
 	return &customerPermissions
 }

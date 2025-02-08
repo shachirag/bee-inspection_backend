@@ -15,7 +15,7 @@ import (
 // @Description Fetch store listings
 // @Tags commonApis
 // @Accept application/json
-// @Param dealerId query string true "dealerId"
+// @Param storeId query string true "storeId"
 // @Param role query string true "role"
 // @Param listingType query string true "listingType"
 // @Produce json
@@ -274,24 +274,72 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 			email = user.Login.Email
 			dialCode = user.StoreAssistantManager.MobileNumber.DialCode
 			number = user.StoreAssistantManager.MobileNumber.Number
+			usersRes = append(usersRes, dealer.DistrictManagerRes{
+				Id:        user.Id,
+				FirstName: firstName,
+				LastName:  lastName,
+				Email:     email,
+				MobileNumber: dealer.MobileNumber{
+					DialCode: dialCode,
+					Number:   number,
+				},
+				FirstStoreName: firstStoreMap[user.Id],
+				NumbOfStores:   int64(storeCountMap[user.Id]),
+			})
 		case "storeAssociate":
 			firstName = user.StoreAssociate.FirstName
 			lastName = user.StoreAssociate.LastName
 			email = user.Login.Email
 			dialCode = user.StoreAssociate.MobileNumber.DialCode
 			number = user.StoreAssociate.MobileNumber.Number
+			usersRes = append(usersRes, dealer.DistrictManagerRes{
+				Id:        user.Id,
+				FirstName: firstName,
+				LastName:  lastName,
+				Email:     email,
+				MobileNumber: dealer.MobileNumber{
+					DialCode: dialCode,
+					Number:   number,
+				},
+				FirstStoreName: firstStoreMap[user.Id],
+				NumbOfStores:   int64(storeCountMap[user.Id]),
+			})
 		case "districtManager":
 			firstName = user.DistrictManager.FirstName
 			lastName = user.DistrictManager.LastName
 			email = user.Login.Email
 			dialCode = user.DistrictManager.MobileNumber.DialCode
 			number = user.DistrictManager.MobileNumber.Number
+			usersRes = append(usersRes, dealer.DistrictManagerRes{
+				Id:        user.Id,
+				FirstName: firstName,
+				LastName:  lastName,
+				Email:     email,
+				MobileNumber: dealer.MobileNumber{
+					DialCode: dialCode,
+					Number:   number,
+				},
+				FirstStoreName: firstStoreMap[user.Id],
+				NumbOfStores:   int64(storeCountMap[user.Id]),
+			})
 		case "operation":
 			firstName = user.Operation.FirstName
 			lastName = user.Operation.LastName
 			email = user.Login.Email
 			dialCode = user.Operation.MobileNumber.DialCode
 			number = user.Operation.MobileNumber.Number
+			usersRes = append(usersRes, dealer.DistrictManagerRes{
+				Id:        user.Id,
+				FirstName: firstName,
+				LastName:  lastName,
+				Email:     email,
+				MobileNumber: dealer.MobileNumber{
+					DialCode: dialCode,
+					Number:   number,
+				},
+				FirstStoreName: firstStoreMap[user.Id],
+				NumbOfStores:   int64(storeCountMap[user.Id]),
+			})
 		default:
 			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
 				Status:  false,

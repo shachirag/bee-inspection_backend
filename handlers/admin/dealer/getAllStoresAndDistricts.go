@@ -16,9 +16,12 @@ import (
 // @Accept application/json
 // @Produce json
 // @Success 200 {object} dealer.GetDistrictsAndStoresRes
-// @Router /admin/dealers/get-unused-dealers [get]
+// @Router /admin/dealers/get-unused-district-and-stores [get]
 func FetchDealersDistrictsAndStores(c *fiber.Ctx) error {
+
 	storeColl := database.GetCollection("store")
+	districtColl := database.GetCollection("district")
+
 	dealerId := c.Query("dealerId", "")
 
 	dealerObjId, err := primitive.ObjectIDFromHex(dealerId)
@@ -30,15 +33,16 @@ func FetchDealersDistrictsAndStores(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"dealer.id": dealerObjId,
-		"isDeleted": false,
+		"dealer.id":  dealerObjId,
+		"isDeleted":  false,
+		"districtId": bson.M{"$exists": false},
 	}
 
 	cursor, err := storeColl.Find(ctx, filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictsAndStoresRes{
 			Status:  false,
-			Message: "Failed to fetch districts: " + err.Error(),
+			Message: "Failed to fetch stores: " + err.Error(),
 		})
 	}
 	defer cursor.Close(ctx)
@@ -51,7 +55,7 @@ func FetchDealersDistrictsAndStores(c *fiber.Ctx) error {
 		})
 	}
 
-	var storesData []dealer.StoresData
+	storesData := []dealer.StoresData{}
 	for _, store := range stores {
 		storesData = append(storesData, dealer.StoresData{
 			Id:   store.Id,
@@ -59,87 +63,76 @@ func FetchDealersDistrictsAndStores(c *fiber.Ctx) error {
 		})
 	}
 
-	cursor, err = database.GetCollection("district").Find(ctx, filter)
+	districtCursor, err := districtColl.Find(ctx, bson.M{"dealerId": dealerObjId})
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictsAndStoresRes{
 			Status:  false,
 			Message: "Failed to fetch districts: " + err.Error(),
 		})
 	}
-	defer cursor.Close(ctx)
+	defer districtCursor.Close(ctx)
 
 	var districts []entity.DistrictEntity
-	if err = cursor.All(ctx, &districts); err != nil {
+	if err = districtCursor.All(ctx, &districts); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictsAndStoresRes{
 			Status:  false,
 			Message: "Failed to decode districts: " + err.Error(),
 		})
 	}
 
-	// Collect all store IDs from the districts
 	var storeIds []primitive.ObjectID
-	districtData := []dealer.DistrictsData{}
 	for _, district := range districts {
 		storeIds = append(storeIds, district.Stores...)
-		districtData = append(districtData, dealer.DistrictsData{
+	}
+
+	storeMap := make(map[primitive.ObjectID]string)
+	if len(storeIds) > 0 {
+		storeFilter := bson.M{"_id": bson.M{"$in": storeIds}}
+		storeCursor, err := storeColl.Find(ctx, storeFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictsAndStoresRes{
+				Status:  false,
+				Message: "Failed to fetch district stores: " + err.Error(),
+			})
+		}
+		defer storeCursor.Close(ctx)
+
+		var districtStores []entity.VeryNewStoreEntity
+		if err = storeCursor.All(ctx, &districtStores); err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictsAndStoresRes{
+				Status:  false,
+				Message: "Failed to decode district stores: " + err.Error(),
+			})
+		}
+
+		for _, store := range districtStores {
+			storeMap[store.Id] = store.BusinessName
+		}
+	}
+
+	districtStores := []dealer.DistrictsData{}
+	for _, district := range districts {
+		districtStoreData := []dealer.StoresData{}
+		for _, storeId := range district.Stores {
+			districtStoreData = append(districtStoreData, dealer.StoresData{
+				Id:   storeId,
+				Name: storeMap[storeId],
+			})
+		}
+
+		districtStores = append(districtStores, dealer.DistrictsData{
 			Id:     district.Id,
-			Stores: []dealer.StoresData{},
+			Name:   district.Name,
+			Stores: districtStoreData,
 		})
-	}
-
-	if len(storeIds) == 0 {
-		return c.Status(fiber.StatusOK).JSON(dealer.GetDistrictsAndStoresRes{
-			Status:  true,
-			Message: "No stores found",
-			DistrictsAndStoresRes: dealer.DistrictsAndStoresRes{
-				Districts: districtData,
-				Stores:    []dealer.StoresData{},
-			},
-		})
-	}
-
-	storeFilter := bson.M{"_id": bson.M{"$in": storeIds}, "isDeleted": false}
-	storeCursor, err := storeColl.Find(ctx, storeFilter)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictsAndStoresRes{
-			Status:  false,
-			Message: "Failed to fetch stores: " + err.Error(),
-		})
-	}
-	defer storeCursor.Close(ctx)
-
-	var storesEntity []entity.VeryNewStoreEntity
-	if err = storeCursor.All(ctx, &storesEntity); err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictsAndStoresRes{
-			Status:  false,
-			Message: "Failed to decode stores: " + err.Error(),
-		})
-	}
-
-	// Map stores to response structure
-	storeMap := make(map[primitive.ObjectID]dealer.StoresData)
-	for _, store := range storesEntity {
-		storeMap[store.Id] = dealer.StoresData{
-			Id:   store.Id,
-			Name: store.BusinessName,
-		}
-	}
-
-	// Populate stores inside their respective districts
-	for i, district := range districts {
-		for _, storeID := range district.Stores {
-			if storeData, exists := storeMap[storeID]; exists {
-				districtData[i].Stores = append(districtData[i].Stores, storeData)
-			}
-		}
 	}
 
 	return c.Status(fiber.StatusOK).JSON(dealer.GetDistrictsAndStoresRes{
 		Status:  true,
-		Message: "data fetched successfully",
+		Message: "Data fetched successfully",
 		DistrictsAndStoresRes: dealer.DistrictsAndStoresRes{
 			Stores:    storesData,
-			Districts: districtData,
+			Districts: districtStores,
 		},
 	})
 }

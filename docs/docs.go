@@ -43,8 +43,15 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "inboxId",
+                        "description": "storeId",
                         "name": "storeId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "role",
+                        "name": "role",
                         "in": "query",
                         "required": true
                     }
@@ -75,8 +82,8 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "dealerId",
-                        "name": "dealerId",
+                        "description": "storeId",
+                        "name": "storeId",
                         "in": "query",
                         "required": true
                     },
@@ -247,7 +254,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/admin/dealers/get-unused-dealers": {
+        "/admin/dealers/get-unused-district-and-stores": {
             "get": {
                 "description": "Fetch FetchDealersDistrictsAndStores",
                 "consumes": [
@@ -345,6 +352,80 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/district.EditDistrictResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/districts/get-unused-district-managers": {
+            "get": {
+                "description": "Fetch stores",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "district"
+                ],
+                "summary": "Fetch stores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "roleId",
+                        "name": "roleId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/district.GetDistrictManagersRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/districts/get-unused-stores": {
+            "get": {
+                "description": "Fetch stores",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "district"
+                ],
+                "summary": "Fetch stores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "roleId",
+                        "name": "roleId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commonApis.GetStoresRes"
                         }
                     }
                 }
@@ -3535,79 +3616,23 @@ const docTemplate = `{
                 }
             }
         },
-        "commonApis.Other": {
-            "type": "object",
-            "properties": {
-                "dealer": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "district": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "districtManager": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "masterAgent": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "operations": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "store": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "storeAssociate": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "storeAssociateManager": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "storeManager": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                }
-            }
-        },
         "commonApis.Permissions": {
             "type": "object",
             "properties": {
                 "calculator": {
                     "$ref": "#/definitions/commonApis.CalculatorPermissions"
                 },
-                "incidentReport": {
+                "calculatorPermission": {
                     "type": "array",
                     "items": {
                         "type": "string"
                     }
                 },
-                "other": {
-                    "$ref": "#/definitions/commonApis.Other"
+                "incidentReport": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "sales": {
                     "type": "array",
@@ -3692,10 +3717,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/commonApis.MobileNumber"
                 },
                 "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/commonApis.Permissions"
-                    }
+                    "$ref": "#/definitions/commonApis.Permissions"
                 },
                 "pinNumber": {
                     "type": "string"
@@ -3861,14 +3883,17 @@ const docTemplate = `{
                 "lastName": {
                     "type": "string"
                 },
+                "listing": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/customerAuth.Listing"
+                    }
+                },
                 "mobileNumber": {
                     "$ref": "#/definitions/customerAuth.MobileNumber"
                 },
                 "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/customerAuth.Permissions"
-                    }
+                    "$ref": "#/definitions/customerAuth.Permissions"
                 },
                 "pinNumber": {
                     "type": "string"
@@ -3916,6 +3941,23 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "storeName": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.Listing": {
+            "type": "object",
+            "properties": {
+                "isAdd": {
+                    "type": "boolean"
+                },
+                "isDelete": {
+                    "type": "boolean"
+                },
+                "isEdit": {
+                    "type": "boolean"
+                },
+                "name": {
                     "type": "string"
                 }
             }
@@ -4419,6 +4461,9 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "name": {
+                    "type": "string"
+                },
                 "stores": {
                     "type": "array",
                     "items": {
@@ -4481,6 +4526,12 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                },
+                "vissibleOnly": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -4564,16 +4615,10 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "allPermissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/dealer.AllPermissions"
-                    }
+                    "$ref": "#/definitions/dealer.AllPermissions"
                 },
                 "defaultPermissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/dealer.AllPermissions"
-                    }
+                    "$ref": "#/definitions/dealer.AllPermissions"
                 }
             }
         },
@@ -4820,6 +4865,20 @@ const docTemplate = `{
                 }
             }
         },
+        "district.DistrictManagersRes": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
         "district.EditDistrictReqDto": {
             "type": "object",
             "properties": {
@@ -4834,6 +4893,23 @@ const docTemplate = `{
         "district.EditDistrictResDto": {
             "type": "object",
             "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "district.GetDistrictManagersRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/district.DistrictManagersRes"
+                    }
+                },
                 "message": {
                     "type": "string"
                 },
@@ -7110,6 +7186,23 @@ const docTemplate = `{
                 }
             }
         },
+        "store.Listing": {
+            "type": "object",
+            "properties": {
+                "isAdd": {
+                    "type": "boolean"
+                },
+                "isDelete": {
+                    "type": "boolean"
+                },
+                "isEdit": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "store.Managers": {
             "type": "object",
             "properties": {
@@ -7190,6 +7283,12 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "listing": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/store.Listing"
+                    }
                 },
                 "masterAgent": {
                     "$ref": "#/definitions/store.MasterAgent"

@@ -72,8 +72,9 @@ func FetchUnusedMasterAgentsAndDealers(c *fiber.Ctx) error {
 
 	if len(usersData) == 0 {
 		return c.Status(fiber.StatusOK).JSON(store.GetDealersRes{
-			Status:  true,
-			Message: "No Data Found",
+			Status:     true,
+			Message:    "No Data Found",
+			DealersRes: []store.DealersRes{},
 		})
 	}
 

@@ -42,6 +42,28 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 		})
 	}
 
+	userFilter := bson.M{
+		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+		"status.isDeleted": false,
+		"status.isBlocked": false,
+		"status.registration.registrationRequestStatus": "accepted",
+	}
+
+	counts, err := database.GetCollection("user").CountDocuments(ctx, userFilter)
+	if err != nil {
+		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+			Status:  false,
+			Message: "failed to count users: " + err.Error(),
+		})
+	}
+
+	if counts > 0 {
+		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+			Status:  false,
+			Message: fmt.Sprintf("this %s is already added", data.Role),
+		})
+	}
+
 	encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
 	encodedRole := base64.StdEncoding.EncodeToString([]byte(data.Role))
 	emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
@@ -51,12 +73,10 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	userId := primitive.NewObjectID()
 	switch data.Role {
 	case "dealer":
-		defaultPermissions := []entity.Permissions{
-			{
-				IncidentReport:        []string{"create", "update", "view", "delete", "export"},
-				Sales:                 []string{"create", "update", "view", "delete"},
-				CalculatorPermsission: []string{"view"},
-			},
+		defaultPermissions := entity.Permissions{
+			IncidentReport:        []string{"create", "update", "view", "delete", "export"},
+			Sales:                 []string{"create", "update", "view", "delete"},
+			CalculatorPermsission: []string{"view"},
 		}
 		roleShortName = "DLA"
 		newEntity = entity.VeryUserEntity{
@@ -78,12 +98,10 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 			Permissions:   &defaultPermissions,
 		}
 	case "masterAgent":
-		defaultPermissions := []entity.Permissions{
-			{
-				IncidentReport:        []string{"view"},
-				Sales:                 []string{"view"},
-				CalculatorPermsission: []string{"view"},
-			},
+		defaultPermissions := entity.Permissions{
+			IncidentReport:        []string{"view"},
+			Sales:                 []string{"view"},
+			CalculatorPermsission: []string{"view"},
 		}
 		roleShortName = "MA"
 		newEntity = entity.VeryUserEntity{

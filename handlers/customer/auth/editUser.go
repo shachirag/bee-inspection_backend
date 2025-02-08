@@ -282,7 +282,7 @@ func UpdateCustomer(c *fiber.Ctx) error {
 					},
 				}
 			}
-			_, err = database.GetCollection("store").UpdateOne(sessCtx, storeFilter, storeUpdate)
+			_, err = database.GetCollection("store").UpdateMany(sessCtx, storeFilter, storeUpdate)
 			if err != nil {
 				return nil, errors.New("failed to update store")
 			}

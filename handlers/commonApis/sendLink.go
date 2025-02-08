@@ -225,20 +225,19 @@ func SendEmailLink(c *fiber.Ctx) error {
 	})
 }
 
-func mapPermissions(input *dealer.Permissions) *[]entity.Permissions {
+func mapPermissions(input *dealer.Permissions) *entity.Permissions {
 	if input == nil {
 		return nil
 	}
-	return &[]entity.Permissions{
-		{
-			IncidentReport: input.IncidentReport,
-			Sales:          input.Sales,
-			Calculator: entity.CalculatorPermissions{
-				Calculator: input.Calculator.Calculator,
-				Sheets:     mapSheetsData(input.Calculator.Sheets),
-			},
+	return &entity.Permissions{
+		IncidentReport: input.IncidentReport,
+		Sales:          input.Sales,
+		Calculator: entity.CalculatorPermissions{
+			Calculator: input.Calculator.Calculator,
+			Sheets:     mapSheetsData(input.Calculator.Sheets),
 		},
 	}
+
 }
 
 func mapSheetsData(input *[]dealer.SheetsData) *[]entity.SheetsData {

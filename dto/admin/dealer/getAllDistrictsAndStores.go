@@ -9,6 +9,7 @@ type DistrictsAndStoresRes struct {
 
 type DistrictsData struct {
 	Id     primitive.ObjectID `json:"id" bson:"id"`
+	Name   string             `json:"name" bson:"name"`
 	Stores []StoresData       `json:"stores" bson:"stores"`
 }
 

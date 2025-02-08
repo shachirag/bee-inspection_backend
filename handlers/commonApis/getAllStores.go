@@ -88,6 +88,14 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 		})
 	}
 
+	if len(storesData) == 0 {
+		return c.Status(fiber.StatusOK).JSON(commonApis.GetStoresRes{
+			Status:    true,
+			Message:   "No Data Found",
+			StoresRes: []commonApis.StoresRes{},
+		})
+	}
+
 	return c.Status(fiber.StatusOK).JSON(commonApis.GetStoresRes{
 		Status:    true,
 		Message:   "data fetched successfully",

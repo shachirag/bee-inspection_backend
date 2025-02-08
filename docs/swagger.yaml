@@ -88,55 +88,18 @@ definitions:
       number:
         type: string
     type: object
-  commonApis.Other:
-    properties:
-      dealer:
-        items:
-          type: string
-        type: array
-      district:
-        items:
-          type: string
-        type: array
-      districtManager:
-        items:
-          type: string
-        type: array
-      masterAgent:
-        items:
-          type: string
-        type: array
-      operations:
-        items:
-          type: string
-        type: array
-      store:
-        items:
-          type: string
-        type: array
-      storeAssociate:
-        items:
-          type: string
-        type: array
-      storeAssociateManager:
-        items:
-          type: string
-        type: array
-      storeManager:
-        items:
-          type: string
-        type: array
-    type: object
   commonApis.Permissions:
     properties:
       calculator:
         $ref: '#/definitions/commonApis.CalculatorPermissions'
+      calculatorPermission:
+        items:
+          type: string
+        type: array
       incidentReport:
         items:
           type: string
         type: array
-      other:
-        $ref: '#/definitions/commonApis.Other'
       sales:
         items:
           type: string
@@ -191,9 +154,7 @@ definitions:
       mobileNumber:
         $ref: '#/definitions/commonApis.MobileNumber'
       permissions:
-        items:
-          $ref: '#/definitions/commonApis.Permissions'
-        type: array
+        $ref: '#/definitions/commonApis.Permissions'
       pinNumber:
         type: string
       role:
@@ -300,12 +261,14 @@ definitions:
         type: string
       lastName:
         type: string
+      listing:
+        items:
+          $ref: '#/definitions/customerAuth.Listing'
+        type: array
       mobileNumber:
         $ref: '#/definitions/customerAuth.MobileNumber'
       permissions:
-        items:
-          $ref: '#/definitions/customerAuth.Permissions'
-        type: array
+        $ref: '#/definitions/customerAuth.Permissions'
       pinNumber:
         type: string
       role:
@@ -336,6 +299,17 @@ definitions:
       id:
         type: string
       storeName:
+        type: string
+    type: object
+  customerAuth.Listing:
+    properties:
+      isAdd:
+        type: boolean
+      isDelete:
+        type: boolean
+      isEdit:
+        type: boolean
+      name:
         type: string
     type: object
   customerAuth.LoginCustomerReqDto:
@@ -661,6 +635,8 @@ definitions:
     properties:
       id:
         type: string
+      name:
+        type: string
       stores:
         items:
           $ref: '#/definitions/dealer.StoresData'
@@ -702,6 +678,10 @@ definitions:
         type: string
       status:
         type: boolean
+      vissibleOnly:
+        items:
+          type: string
+        type: array
     type: object
   dealer.GetDistrictsAndStoresRes:
     properties:
@@ -755,13 +735,9 @@ definitions:
   dealer.PermissionsResponse:
     properties:
       allPermissions:
-        items:
-          $ref: '#/definitions/dealer.AllPermissions'
-        type: array
+        $ref: '#/definitions/dealer.AllPermissions'
       defaultPermissions:
-        items:
-          $ref: '#/definitions/dealer.AllPermissions'
-        type: array
+        $ref: '#/definitions/dealer.AllPermissions'
     type: object
   dealer.SendEmailDealerReqDto:
     properties:
@@ -920,6 +896,15 @@ definitions:
       name:
         type: string
     type: object
+  district.DistrictManagersRes:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+    type: object
   district.EditDistrictReqDto:
     properties:
       districtid:
@@ -929,6 +914,17 @@ definitions:
     type: object
   district.EditDistrictResDto:
     properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  district.GetDistrictManagersRes:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/district.DistrictManagersRes'
+        type: array
       message:
         type: string
       status:
@@ -2410,6 +2406,17 @@ definitions:
       tspId:
         type: integer
     type: object
+  store.Listing:
+    properties:
+      isAdd:
+        type: boolean
+      isDelete:
+        type: boolean
+      isEdit:
+        type: boolean
+      name:
+        type: string
+    type: object
   store.Managers:
     properties:
       email:
@@ -2463,6 +2470,10 @@ definitions:
         type: string
       id:
         type: string
+      listing:
+        items:
+          $ref: '#/definitions/store.Listing'
+        type: array
       masterAgent:
         $ref: '#/definitions/store.MasterAgent'
       operations:
@@ -2866,9 +2877,14 @@ paths:
         name: Authorization
         required: true
         type: string
-      - description: inboxId
+      - description: storeId
         in: query
         name: storeId
+        required: true
+        type: string
+      - description: role
+        in: query
+        name: role
         required: true
         type: string
       produces:
@@ -2887,9 +2903,9 @@ paths:
       - application/json
       description: Fetch store listings
       parameters:
-      - description: dealerId
+      - description: storeId
         in: query
-        name: dealerId
+        name: storeId
         required: true
         type: string
       - description: role
@@ -3007,7 +3023,7 @@ paths:
       summary: Fetch incidents
       tags:
       - admin
-  /admin/dealers/get-unused-dealers:
+  /admin/dealers/get-unused-district-and-stores:
     get:
       consumes:
       - application/json
@@ -3075,6 +3091,54 @@ paths:
       summary: edit district
       tags:
       - admin
+  /admin/districts/get-unused-district-managers:
+    get:
+      consumes:
+      - application/json
+      description: Fetch stores
+      parameters:
+      - description: roleId
+        in: query
+        name: roleId
+        type: string
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.GetDistrictManagersRes'
+      summary: Fetch stores
+      tags:
+      - district
+  /admin/districts/get-unused-stores:
+    get:
+      consumes:
+      - application/json
+      description: Fetch stores
+      parameters:
+      - description: roleId
+        in: query
+        name: roleId
+        type: string
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commonApis.GetStoresRes'
+      summary: Fetch stores
+      tags:
+      - district
   /admin/get-sheets-data:
     get:
       consumes:

@@ -12,13 +12,13 @@ type VeryNewStoreEntity struct {
 	TspId                  int64                      `json:"tspId" bson:"tspId"`
 	Dealer                 VeryDealerStoreEntity      `json:"dealer" bson:"dealer"`
 	MasterAgent            VeryMasterAgentStoreEntity `json:"masterAgent" bson:"masterAgent"`
-	DistrictManagers       *[]primitive.ObjectID      `json:"districtManagers" bson:"districtManagers"`
-	StoreManagers          *[]primitive.ObjectID      `json:"storeManagers" bson:"storeManagers"`
-	StoreAssistantManagers *[]primitive.ObjectID      `json:"storeAssistantManagers" bson:"storeAssistantManagers"`
-	StoreAssociates        *[]primitive.ObjectID      `json:"storeAssociates" bson:"storeAssociates"`
-	Operations             *[]primitive.ObjectID      `json:"operations" bson:"operations"`
+	DistrictManagers       *[]primitive.ObjectID      `json:"districtManagers,omitempty" bson:"districtManagers,omitempty"`
+	StoreManagers          *[]primitive.ObjectID      `json:"storeManagers,omitempty" bson:"storeManagers,omitempty"`
+	StoreAssistantManagers *[]primitive.ObjectID      `json:"storeAssistantManagers,omitempty" bson:"storeAssistantManagers,omitempty"`
+	StoreAssociates        *[]primitive.ObjectID      `json:"storeAssociates,omitempty" bson:"storeAssociates,omitempty"`
+	Operations             *[]primitive.ObjectID      `json:"operations,omitempty" bson:"operations,omitempty"`
 	StorePhoneNumber       string                     `json:"storePhoneNumber" bson:"storePhoneNumber"`
-	DistrictId             *string                    `json:"districtId" bson:"districtId"`
+	DistrictId             *primitive.ObjectID        `json:"districtId,omitempty" bson:"districtId,omitempty"`
 	IsDeleted              bool                       `json:"isDeleted" bson:"isDeleted"`
 	StoreEmail             string                     `json:"storeEmail" bson:"storeEmail"`
 	StoreAddress           Address                    `json:"businessAddress" bson:"businessAddress"`

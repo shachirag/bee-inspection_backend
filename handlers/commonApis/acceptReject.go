@@ -100,12 +100,75 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 				simpleStoreIds = append(simpleStoreIds, *userEntity.Stores...)
 			}
 			districtStoreIds := []primitive.ObjectID{}
+			districtIds := []primitive.ObjectID{}
 			if userEntity.DistrictStores != nil {
 				for _, districtStore := range *userEntity.DistrictStores {
 					districtStoreIds = append(districtStoreIds, districtStore.StoreIds...)
+					districtIds = append(districtIds, districtStore.Id)
 				}
 			}
 			storeIds = append(simpleStoreIds, districtStoreIds...)
+
+			if userEntity.DistrictStores != nil {
+				districtFilter := bson.M{
+					"_id": bson.M{
+						"$in": districtIds,
+					},
+				}
+
+				districtUpdate := bson.M{
+					"$push": bson.M{
+						"districtManagers": inboxData.UserId,
+					},
+				}
+
+				_, err = database.GetCollection("district").UpdateMany(sessCtx, districtFilter, districtUpdate)
+				if err != nil {
+					return nil, errors.New("failed to update district")
+				}
+
+				storeFilter := bson.M{
+					"_id": bson.M{
+						"$in": districtStoreIds,
+					},
+				}
+
+				var stores []entity.VeryNewStoreEntity
+				cursor, err := database.GetCollection("store").Find(sessCtx, storeFilter)
+				if err != nil {
+					return nil, errors.New("failed to fetch stores")
+				}
+				defer cursor.Close(sessCtx)
+
+				if err = cursor.All(sessCtx, &stores); err != nil {
+					return nil, errors.New("failed to decode stores")
+				}
+
+				storeDistrictMap := make(map[primitive.ObjectID]primitive.ObjectID)
+				for _, districtStore := range *userEntity.DistrictStores {
+					for _, storeId := range districtStore.StoreIds {
+						storeDistrictMap[storeId] = districtStore.Id
+					}
+				}
+
+				var bulkOperations []mongo.WriteModel
+				for _, store := range stores {
+					if districtID, exists := storeDistrictMap[store.Id]; exists {
+						update := mongo.NewUpdateOneModel().
+							SetFilter(bson.M{"_id": store.Id}).
+							SetUpdate(bson.M{"$set": bson.M{"districtId": districtID}})
+
+						bulkOperations = append(bulkOperations, update)
+					}
+				}
+
+				if len(bulkOperations) > 0 {
+					_, err = database.GetCollection("store").BulkWrite(sessCtx, bulkOperations)
+					if err != nil {
+						return nil, errors.New("failed to update stores with district IDs")
+					}
+				}
+			}
 
 		case "storeManager":
 			updateErr = updateUserData(sessCtx, inboxData.UserId, data.Role, data.Status, middlewareData)

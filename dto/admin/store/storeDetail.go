@@ -18,6 +18,14 @@ type StoreDetailRes struct {
 	StoreAssistantManagers []Managers         `json:"storeAssistantManagers" bson:"storeAssistantManagers"`
 	StoreAssociates        []Managers         `json:"storeAssociates" bson:"storeAssociates"`
 	Operations             []Managers         `json:"operations" bson:"operations"`
+	Listing                *[]Listing         `json:"listing" bson:"listing"`
+}
+
+type Listing struct {
+	Name     string `json:"name" bson:"name"`
+	IsEdit   bool   `json:"isEdit" bson:"isEdit "`
+	IsDelete bool   `json:"isDelete" bson:"isDelete"`
+	IsAdd    bool   `json:"isAdd" bson:"isAdd"`
 }
 
 type Managers struct {

@@ -16,7 +16,9 @@ func UpdateDealerPermissions(c *fiber.Ctx) error {
 		tempColl = database.GetCollection("user")
 	)
 
-	filter := bson.M{"role": "admin"}
+	filter := bson.M{
+		"role": "masterAgent",
+	}
 
 	cursor, err := tempColl.Find(ctx, filter)
 	if err != nil {
@@ -42,12 +44,15 @@ func UpdateDealerPermissions(c *fiber.Ctx) error {
 		})
 	}
 
-	defaultPermissions := []bson.M{
-		{
-			"incidentReports":      []string{"create", "update", "view", "delete", "export"},
-			"sales":                []string{"create", "update", "view", "delete"},
-			"calculatorPermission": []string{"view"},
-		},
+	// defaultPermissions := bson.M{
+	// 	"incidentReports":      []string{"create", "update", "view", "delete", "export"},
+	// 	"sales":                []string{"create", "update", "view", "delete"},
+	// }
+
+	defaultPermissions := bson.M{
+		"incidentReports":      []string{"view"},
+		"sales":                []string{"create"},
+		"calculatorPermission": []string{"view"},
 	}
 
 	var bulkUpdates []mongo.WriteModel
