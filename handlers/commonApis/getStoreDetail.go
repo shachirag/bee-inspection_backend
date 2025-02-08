@@ -20,7 +20,7 @@ import (
 // @Param role query string true "role"
 // @Produce json
 // @Success 200 {object} store.StoreDetailResDto
-// @Router /admin/common/get-store-detail [get]
+// @Router /customerAdmin/common/get-store-detail [get]
 func FetchStoreById(c *fiber.Ctx) error {
 	role := c.Query("role", "")
 	storeId := c.Query("storeId", "")

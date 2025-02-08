@@ -2868,37 +2868,6 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
-  /admin/common/get-store-detail:
-    get:
-      consumes:
-      - application/json
-      description: Fetch store detail
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: storeId
-        in: query
-        name: storeId
-        required: true
-        type: string
-      - description: role
-        in: query
-        name: role
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/store.StoreDetailResDto'
-      summary: Fetch store detail
-      tags:
-      - commonApis
   /admin/dealer/get-all-listings:
     get:
       consumes:
@@ -4673,6 +4642,37 @@ paths:
           schema:
             $ref: '#/definitions/dealer.GetPermissionsResDto'
       summary: Fetch permissions
+      tags:
+      - commonApis
+  /customerAdmin/common/get-store-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch store detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: storeId
+        in: query
+        name: storeId
+        required: true
+        type: string
+      - description: role
+        in: query
+        name: role
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/store.StoreDetailResDto'
+      summary: Fetch store detail
       tags:
       - commonApis
   /customerAdmin/common/get-store-listings:
