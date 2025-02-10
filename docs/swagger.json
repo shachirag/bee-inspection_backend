@@ -11,7 +11,7 @@
         },
         "version": "0.0.1"
     },
-    "host": "tc5hjpqmtm.us-east-1.awsapprunner.com",
+    "host": "pjmmmqhec2.ap-south-1.awsapprunner.com",
     "paths": {
         "/user/change-password": {
             "put": {

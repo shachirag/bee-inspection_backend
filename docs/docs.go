@@ -593,7 +593,7 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "0.0.1",
-	Host:             "tc5hjpqmtm.us-east-1.awsapprunner.com",
+	Host:             "pjmmmqhec2.ap-south-1.awsapprunner.com",
 	BasePath:         "",
 	Schemes:          []string{},
 	Title:            "Bee Inspection",

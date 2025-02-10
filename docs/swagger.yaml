@@ -107,7 +107,7 @@ definitions:
       otp:
         type: string
     type: object
-host: tc5hjpqmtm.us-east-1.awsapprunner.com
+host: pjmmmqhec2.ap-south-1.awsapprunner.com
 info:
   contact:
     name: Chirag Sharma

@@ -7,7 +7,7 @@ import "bee_inspection/app"
 // @description Bee Inspection Backend (in GoLang)
 // @contact.name Chirag Sharma
 // @license.name MIT
-// @host tc5hjpqmtm.us-east-1.awsapprunner.com
+// @host pjmmmqhec2.ap-south-1.awsapprunner.com
 func main() {
 	err := app.SetupAndRunApp()
 	if err != nil {
