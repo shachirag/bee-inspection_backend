@@ -16,7 +16,6 @@ import (
 // @Tags commonApis
 // @Accept application/json
 // @Param storeId query string true "storeId"
-// @Param role query string true "role"
 // @Param listingType query string true "listingType"
 // @Produce json
 // @Success 200 {object} dealer.GetDistrictManagerRes

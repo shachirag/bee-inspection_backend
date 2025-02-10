@@ -91,10 +91,8 @@ definitions:
   commonApis.Permissions:
     properties:
       calculator:
-        $ref: '#/definitions/commonApis.CalculatorPermissions'
-      calculatorPermission:
         items:
-          type: string
+          $ref: '#/definitions/commonApis.CalculatorPermissions'
         type: array
       incidentReport:
         items:
@@ -340,10 +338,8 @@ definitions:
   customerAuth.Permissions:
     properties:
       calculator:
-        $ref: '#/definitions/customerAuth.CalculatorPermissions'
-      calculatorPermission:
         items:
-          type: string
+          $ref: '#/definitions/customerAuth.CalculatorPermissions'
         type: array
       incidentReport:
         items:
@@ -488,7 +484,9 @@ definitions:
   dealer.AllPermissions:
     properties:
       calculator:
-        type: string
+        items:
+          $ref: '#/definitions/dealer.CalculatorData'
+        type: array
       incidentReport:
         items:
           type: string
@@ -496,6 +494,15 @@ definitions:
       sales:
         items:
           type: string
+        type: array
+    type: object
+  dealer.CalculatorData:
+    properties:
+      calculator:
+        type: string
+      sheets:
+        items:
+          $ref: '#/definitions/dealer.SheetsData'
         type: array
     type: object
   dealer.CalculatorPermissions:
@@ -718,7 +725,9 @@ definitions:
   dealer.Permissions:
     properties:
       calculator:
-        $ref: '#/definitions/dealer.CalculatorPermissions'
+        items:
+          $ref: '#/definitions/dealer.CalculatorPermissions'
+        type: array
       incidentReport:
         items:
           type: string
@@ -1586,6 +1595,16 @@ definitions:
         type: boolean
       imei:
         type: string
+      isAdd:
+        type: boolean
+      isDelete:
+        type: boolean
+      isEdit:
+        type: boolean
+      isExport:
+        type: boolean
+      isView:
+        type: boolean
       line:
         description: done
         type: integer
@@ -2621,6 +2640,10 @@ definitions:
       isDelete:
         type: boolean
       isEdit:
+        type: boolean
+      isExport:
+        type: boolean
+      isView:
         type: boolean
       longDesc:
         type: string
@@ -4684,11 +4707,6 @@ paths:
       - description: storeId
         in: query
         name: storeId
-        required: true
-        type: string
-      - description: role
-        in: query
-        name: role
         required: true
         type: string
       - description: listingType

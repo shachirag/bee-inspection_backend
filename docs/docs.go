@@ -2769,13 +2769,6 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "role",
-                        "name": "role",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
                         "description": "listingType",
                         "name": "listingType",
                         "in": "query",
@@ -3620,12 +3613,9 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "calculator": {
-                    "$ref": "#/definitions/commonApis.CalculatorPermissions"
-                },
-                "calculatorPermission": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/commonApis.CalculatorPermissions"
                     }
                 },
                 "incidentReport": {
@@ -4005,12 +3995,9 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "calculator": {
-                    "$ref": "#/definitions/customerAuth.CalculatorPermissions"
-                },
-                "calculatorPermission": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/customerAuth.CalculatorPermissions"
                     }
                 },
                 "incidentReport": {
@@ -4234,7 +4221,10 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "calculator": {
-                    "type": "string"
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.CalculatorData"
+                    }
                 },
                 "incidentReport": {
                     "type": "array",
@@ -4246,6 +4236,20 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "type": "string"
+                    }
+                }
+            }
+        },
+        "dealer.CalculatorData": {
+            "type": "object",
+            "properties": {
+                "calculator": {
+                    "type": "string"
+                },
+                "sheets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.SheetsData"
                     }
                 }
             }
@@ -4589,7 +4593,10 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "calculator": {
-                    "$ref": "#/definitions/dealer.CalculatorPermissions"
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.CalculatorPermissions"
+                    }
                 },
                 "incidentReport": {
                     "type": "array",
@@ -5925,6 +5932,21 @@ const docTemplate = `{
                 },
                 "imei": {
                     "type": "string"
+                },
+                "isAdd": {
+                    "type": "boolean"
+                },
+                "isDelete": {
+                    "type": "boolean"
+                },
+                "isEdit": {
+                    "type": "boolean"
+                },
+                "isExport": {
+                    "type": "boolean"
+                },
+                "isView": {
+                    "type": "boolean"
                 },
                 "line": {
                     "description": "done",
@@ -7514,6 +7536,12 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "isEdit": {
+                    "type": "boolean"
+                },
+                "isExport": {
+                    "type": "boolean"
+                },
+                "isView": {
                     "type": "boolean"
                 },
                 "longDesc": {

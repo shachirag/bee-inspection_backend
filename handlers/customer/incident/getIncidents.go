@@ -166,6 +166,15 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 				isEdit = false
 			}
 		}
+
+		isDelete := permissions["isDelete"]
+		if isDelete && contains(userData.Permissions.IncidentReport, "deleteWithIn24Hours") {
+			duration := now.Sub(incidentData.CreatedAt)
+			if duration.Hours() > 24 {
+				isDelete = false
+			}
+		}
+
 		incidentRes := incident.GetIncidentsRes{
 			Id:               incidentData.Id,
 			Inc:              incidentData.IncidentId,
@@ -177,7 +186,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 			Esn:              incidentData.Esn,
 			IsAdd:            permissions["isAdd"],
 			IsView:           permissions["isView"],
-			IsDelete:         permissions["isDelete"],
+			IsDelete:         isDelete,
 			IsExport:         permissions["isExport"],
 			IsEdit:           isEdit,
 			UploadMedia:      incidentData.UploadMedia,
@@ -262,7 +271,7 @@ func getUserPermissions(userPermissions []string) map[string]bool {
 			permissionsMap["isAdd"] = true
 		case "update", "updateWithIn24Hours":
 			permissionsMap["isEdit"] = true
-		case "delete":
+		case "delete", "deleteWithIn24Hours":
 			permissionsMap["isDelete"] = true
 		case "export":
 			permissionsMap["isDelete"] = true

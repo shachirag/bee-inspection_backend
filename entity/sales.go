@@ -71,11 +71,11 @@ type Customer struct {
 }
 
 type User struct {
-	Id        string `json:"id" bson:"id"`
-	FirstName string `json:"firstName" bson:"firstName"`
-	LastName  string `json:"lastName" bson:"lastName"`
-	TspId     *int64 `json:"tspId" bson:"tspId"`
-	Role      string `json:"role" bson:"role"`
+	Id        primitive.ObjectID `json:"id" bson:"id"`
+	FirstName string             `json:"firstName" bson:"firstName"`
+	LastName  string             `json:"lastName" bson:"lastName"`
+	TspId     *int64             `json:"tspId" bson:"tspId"`
+	Role      string             `json:"role" bson:"role"`
 }
 
 type Plan struct {

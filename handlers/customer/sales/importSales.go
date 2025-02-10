@@ -407,7 +407,7 @@ func ImportSales(c *fiber.Ctx) error {
 				Address:   customerAddress,
 			},
 			User: entity.User{
-				Id:        middlewareData.Id.Hex(),
+				Id:        middlewareData.Id,
 				FirstName: userFirstName,
 				LastName:  userLastName,
 				TspId:     &storeData.TspId,

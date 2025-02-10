@@ -3,6 +3,8 @@ package incidentsHandlers
 import (
 	"tbvAssistant/database"
 	incident "tbvAssistant/dto/admin/incidents"
+	"tbvAssistant/dto/middleware"
+	"tbvAssistant/entity"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -27,6 +29,8 @@ func UpdateIncident(c *fiber.Ctx) error {
 		incidentColl = database.GetCollection("incident")
 		data         incident.UpdateIncidentReqDto
 	)
+
+	middlewareData := middleware.GetMiddlewareData(c)
 
 	err := c.BodyParser(&data)
 	if err != nil {
@@ -53,6 +57,24 @@ func UpdateIncident(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{"_id": id}
+
+	if middlewareData.Role == "storeAssociate" {
+		var incidentData entity.IncidentEntity
+		err = database.GetCollection("incident").FindOne(ctx, filter).Decode(&incidentData)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "Failed to fetch incident: " + err.Error(),
+			})
+		}
+
+		if incidentData.UserId != middlewareData.Id {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "You cannot edit this incident because you did not create it.",
+			})
+		}
+	}
 
 	update := bson.M{
 		"$set": bson.M{

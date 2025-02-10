@@ -129,7 +129,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 		autoPayMap[salesData.Autopay] = struct{}{}
 		idVeriffMap[salesData.IdVerify] = struct{}{}
 		firstPaymentMap[salesData.Monthly] = struct{}{}
-		repNameMap[salesData.User.Id] = salesData.User.FirstName + " " + salesData.User.LastName
+		repNameMap[salesData.User.Id.Hex()] = salesData.User.FirstName + " " + salesData.User.LastName
 	}
 
 	customResponse := GetSalesCustomResponse{}

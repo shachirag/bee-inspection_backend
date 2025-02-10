@@ -83,6 +83,27 @@ func EditSalesChirag(c *fiber.Ctx) error {
 		})
 	}
 
+	if middlewareData.Role == "storeAssociate" {
+		saleFilter := bson.M{
+			"saleId": saleId,
+		}
+		var saleData entity.SalesEntity
+		err = database.GetCollection("sale").FindOne(ctx, saleFilter).Decode(&saleData)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "Failed to fetch sale: " + err.Error(),
+			})
+		}
+
+		if saleData.User.Id != middlewareData.Id {
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "You cannot edit this sale because you did not create it.",
+			})
+		}
+	}
+
 	displayedDate, err := time.Parse("02-01-2006", data.DisplayDate)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
@@ -197,7 +218,7 @@ func EditSalesChirag(c *fiber.Ctx) error {
 				DisplayedDate: displayedDate,
 				VpOrderNumber: sale.VpOrderNumber,
 				User: entity.User{
-					Id:        middlewareData.Id.Hex(),
+					Id:        middlewareData.Id,
 					FirstName: userFirstName,
 					LastName:  userLastName,
 					TspId:     &storeData.TspId,

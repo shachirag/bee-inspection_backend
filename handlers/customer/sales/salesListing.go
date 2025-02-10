@@ -363,11 +363,18 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 
 		isEdit := permissions["isEdit"]
-
-		if isEdit && contains(user.Permissions.IncidentReport, "updateWithIn24Hours") {
+		if isEdit && contains(user.Permissions.Sales, "updateWithIn24Hours") {
 			duration := now.Sub(salesData.CreatedAt)
 			if duration.Hours() > 24 {
 				isEdit = false
+			}
+		}
+
+		isDelete := permissions["isDelete"]
+		if isDelete && contains(user.Permissions.Sales, "deleteWithIn24Hours") {
+			duration := now.Sub(salesData.CreatedAt)
+			if duration.Hours() > 24 {
+				isDelete = false
 			}
 		}
 
@@ -385,7 +392,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			IsEdit:       isEdit,
 			IsAdd:        permissions["isAdd"],
 			IsView:       permissions["isView"],
-			IsDelete:     permissions["isDelete"],
+			IsDelete:     isDelete,
 			IsExport:     permissions["isExport"],
 			DateTime:     salesData.DisplayedDate,
 			Number:       salesData.Number,
