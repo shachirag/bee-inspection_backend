@@ -1,7 +1,7 @@
 package config
 
 import (
-	_ "tbvAssistant/docs"
+	_ "bee_inspection/docs"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/swagger"
 )

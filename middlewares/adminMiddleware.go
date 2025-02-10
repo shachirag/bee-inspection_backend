@@ -1,7 +1,7 @@
 package middlewares
 
 import (
-	middleware "tbvAssistant/dto/middleware"
+	middleware "bee_inspection/dto/middleware"
 
 	"github.com/gofiber/fiber/v2"
 )

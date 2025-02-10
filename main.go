@@ -1,10 +1,10 @@
 package main
 
-import "tbvAssistant/app"
+import "bee_inspection/app"
 
-// @title TBV Assistant
+// @title Bee Inspection
 // @version 0.0.1
-// @description TBV Assistant Backend (in GoLang)
+// @description Bee Inspection Backend (in GoLang)
 // @contact.name Chirag Sharma
 // @license.name MIT
 // @host tc5hjpqmtm.us-east-1.awsapprunner.com

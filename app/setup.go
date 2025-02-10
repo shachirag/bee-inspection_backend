@@ -2,9 +2,9 @@ package app
 
 import (
 	"os"
-	"tbvAssistant/config"
-	"tbvAssistant/database"
-	"tbvAssistant/router"
+	"bee_inspection/config"
+	"bee_inspection/database"
+	"bee_inspection/router"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
