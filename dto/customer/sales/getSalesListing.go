@@ -42,6 +42,11 @@ type GetSalesRes struct {
 	PlanValue     float64            `json:"planValue" bson:"planValue"` //done
 	FirstPayment  float64            `json:"firstPayment" bson:"firstPayment"`
 	SaleId        string             `json:"saleId" bson:"saleId"`
+	IsAdd         bool               `json:"isAdd" bson:"isAdd"`
+	IsExport      bool               `json:"isExport" bson:"isExport"`
+	IsView        bool               `json:"isView" bson:"isView"`
+	IsDelete      bool               `json:"isDelete" bson:"isDelete"`
+	IsEdit        bool               `json:"isEdit" bson:"isEdit"`
 }
 
 type Store struct {

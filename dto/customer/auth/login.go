@@ -48,7 +48,7 @@ type MobileNumber struct {
 type Permissions struct {
 	IncidentReport       []string              `json:"incidentReport" bson:"incidentReport"`
 	Sales                []string              `json:"sales" bson:"sales"`
-	Calculator           CalculatorPermissions `json:"calculator" bson:"calculator"`
+	Calculator           []CalculatorPermissions `json:"calculator" bson:"calculator"`
 	CalculatorPermission []string              `json:"calculatorPermission" bson:"calculatorPermission"`
 	// Other          Other                 `json:"other" bson:"other"`
 }

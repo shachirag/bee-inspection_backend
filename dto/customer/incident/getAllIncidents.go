@@ -38,6 +38,8 @@ type GetIncidentsRes struct {
 	UploadMedia       []string           `json:"uploadMedia" bson:"uploadMedia"`
 	PasteScreenshots  []string           `json:"pasteScreenshots" bson:"pasteScreenshots"`
 	IsAdd             bool               `json:"isAdd" bson:"isAdd"`
+	IsExport          bool               `json:"isExport" bson:"isExport"`
+	IsView            bool               `json:"isView" bson:"isView"`
 	IsDelete          bool               `json:"isDelete" bson:"isDelete"`
 	IsEdit            bool               `json:"isEdit" bson:"isEdit"`
 }

@@ -315,28 +315,38 @@ func mapPermissions(entityPermissions *entity.Permissions) *customerAuth.Permiss
 		return nil
 	}
 
+	var calculatorPermissions []customerAuth.CalculatorPermissions
+	for _, permission := range entityPermissions.Calculator {
+		calculatorPermissions = append(calculatorPermissions, customerAuth.CalculatorPermissions{
+			Calculator: permission.Calculator,
+			Sheets:     mapSheetsDataDetail(permission.Sheets),
+		})
+	}
+
 	customerPermissions := customerAuth.Permissions{
 		IncidentReport: entityPermissions.IncidentReport,
 		Sales:          entityPermissions.Sales,
-		Calculator: customerAuth.CalculatorPermissions{
-			Calculator: entityPermissions.Calculator.Calculator,
-			Sheets:     mapSheetsData(entityPermissions.Calculator.Sheets),
-		},
-		CalculatorPermission: entityPermissions.CalculatorPermsission,
-		// Other: customerAuth.Other{
-		// 	Store:                 perm.Other.Store,
-		// 	MasterAgent:           perm.Other.MasterAgent,
-		// 	Dealer:                perm.Other.Dealer,
-		// 	District:              perm.Other.District,
-		// 	DistrictManager:       perm.Other.DistrictManager,
-		// 	StoreManager:          perm.Other.StoreManager,
-		// 	StoreAssociateManager: perm.Other.StoreAssociateManager,
-		// 	StoreAssociate:        perm.Other.StoreAssociate,
-		// 	Operations:            perm.Other.Operations,
-		// },
+		Calculator:     calculatorPermissions,
 	}
 	return &customerPermissions
 }
+
+
+func mapSheetsDataDetail(input *[]entity.SheetsData) *[]customerAuth.SheetsData {
+	if input == nil {
+		return nil
+	}
+
+	result := make([]customerAuth.SheetsData, len(*input))
+	for i, sheet := range *input {
+		result[i] = customerAuth.SheetsData{
+			SheetNumber: sheet.SheetNumber,
+			SheetId:     sheet.SheetId,
+		}
+	}
+	return &result
+}
+
 
 func mapSheetsData(input *[]entity.SheetsData) *[]customerAuth.SheetsData {
 	if input == nil {

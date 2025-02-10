@@ -71,9 +71,9 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	storeId := c.Query("storeId", "")
 	storeObjId, err := primitive.ObjectIDFromHex(storeId)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"status":  false,
-			"message": "Failed to convert objectId",
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesPaginationRes{
+			Status:  false,
+			Message: "failed to convert ObjectId",
 		})
 	}
 
@@ -350,6 +350,8 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		SalesRes:    []sales.GetSalesRes{},
 	}
 
+	permissions := getUserPermissions(user.Permissions.Sales)
+	now := time.Now().UTC()
 	for cursor.Next(ctx) {
 		var salesData entity.SalesEntity
 		err := cursor.Decode(&salesData)
@@ -358,6 +360,15 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 				Status:  false,
 				Message: "Failed to decode sales data: " + err.Error(),
 			})
+		}
+
+		isEdit := permissions["isEdit"]
+
+		if isEdit && contains(user.Permissions.IncidentReport, "updateWithIn24Hours") {
+			duration := now.Sub(salesData.CreatedAt)
+			if duration.Hours() > 24 {
+				isEdit = false
+			}
 		}
 
 		salesRes := sales.GetSalesRes{
@@ -371,6 +382,11 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			},
 			RepName:      salesData.User.FirstName + " " + salesData.User.LastName,
 			RepId:        "",
+			IsEdit:       isEdit,
+			IsAdd:        permissions["isAdd"],
+			IsView:       permissions["isView"],
+			IsDelete:     permissions["isDelete"],
+			IsExport:     permissions["isExport"],
 			DateTime:     salesData.DisplayedDate,
 			Number:       salesData.Number,
 			ModelSku:     salesData.ModelSku.CommonName,
@@ -407,6 +423,41 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		Data:    response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)
+}
+
+func getUserPermissions(userPermissions []string) map[string]bool {
+	permissionsMap := map[string]bool{
+		"isView":   false,
+		"isAdd":    false,
+		"isEdit":   false,
+		"isDelete": false,
+		"isExport": false,
+	}
+
+	for _, perm := range userPermissions {
+		switch perm {
+		case "view":
+			permissionsMap["isView"] = true
+		case "create":
+			permissionsMap["isAdd"] = true
+		case "update", "updateWithIn24Hours":
+			permissionsMap["isEdit"] = true
+		case "delete":
+			permissionsMap["isDelete"] = true
+		case "isExport":
+			permissionsMap["isExport"] = true
+		}
+	}
+	return permissionsMap
+}
+
+func contains(slice []string, item string) bool {
+	for _, v := range slice {
+		if v == item {
+			return true
+		}
+	}
+	return false
 }
 
 func parseDate(dateStr string) (time.Time, error) {

@@ -308,23 +308,24 @@ func ListingDetail(c *fiber.Ctx) error {
 		DataRes: customerRes,
 	})
 }
-
 func mapPermissionsDetail(entityPermissions *entity.Permissions) *commonApis.Permissions {
 	if entityPermissions == nil {
 		return nil
 	}
 
-	var customerPermissions commonApis.Permissions
-	customerPermissions = commonApis.Permissions{
-		IncidentReport:       entityPermissions.IncidentReport,
-		Sales:                entityPermissions.Sales,
-		CalculatorPermission: entityPermissions.CalculatorPermsission,
-		Calculator: commonApis.CalculatorPermissions{
-			Calculator: entityPermissions.Calculator.Calculator,
-			Sheets:     mapSheetsDataDetail(entityPermissions.Calculator.Sheets),
-		},
+	var calculatorPermissions []commonApis.CalculatorPermissions
+	for _, permission := range entityPermissions.Calculator {
+		calculatorPermissions = append(calculatorPermissions, commonApis.CalculatorPermissions{
+			Calculator: permission.Calculator,                
+			Sheets:     mapSheetsDataDetail(permission.Sheets),
+		})
 	}
-	return &customerPermissions
+
+	return &commonApis.Permissions{
+		IncidentReport: entityPermissions.IncidentReport,
+		Sales:          entityPermissions.Sales,
+		Calculator:     calculatorPermissions,
+	}
 }
 
 func mapSheetsDataDetail(input *[]entity.SheetsData) *[]commonApis.SheetsData {

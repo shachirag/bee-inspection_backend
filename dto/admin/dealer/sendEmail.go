@@ -16,9 +16,9 @@ type SendEmailUserReqDto struct {
 }
 
 type Permissions struct {
-	IncidentReport []string              `json:"incidentReport" bson:"incidentReport"`
-	Sales          []string              `json:"sales" bson:"sales"`
-	Calculator     CalculatorPermissions `json:"calculator" bson:"calculator"`
+	IncidentReport []string                `json:"incidentReport" bson:"incidentReport"`
+	Sales          []string                `json:"sales" bson:"sales"`
+	Calculator     []CalculatorPermissions `json:"calculator" bson:"calculator"`
 }
 
 type CalculatorPermissions struct {

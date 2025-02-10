@@ -74,9 +74,8 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	switch data.Role {
 	case "dealer":
 		defaultPermissions := entity.Permissions{
-			IncidentReport:        []string{"create", "update", "view", "delete", "export"},
-			Sales:                 []string{"create", "update", "view", "delete"},
-			CalculatorPermsission: []string{"view"},
+			IncidentReport: []string{"create", "update", "view", "delete", "export"},
+			Sales:          []string{"create", "update", "view", "delete"},
 		}
 		roleShortName = "DLA"
 		newEntity = entity.VeryUserEntity{
@@ -99,9 +98,8 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 		}
 	case "masterAgent":
 		defaultPermissions := entity.Permissions{
-			IncidentReport:        []string{"view"},
-			Sales:                 []string{"view"},
-			CalculatorPermsission: []string{"view"},
+			IncidentReport: []string{"view"},
+			Sales:          []string{"view"},
 		}
 		roleShortName = "MA"
 		newEntity = entity.VeryUserEntity{

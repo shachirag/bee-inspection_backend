@@ -8,6 +8,7 @@ import (
 	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils/dataAccess"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -36,9 +37,11 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 	storeId := c.Query("storeId", "")
 	incidentType := c.Query("incidentType", "")
 
+	middlewareData := middleware.GetMiddlewareData(c)
+
 	var storeObjId primitive.ObjectID
+	var err error
 	if storeId != "" {
-		var err error
 		storeObjId, err = primitive.ObjectIDFromHex(storeId)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
@@ -48,7 +51,20 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	middlewareData := middleware.GetMiddlewareData(c)
+	userFilter := bson.M{
+		"_id": middlewareData.Id,
+	}
+
+	var userData entity.VeryUserEntity
+	err = database.GetCollection("user").FindOne(ctx, userFilter).Decode(&userData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+			Status:  false,
+			Message: "Failed to fetch user: " + err.Error(),
+		})
+	}
+
+	permissions := getUserPermissions(userData.Permissions.IncidentReport)
 
 	incidentColl := database.GetCollection("incident")
 
@@ -109,7 +125,6 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		incidents = append(incidents, incidentData)
 	}
 
-	// Fetch User Details
 	userDetails := make(map[primitive.ObjectID]entity.VeryUserEntity)
 	if len(userIds) > 0 {
 		userDetails, err = dataAccess.FetchUserDetails(userIds)
@@ -121,7 +136,6 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	// Fetch Store Details
 	storeDetails := make(map[primitive.ObjectID]entity.VeryNewStoreEntity)
 	if len(storeIds) > 0 {
 		storeColl := database.GetCollection("store")
@@ -142,8 +156,16 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	// Map Data to Response
+	now := time.Now().UTC()
 	for _, incidentData := range incidents {
+		isEdit := permissions["isEdit"]
+
+		if isEdit && contains(userData.Permissions.IncidentReport, "updateWithIn24Hours") {
+			duration := now.Sub(incidentData.CreatedAt)
+			if duration.Hours() > 24 {
+				isEdit = false
+			}
+		}
 		incidentRes := incident.GetIncidentsRes{
 			Id:               incidentData.Id,
 			Inc:              incidentData.IncidentId,
@@ -153,13 +175,17 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 			LongDesc:         incidentData.LongDescription,
 			Sim:              incidentData.Sim,
 			Esn:              incidentData.Esn,
+			IsAdd:            permissions["isAdd"],
+			IsView:           permissions["isView"],
+			IsDelete:         permissions["isDelete"],
+			IsExport:         permissions["isExport"],
+			IsEdit:           isEdit,
 			UploadMedia:      incidentData.UploadMedia,
 			PasteScreenshots: incidentData.PasteScreenshots,
 			Brand:            incidentData.Brand,
 			Phone:            incidentData.Number,
 		}
 
-		// Add User Details
 		if user, exists := userDetails[incidentData.UserId]; exists {
 			var zipCode *string
 			submittedBy := ""
@@ -190,7 +216,6 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 			incidentRes.SubmittedBy = submittedBy
 		}
 
-		// Add Store Details
 		if store, exists := storeDetails[incidentData.StoreId]; exists {
 			incidentRes.Store = incident.Store{
 				Id:        store.Id,
@@ -201,7 +226,6 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		response.IncidentsRes = append(response.IncidentsRes, incidentRes)
 	}
 
-	// Get Total Count
 	totalCount, err := incidentColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
@@ -219,4 +243,39 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		Data:    response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)
+}
+
+func getUserPermissions(userPermissions []string) map[string]bool {
+	permissionsMap := map[string]bool{
+		"isView":   false,
+		"isAdd":    false,
+		"isEdit":   false,
+		"isDelete": false,
+		"isExport": false,
+	}
+
+	for _, perm := range userPermissions {
+		switch perm {
+		case "view":
+			permissionsMap["isView"] = true
+		case "create":
+			permissionsMap["isAdd"] = true
+		case "update", "updateWithIn24Hours":
+			permissionsMap["isEdit"] = true
+		case "delete":
+			permissionsMap["isDelete"] = true
+		case "export":
+			permissionsMap["isDelete"] = true
+		}
+	}
+	return permissionsMap
+}
+
+func contains(slice []string, item string) bool {
+	for _, v := range slice {
+		if v == item {
+			return true
+		}
+	}
+	return false
 }

@@ -51,23 +51,9 @@ type DistrictStores struct {
 }
 
 type Permissions struct {
-	IncidentReport        []string              `json:"incidentReports" bson:"incidentReports"`
-	Sales                 []string              `json:"sales" bson:"sales"`
-	CalculatorPermsission []string              `json:"calculatorPermsission" bson:"calculatorPermsission"`
-	Calculator            CalculatorPermissions `json:"calculator" bson:"calculator"`
-	// Other                 Other                 `json:"other" bson:"other"`
-}
-
-type Other struct {
-	Store                 []string `json:"store" bson:"store"`
-	MasterAgent           []string `json:"masterAgent" bson:"masterAgent"`
-	Dealer                []string `json:"dealer" bson:"dealer"`
-	District              []string `json:"district" bson:"district"`
-	DistrictManager       []string `json:"districtManager" bson:"districtManager"`
-	StoreManager          []string `json:"storeManager" bson:"storeManager"`
-	StoreAssociateManager []string `json:"storeAssociateManager" bson:"storeAssociateManager"`
-	StoreAssociate        []string `json:"storeAssociate" bson:"storeAssociate"`
-	Operations            []string `json:"operations" bson:"operations"`
+	IncidentReport []string                `json:"incidentReports" bson:"incidentReports"`
+	Sales          []string                `json:"sales" bson:"sales"`
+	Calculator     []CalculatorPermissions `json:"calculator" bson:"calculator"`
 }
 
 type CalculatorPermissions struct {

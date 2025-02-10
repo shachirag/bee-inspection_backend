@@ -229,15 +229,36 @@ func mapPermissions(input *dealer.Permissions) *entity.Permissions {
 	if input == nil {
 		return nil
 	}
+
+	var calculatorPermissions []entity.CalculatorPermissions
+	for _, permission := range input.Calculator {
+		calculatorPermissions = append(calculatorPermissions, entity.CalculatorPermissions{
+			Calculator: permission.Calculator,
+			Sheets:     mapSheetsDataDetailReq(permission.Sheets),
+		})
+	}
+
 	return &entity.Permissions{
 		IncidentReport: input.IncidentReport,
 		Sales:          input.Sales,
-		Calculator: entity.CalculatorPermissions{
-			Calculator: input.Calculator.Calculator,
-			Sheets:     mapSheetsData(input.Calculator.Sheets),
-		},
+		Calculator:     calculatorPermissions,
 	}
 
+}
+
+func mapSheetsDataDetailReq(input *[]dealer.SheetsData) *[]entity.SheetsData {
+	if input == nil {
+		return nil
+	}
+
+	result := make([]entity.SheetsData, len(*input))
+	for i, sheet := range *input {
+		result[i] = entity.SheetsData{
+			SheetNumber: sheet.SheetNumber,
+			SheetId:     sheet.SheetId,
+		}
+	}
+	return &result
 }
 
 func mapSheetsData(input *[]dealer.SheetsData) *[]entity.SheetsData {
