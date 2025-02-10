@@ -318,7 +318,7 @@ func mapPermissions(entityPermissions *entity.Permissions) *customerAuth.Permiss
 	var calculatorPermissions []customerAuth.CalculatorPermissions
 	for _, permission := range entityPermissions.Calculator {
 		calculatorPermissions = append(calculatorPermissions, customerAuth.CalculatorPermissions{
-			Calculator: permission.Calculator,
+			Calculator: permission.CalculatorPerm,
 			Sheets:     mapSheetsDataDetail(permission.Sheets),
 		})
 	}

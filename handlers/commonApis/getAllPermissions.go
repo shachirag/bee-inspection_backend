@@ -70,9 +70,17 @@ func mapPermissionsToResponse(role string, permissionsData entity.PermissionsMis
 }
 
 func convertPermissions(permissions entity.AllPermissions) dealer.AllPermissions {
-	var convertedPermissions dealer.AllPermissions
-	convertedPermissions = dealer.AllPermissions{
-		Calculator:     permissions.Calculator,
+
+	var calculatorPermissions []dealer.CalculatorData
+	for _, permission := range permissions.Calculator {
+		calculatorPermissions = append(calculatorPermissions, dealer.CalculatorData{
+			Calculator: permission.Calculator,
+			Sheets:     mapSheetsDataDetailRes(permission.Sheets),
+		})
+	}
+
+	convertedPermissions := dealer.AllPermissions{
+		Calculator:     calculatorPermissions,
 		IncidentReport: permissions.IncidentReports,
 		Sales:          permissions.Sales,
 	}
@@ -80,12 +88,35 @@ func convertPermissions(permissions entity.AllPermissions) dealer.AllPermissions
 	return convertedPermissions
 }
 
+func mapSheetsDataDetailRes(input *[]entity.SheetsData) *[]dealer.SheetsData {
+	if input == nil {
+		return nil
+	}
+
+	result := make([]dealer.SheetsData, len(*input))
+	for i, sheet := range *input {
+		result[i] = dealer.SheetsData{
+			SheetNumber: sheet.SheetNumber,
+			SheetId:     sheet.SheetId,
+		}
+	}
+	return &result
+}
+
 func convertDefaultPermissions(permissions entity.AllPermissions) dealer.AllPermissions {
-	var convertedPermissions dealer.AllPermissions
-	convertedPermissions = dealer.AllPermissions{
+
+	var calculatorPermissions []dealer.CalculatorData
+	for _, permission := range permissions.Calculator {
+		calculatorPermissions = append(calculatorPermissions, dealer.CalculatorData{
+			Calculator: permission.Calculator,
+			Sheets:     mapSheetsDataDetailRes(permission.Sheets),
+		})
+	}
+
+	convertedPermissions := dealer.AllPermissions{
 		IncidentReport: permissions.IncidentReports,
 		Sales:          permissions.Sales,
-		Calculator:     permissions.Calculator,
+		Calculator:     calculatorPermissions,
 	}
 	return convertedPermissions
 }

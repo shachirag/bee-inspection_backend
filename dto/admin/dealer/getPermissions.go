@@ -12,7 +12,12 @@ type PermissionsResponse struct {
 }
 
 type AllPermissions struct {
-	Calculator     string   `json:"calculator" bson:"calculator"`
-	IncidentReport []string `json:"incidentReport" bson:"incidentReport"`
-	Sales          []string `json:"sales" bson:"sales"`
+	Calculator     []CalculatorData `json:"calculator" bson:"calculator"`
+	IncidentReport []string         `json:"incidentReport" bson:"incidentReport"`
+	Sales          []string         `json:"sales" bson:"sales"`
+}
+
+type CalculatorData struct {
+	Calculator string        `json:"calculator" bson:"calculator"`
+	Sheets     *[]SheetsData `json:"sheets" bson:"sheets"`
 }

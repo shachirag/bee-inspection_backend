@@ -13,9 +13,14 @@ type PermissionsMisc struct {
 }
 
 type AllPermissions struct {
-	IncidentReports []string `json:"incidentReports" bson:"incidentReports"`
-	Sales           []string `json:"sales" bson:"sales"`
-	Calculator      string   `json:"calculator" bson:"calculator"`
+	IncidentReports []string         `json:"incidentReports" bson:"incidentReports"`
+	Sales           []string         `json:"sales" bson:"sales"`
+	Calculator      []CalculatorData `json:"calculator" bson:"calculator"`
+}
+
+type CalculatorData struct {
+	Calculator string        `json:"calculatorPerm" bson:"calculatorPerm"`
+	Sheets     *[]SheetsData `json:"sheets" bson:"sheets"`
 }
 
 // type DefaultPermissions struct {

@@ -17,7 +17,7 @@ func UpdateDealerPermissions(c *fiber.Ctx) error {
 	)
 
 	filter := bson.M{
-		"role": "masterAgent",
+		"role": "admin",
 	}
 
 	cursor, err := tempColl.Find(ctx, filter)
@@ -44,15 +44,24 @@ func UpdateDealerPermissions(c *fiber.Ctx) error {
 		})
 	}
 
-	// defaultPermissions := bson.M{
-	// 	"incidentReports":      []string{"create", "update", "view", "delete", "export"},
-	// 	"sales":                []string{"create", "update", "view", "delete"},
-	// }
-
 	defaultPermissions := bson.M{
-		"incidentReports":      []string{"view"},
-		"sales":                []string{"create"},
-		"calculatorPermission": []string{"view"},
+		"incidentReports": []string{"create", "update", "view", "delete", "export"},
+		"sales":           []string{"create", "update", "view", "delete"},
+		// "calculator": []bson.M{
+		// 	{
+		// 		"calculatorPerm": "view",
+		// 		"sheets": []bson.M{
+		// 			{
+		// 				"sheetNumber": "C",
+		// 				"sheetId":     "1l64xirJ-jHV4Q-szgjQAGNCxf4WfWBVXQ5oW-beup4E",
+		// 			},
+		// 			{
+		// 				"sheetNumber": "C",
+		// 				"sheetId":     "1l64xirJ-jHV4Q-szgjQAGNCxf4WfWBVXQ5oW-beup4E",
+		// 			},
+		// 		},
+		// 	},
+		// },
 	}
 
 	var bulkUpdates []mongo.WriteModel
