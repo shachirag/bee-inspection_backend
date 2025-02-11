@@ -20,6 +20,40 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/get-postalCode": {
+            "get": {
+                "description": "Fetch postalCode\nFetch postalCode",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "home"
+                ],
+                "summary": "Get postalCode",
+                "parameters": [
+                    {
+                        "description": "get postalCode",
+                        "name": "user",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/home.GetPostalCodeReqReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/home.GetPostalCodeResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/user/forgot-password": {
             "post": {
                 "description": "Forgot Password",
@@ -76,7 +110,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "add fitnessCenter",
+                        "description": "add default value",
                         "name": "user",
                         "in": "body",
                         "required": true,
@@ -730,6 +764,31 @@ const docTemplate = `{
                 }
             }
         },
+        "home.GetPostalCodeReqReqDto": {
+            "type": "object",
+            "properties": {
+                "lat": {
+                    "type": "number"
+                },
+                "lng": {
+                    "type": "number"
+                }
+            }
+        },
+        "home.GetPostalCodeResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/home.PlaceDetailsResDto"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "home.Harvest": {
             "type": "object",
             "properties": {
@@ -780,6 +839,14 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "haveBeeltleTrapChanged": {
+                    "type": "string"
+                }
+            }
+        },
+        "home.PlaceDetailsResDto": {
+            "type": "object",
+            "properties": {
+                "pinCode": {
                     "type": "string"
                 }
             }

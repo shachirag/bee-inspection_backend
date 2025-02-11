@@ -23,7 +23,7 @@ var ctx = context.Background()
 //
 //	@Param Authorization header	string true	"Authentication header"
 //
-// @Param user body home.AddDefaultValueReqDto true "add fitnessCenter"
+// @Param user body home.AddDefaultValueReqDto true "add default value"
 // @Produce json
 // @Success 200 {object} home.AddDefaultValueResDto
 // @Router /user/home/add-default-values [post]
