@@ -20,7 +20,7 @@ import (
 // @Param customer body users.ChangeUserPasswordReqDto true "Change password of user"
 // @Produce json
 // @Success 200 {object} users.SignupResponseDto
-// @Router /user/change-password [put]
+// @Router /user/profile/change-password [put]
 func ChangeUserPassword(c *fiber.Ctx) error {
 
 	var (

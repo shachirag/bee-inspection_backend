@@ -21,7 +21,7 @@ import (
 // @Param customer body users.EditUserReqDto true "Update data of customer"
 // @Produce json
 // @Success 200 {object} users.UserPasswordResDto
-// @Router /user/update-user-data [put]
+// @Router /user/profile/update-user-data [put]
 func UpdateUserData(c *fiber.Ctx) error {
 
 	var (

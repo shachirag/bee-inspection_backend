@@ -5,6 +5,7 @@ import (
 
 	"bee_inspection/handlers"
 	usersHandlers "bee_inspection/handlers/user/authentication"
+	homeHandlers "bee_inspection/handlers/user/home"
 	"bee_inspection/middlewares"
 
 	"github.com/gofiber/fiber/v2"
@@ -29,8 +30,17 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	user.Post("/resend-otp", usersHandlers.ResendOTP)
 	user.Post("/signup-user", usersHandlers.SignupUser)
 	user.Post("/verify-otp-for-signup", usersHandlers.VerifyOtpForSignup)
-	user.Put("/change-password", usersHandlers.ChangeUserPassword)
-	user.Post("/get-user-data", jwt, usersHandlers.GetUserByID)
-	user.Post("/update-user-image", jwt, usersHandlers.UpdateImage)
-	user.Put("/update-user-data", jwt, usersHandlers.UpdateUserData)
+
+	profile := user.Group("/profile")
+	profile.Use(jwt)
+	profile.Put("/change-password", usersHandlers.ChangeUserPassword)
+	profile.Post("/get-user-data", usersHandlers.GetUserByID)
+	profile.Post("/update-user-image", usersHandlers.UpdateImage)
+	profile.Put("/update-user-data", usersHandlers.UpdateUserData)
+
+	home := user.Group("/home")
+	home.Use(jwt)
+	home.Post("/add-default-values", homeHandlers.AddDefaultValues)
+	home.Post("/add-inspection", homeHandlers.AddInspection)
+	home.Get("/get-default-Values", homeHandlers.GetDefaultValues)
 }

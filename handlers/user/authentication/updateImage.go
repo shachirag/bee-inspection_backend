@@ -25,7 +25,7 @@ import (
 // @Param image formData file false "admin profile image"
 // @Produce json
 // @Success 200 {object} users.UserPasswordResDto
-// @Router /user/update-user-image [put]
+// @Router /user/profile/update-user-image [put]
 func UpdateImage(c *fiber.Ctx) error {
 	var (
 		userColl = database.GetCollection("user")

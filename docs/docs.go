@@ -20,7 +20,222 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/user/change-password": {
+        "/user/forgot-password": {
+            "post": {
+                "description": "Forgot Password",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Forgot Password",
+                "parameters": [
+                    {
+                        "description": "forgot password for user",
+                        "name": "user",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userAuth.CustomerForgotPasswordReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userAuth.UserPasswordResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/home/add-default-values": {
+            "post": {
+                "description": "Add Incident",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "home"
+                ],
+                "summary": "Add default value",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add fitnessCenter",
+                        "name": "user",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/home.AddDefaultValueReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/home.AddDefaultValueResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/home/add-inspection": {
+            "post": {
+                "description": "Add inspection",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "home"
+                ],
+                "summary": "Add inspection",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "disseaseAssessmentImage image",
+                        "name": "disseaseAssessmentImage",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "hiveKeeperImage image",
+                        "name": "hiveKeeperImage",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "generalHivHealthImage image",
+                        "name": "generalHivHealthImage",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "additionalImage image",
+                        "name": "additionalImage",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "hiveMaintenanceharvestImage image",
+                        "name": "hiveMaintenanceharvestImage",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "hiveMaintenanceHarvestImage image",
+                        "name": "hiveMaintenanceHarvestImage",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/home.AddInspectionResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/home/get-default-Values": {
+            "get": {
+                "description": "Fetch default Values\nFetch default Values",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "home"
+                ],
+                "summary": "Get default Values",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/home.GetDefaultValueResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/login": {
+            "post": {
+                "description": "Login Customer",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Login Customer",
+                "parameters": [
+                    {
+                        "description": "login user",
+                        "name": "user",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userAuth.LoginUserReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userAuth.LoginUserResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/profile/change-password": {
             "put": {
                 "description": "change user Password",
                 "consumes": [
@@ -61,41 +276,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/user/forgot-password": {
-            "post": {
-                "description": "Forgot Password",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "user"
-                ],
-                "summary": "Forgot Password",
-                "parameters": [
-                    {
-                        "description": "forgot password for user",
-                        "name": "user",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/userAuth.CustomerForgotPasswordReqDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/userAuth.UserPasswordResDto"
-                        }
-                    }
-                }
-            }
-        },
-        "/user/get-user-data": {
+        "/user/profile/get-user-data": {
             "get": {
                 "description": "Fetch User Details By ID\nGet User by ID",
                 "consumes": [
@@ -127,11 +308,11 @@ const docTemplate = `{
                 }
             }
         },
-        "/user/login": {
-            "post": {
-                "description": "Login Customer",
+        "/user/profile/update-user-data": {
+            "put": {
+                "description": "Update Customer",
                 "consumes": [
-                    "application/json"
+                    "multipart/form-data"
                 ],
                 "produces": [
                     "application/json"
@@ -139,15 +320,22 @@ const docTemplate = `{
                 "tags": [
                     "user"
                 ],
-                "summary": "Login Customer",
+                "summary": "Update Customer",
                 "parameters": [
                     {
-                        "description": "login user",
-                        "name": "user",
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Update data of customer",
+                        "name": "customer",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/userAuth.LoginUserReqDto"
+                            "$ref": "#/definitions/userAuth.EditUserReqDto"
                         }
                     }
                 ],
@@ -155,7 +343,54 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/userAuth.LoginUserResDto"
+                            "$ref": "#/definitions/userAuth.UserPasswordResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/profile/update-user-image": {
+            "put": {
+                "description": "Update Image",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Update Image",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Update data of admin",
+                        "name": "user",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userAuth.UpdateUserImageReqDto"
+                        }
+                    },
+                    {
+                        "type": "file",
+                        "description": "admin profile image",
+                        "name": "image",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userAuth.UserPasswordResDto"
                         }
                     }
                 }
@@ -260,94 +495,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/user/update-user-data": {
-            "put": {
-                "description": "Update Customer",
-                "consumes": [
-                    "multipart/form-data"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "user"
-                ],
-                "summary": "Update Customer",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authentication header",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    },
-                    {
-                        "description": "Update data of customer",
-                        "name": "customer",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/userAuth.EditUserReqDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/userAuth.UserPasswordResDto"
-                        }
-                    }
-                }
-            }
-        },
-        "/user/update-user-image": {
-            "put": {
-                "description": "Update Image",
-                "consumes": [
-                    "multipart/form-data"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "user"
-                ],
-                "summary": "Update Image",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authentication header",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    },
-                    {
-                        "description": "Update data of admin",
-                        "name": "user",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/userAuth.UpdateUserImageReqDto"
-                        }
-                    },
-                    {
-                        "type": "file",
-                        "description": "admin profile image",
-                        "name": "image",
-                        "in": "formData"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/userAuth.UserPasswordResDto"
-                        }
-                    }
-                }
-            }
-        },
         "/user/verify-otp": {
             "post": {
                 "description": "Verify the entered 6 digit OTP",
@@ -418,6 +565,225 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "home.AddDefaultValueReqDto": {
+            "type": "object",
+            "properties": {
+                "apairyName": {
+                    "type": "string"
+                },
+                "beekeeperInspector": {
+                    "type": "string"
+                },
+                "hiveIdentifier": {
+                    "type": "string"
+                },
+                "registrationNumber": {
+                    "type": "string"
+                }
+            }
+        },
+        "home.AddDefaultValueResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "home.AddInspectionResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "home.Additional": {
+            "type": "object",
+            "properties": {
+                "comment": {
+                    "type": "string"
+                }
+            }
+        },
+        "home.DefaultValueRes": {
+            "type": "object",
+            "properties": {
+                "apairyName": {
+                    "type": "string"
+                },
+                "beekeeperInspector": {
+                    "type": "string"
+                },
+                "hiveIdentifier": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "registrationNumber": {
+                    "type": "string"
+                }
+            }
+        },
+        "home.DiseaseAssessment": {
+            "type": "object",
+            "properties": {
+                "americanForlBrood": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "ants": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "chalkBrood": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "europeanForlBrood": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "mould": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "sacBrood": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "smallHiveBeetleAdultMoreThanTen": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "smallHiveBeetleLarve": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "swarmCells": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "unusualSmell": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "varroaMiteDetected": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "varroaMiteDetectionTestConducted": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                },
+                "waxMoth": {
+                    "$ref": "#/definitions/home.DiseaseInfo"
+                }
+            }
+        },
+        "home.DiseaseInfo": {
+            "type": "object",
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "home.GeneralHiveHealth": {
+            "type": "object",
+            "properties": {
+                "broodAmmount": {
+                    "type": "string"
+                },
+                "broodPattern": {
+                    "type": "string"
+                },
+                "foodStoreHoney": {
+                    "type": "string"
+                },
+                "foodStoryPollen": {
+                    "type": "string"
+                },
+                "noOfSupers": {
+                    "type": "integer"
+                },
+                "population": {
+                    "type": "string"
+                },
+                "queenLocation": {
+                    "type": "string"
+                },
+                "temperament": {
+                    "type": "string"
+                }
+            }
+        },
+        "home.GetDefaultValueResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/home.DefaultValueRes"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "home.Harvest": {
+            "type": "object",
+            "properties": {
+                "frameHarvested": {
+                    "type": "string"
+                }
+            }
+        },
+        "home.HiveKeeperDetails": {
+            "type": "object",
+            "properties": {
+                "apairyName": {
+                    "type": "string"
+                },
+                "beekeeperInspector": {
+                    "type": "string"
+                },
+                "dateTime": {
+                    "type": "string"
+                },
+                "hiveIdentifier": {
+                    "type": "string"
+                },
+                "registrationNumber": {
+                    "type": "string"
+                },
+                "temperature": {
+                    "type": "string"
+                },
+                "weather": {
+                    "type": "string"
+                }
+            }
+        },
+        "home.HiveMaintenance": {
+            "type": "object",
+            "properties": {
+                "additionalFeedingPollen": {
+                    "type": "string"
+                },
+                "additionalFeedingSugerWater": {
+                    "type": "string"
+                },
+                "broodFameCheck": {
+                    "type": "string"
+                },
+                "droneUncapping": {
+                    "type": "string"
+                },
+                "haveBeeltleTrapChanged": {
+                    "type": "string"
+                }
+            }
+        },
         "userAuth.AddUserReqDto": {
             "type": "object",
             "properties": {

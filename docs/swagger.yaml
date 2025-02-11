@@ -1,4 +1,146 @@
 definitions:
+  home.AddDefaultValueReqDto:
+    properties:
+      apairyName:
+        type: string
+      beekeeperInspector:
+        type: string
+      hiveIdentifier:
+        type: string
+      registrationNumber:
+        type: string
+    type: object
+  home.AddDefaultValueResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  home.AddInspectionResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  home.Additional:
+    properties:
+      comment:
+        type: string
+    type: object
+  home.DefaultValueRes:
+    properties:
+      apairyName:
+        type: string
+      beekeeperInspector:
+        type: string
+      hiveIdentifier:
+        type: string
+      id:
+        type: string
+      registrationNumber:
+        type: string
+    type: object
+  home.DiseaseAssessment:
+    properties:
+      americanForlBrood:
+        $ref: '#/definitions/home.DiseaseInfo'
+      ants:
+        $ref: '#/definitions/home.DiseaseInfo'
+      chalkBrood:
+        $ref: '#/definitions/home.DiseaseInfo'
+      europeanForlBrood:
+        $ref: '#/definitions/home.DiseaseInfo'
+      mould:
+        $ref: '#/definitions/home.DiseaseInfo'
+      sacBrood:
+        $ref: '#/definitions/home.DiseaseInfo'
+      smallHiveBeetleAdultMoreThanTen:
+        $ref: '#/definitions/home.DiseaseInfo'
+      smallHiveBeetleLarve:
+        $ref: '#/definitions/home.DiseaseInfo'
+      swarmCells:
+        $ref: '#/definitions/home.DiseaseInfo'
+      unusualSmell:
+        $ref: '#/definitions/home.DiseaseInfo'
+      varroaMiteDetected:
+        $ref: '#/definitions/home.DiseaseInfo'
+      varroaMiteDetectionTestConducted:
+        $ref: '#/definitions/home.DiseaseInfo'
+      waxMoth:
+        $ref: '#/definitions/home.DiseaseInfo'
+    type: object
+  home.DiseaseInfo:
+    properties:
+      color:
+        type: string
+      value:
+        type: string
+    type: object
+  home.GeneralHiveHealth:
+    properties:
+      broodAmmount:
+        type: string
+      broodPattern:
+        type: string
+      foodStoreHoney:
+        type: string
+      foodStoryPollen:
+        type: string
+      noOfSupers:
+        type: integer
+      population:
+        type: string
+      queenLocation:
+        type: string
+      temperament:
+        type: string
+    type: object
+  home.GetDefaultValueResDto:
+    properties:
+      data:
+        $ref: '#/definitions/home.DefaultValueRes'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  home.Harvest:
+    properties:
+      frameHarvested:
+        type: string
+    type: object
+  home.HiveKeeperDetails:
+    properties:
+      apairyName:
+        type: string
+      beekeeperInspector:
+        type: string
+      dateTime:
+        type: string
+      hiveIdentifier:
+        type: string
+      registrationNumber:
+        type: string
+      temperature:
+        type: string
+      weather:
+        type: string
+    type: object
+  home.HiveMaintenance:
+    properties:
+      additionalFeedingPollen:
+        type: string
+      additionalFeedingSugerWater:
+        type: string
+      broodFameCheck:
+        type: string
+      droneUncapping:
+        type: string
+      haveBeeltleTrapChanged:
+        type: string
+    type: object
   userAuth.AddUserReqDto:
     properties:
       email:
@@ -117,7 +259,152 @@ info:
   title: Bee Inspection
   version: 0.0.1
 paths:
-  /user/change-password:
+  /user/forgot-password:
+    post:
+      consumes:
+      - application/json
+      description: Forgot Password
+      parameters:
+      - description: forgot password for user
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/userAuth.CustomerForgotPasswordReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userAuth.UserPasswordResDto'
+      summary: Forgot Password
+      tags:
+      - user
+  /user/home/add-default-values:
+    post:
+      consumes:
+      - application/json
+      description: Add Incident
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add fitnessCenter
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/home.AddDefaultValueReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/home.AddDefaultValueResDto'
+      summary: Add default value
+      tags:
+      - home
+  /user/home/add-inspection:
+    post:
+      consumes:
+      - application/json
+      description: Add inspection
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: disseaseAssessmentImage image
+        in: formData
+        name: disseaseAssessmentImage
+        required: true
+        type: file
+      - description: hiveKeeperImage image
+        in: formData
+        name: hiveKeeperImage
+        required: true
+        type: file
+      - description: generalHivHealthImage image
+        in: formData
+        name: generalHivHealthImage
+        required: true
+        type: file
+      - description: additionalImage image
+        in: formData
+        name: additionalImage
+        required: true
+        type: file
+      - description: hiveMaintenanceharvestImage image
+        in: formData
+        name: hiveMaintenanceharvestImage
+        required: true
+        type: file
+      - description: hiveMaintenanceHarvestImage image
+        in: formData
+        name: hiveMaintenanceHarvestImage
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/home.AddInspectionResDto'
+      summary: Add inspection
+      tags:
+      - home
+  /user/home/get-default-Values:
+    get:
+      consumes:
+      - application/json
+      description: |-
+        Fetch default Values
+        Fetch default Values
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/home.GetDefaultValueResDto'
+      summary: Get default Values
+      tags:
+      - home
+  /user/login:
+    post:
+      consumes:
+      - application/json
+      description: Login Customer
+      parameters:
+      - description: login user
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/userAuth.LoginUserReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userAuth.LoginUserResDto'
+      summary: Login Customer
+      tags:
+      - user
+  /user/profile/change-password:
     put:
       consumes:
       - application/json
@@ -144,29 +431,7 @@ paths:
       summary: Change user Password
       tags:
       - user
-  /user/forgot-password:
-    post:
-      consumes:
-      - application/json
-      description: Forgot Password
-      parameters:
-      - description: forgot password for user
-        in: body
-        name: user
-        required: true
-        schema:
-          $ref: '#/definitions/userAuth.CustomerForgotPasswordReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/userAuth.UserPasswordResDto'
-      summary: Forgot Password
-      tags:
-      - user
-  /user/get-user-data:
+  /user/profile/get-user-data:
     get:
       consumes:
       - application/json
@@ -189,26 +454,62 @@ paths:
       summary: Get User by ID
       tags:
       - user
-  /user/login:
-    post:
+  /user/profile/update-user-data:
+    put:
       consumes:
-      - application/json
-      description: Login Customer
+      - multipart/form-data
+      description: Update Customer
       parameters:
-      - description: login user
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of customer
         in: body
-        name: user
+        name: customer
         required: true
         schema:
-          $ref: '#/definitions/userAuth.LoginUserReqDto'
+          $ref: '#/definitions/userAuth.EditUserReqDto'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/userAuth.LoginUserResDto'
-      summary: Login Customer
+            $ref: '#/definitions/userAuth.UserPasswordResDto'
+      summary: Update Customer
+      tags:
+      - user
+  /user/profile/update-user-image:
+    put:
+      consumes:
+      - multipart/form-data
+      description: Update Image
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of admin
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/userAuth.UpdateUserImageReqDto'
+      - description: admin profile image
+        in: formData
+        name: image
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userAuth.UserPasswordResDto'
+      summary: Update Image
       tags:
       - user
   /user/resend-otp:
@@ -274,64 +575,6 @@ paths:
           schema:
             $ref: '#/definitions/userAuth.UserPasswordResDto'
       summary: Signup user
-      tags:
-      - user
-  /user/update-user-data:
-    put:
-      consumes:
-      - multipart/form-data
-      description: Update Customer
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: Update data of customer
-        in: body
-        name: customer
-        required: true
-        schema:
-          $ref: '#/definitions/userAuth.EditUserReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/userAuth.UserPasswordResDto'
-      summary: Update Customer
-      tags:
-      - user
-  /user/update-user-image:
-    put:
-      consumes:
-      - multipart/form-data
-      description: Update Image
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: Update data of admin
-        in: body
-        name: user
-        required: true
-        schema:
-          $ref: '#/definitions/userAuth.UpdateUserImageReqDto'
-      - description: admin profile image
-        in: formData
-        name: image
-        type: file
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/userAuth.UserPasswordResDto'
-      summary: Update Image
       tags:
       - user
   /user/verify-otp:

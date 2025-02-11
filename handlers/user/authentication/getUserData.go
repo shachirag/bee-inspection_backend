@@ -21,7 +21,7 @@ import (
 //
 // @Produce json
 // @Success 200 {object} users.LoginUserResDto
-// @Router /user/get-user-data [get]
+// @Router /user/profile/get-user-data [get]
 func GetUserByID(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
