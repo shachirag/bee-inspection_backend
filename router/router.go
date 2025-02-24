@@ -33,14 +33,14 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	user.Post("/verify-otp-for-signup", usersHandlers.VerifyOtpForSignup)
 
 	profile := user.Group("/profile")
-	profile.Use(jwt)
+	profile.Use(jwt, middlewares.Data)
 	profile.Put("/change-password", usersHandlers.ChangeUserPassword)
-	profile.Post("/get-user-data", usersHandlers.GetUserByID)
+	profile.Get("/get-user-data", usersHandlers.GetUserByID)
 	profile.Post("/update-user-image", usersHandlers.UpdateImage)
 	profile.Put("/update-user-data", usersHandlers.UpdateUserData)
 
 	home := user.Group("/home")
-	home.Use(jwt)
+	home.Use(jwt, middlewares.Data)
 	home.Post("/add-default-values", homeHandlers.AddDefaultValues)
 	home.Post("/add-inspection", homeHandlers.AddInspection)
 	home.Get("/get-default-Values", homeHandlers.GetDefaultValues)
