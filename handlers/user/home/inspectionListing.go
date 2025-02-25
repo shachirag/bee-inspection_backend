@@ -1,226 +1,189 @@
 package homeHandlers
 
-// import (
-// 	"bee_inspection/database"
-// 	"bee_inspection/dto/user/home"
-// 	"bee_inspection/entity"
-// 	"math"
-// 	"strconv"
+import (
+	"bee_inspection/database"
+	"bee_inspection/dto/user/home"
+	"bee_inspection/entity"
+	"math"
+	"strconv"
 
-// 	"github.com/gofiber/fiber/v2"
-// 	"go.mongodb.org/mongo-driver/bson"
-// 	"go.mongodb.org/mongo-driver/bson/primitive"
-// 	"go.mongodb.org/mongo-driver/mongo"
-// 	"go.mongodb.org/mongo-driver/mongo/options"
-// )
+	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+)
 
-// // @Summary Fetch inspections
-// // @Description Fetch inspections
-// // @Tags user
-// // @Accept application/json
-// //
-// //	@Param Authorization header	string true	"Authentication header"
-// //
-// // @Param page query int false "Page no. to fetch the products for 1"
-// // @Param perPage query int false "Limit of products to fetch is 15"
-// // @Produce json
-// // @Success 200 {object} home.GetInspectionPaginationRes
-// // @Router /user/home/get-inspections [get]
-// func FetchAdminInspectionWithPagination(c *fiber.Ctx) error {
-// 	page, _ := strconv.Atoi(c.Query("page", "1"))
-// 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
-	
-// 	filter := bson.M{}
+// @Summary Fetch inspections
+// @Description Fetch inspections
+// @Tags user
+// @Accept application/json
+//
+//	@Param Authorization header	string true	"Authentication header"
+//
+// @Param page query int false "Page no. to fetch the products for 1"
+// @Param perPage query int false "Limit of products to fetch is 15"
+// @Produce json
+// @Success 200 {object} home.GetInspectionPaginationRes
+// @Router /user/home/get-inspections [get]
+func FetchAdminInspectionWithPagination(c *fiber.Ctx) error {
+	page, _ := strconv.Atoi(c.Query("page", "1"))
+	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
 
-// 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
-// 	skip := (page - 1) * limit
-// 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
+	filter := bson.M{
+		"isDeleted": false,
+	}
 
-// 	cursor, err := database.GetCollection("inspection").Find(ctx, filter, findOptions, sortOptions)
-// 	if err != nil {
-// 		if err == mongo.ErrNoDocuments {
-// 			return c.Status(fiber.StatusNotFound).JSON(home.GetInspectionPaginationRes{
-// 				Status:  false,
-// 				Message: "No inspections found",
-// 			})
-// 		}
-// 		return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
-// 			Status:  false,
-// 			Message: "Failed to fetch inspection: " + err.Error(),
-// 		})
-// 	}
-// 	defer cursor.Close(ctx)
+	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	skip := (page - 1) * limit
+	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
 
-// 	response := home.InspectionPaginationResponse{
-// 		Total:        0,
-// 		PerPage:      limit,
-// 		CurrentPage:  page,
-// 		TotalPages:   0,
-// 		InspectionRes: []home.GetInspectionRes{},
-// 	}
+	cursor, err := database.GetCollection("inspection").Find(ctx, filter, findOptions, sortOptions)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(home.GetInspectionPaginationRes{
+				Status:  false,
+				Message: "No inspections found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
+			Status:  false,
+			Message: "Failed to fetch inspections: " + err.Error(),
+		})
+	}
+	defer cursor.Close(ctx)
 
-// 	for cursor.Next(ctx) {
-// 		var inspectionData entity.InspectionEntity
-// 		if err := cursor.Decode(&inspectionData); err != nil {
-// 			return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
-// 				Status:  false,
-// 				Message: "Failed to decode inspection data: " + err.Error(),
-// 			})
-// 		}
+	response := home.InspectionPaginationResponse{
+		Total:         0,
+		PerPage:       limit,
+		CurrentPage:   page,
+		TotalPages:    0,
+		InspectionRes: []home.GetInspectionRes{},
+	}
 
-// 		incidents = append(incidents, inspectionData)
-// 	}
+	var inspections []entity.InspectionEntity
+	for cursor.Next(ctx) {
+		var inspectionData entity.InspectionEntity
+		if err := cursor.Decode(&inspectionData); err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
+				Status:  false,
+				Message: "Failed to decode inspection data: " + err.Error(),
+			})
+		}
+		inspections = append(inspections, inspectionData)
+	}
 
-// 	// Fetch User Details
-// 	userDetails := make(map[primitive.ObjectID]entity.VeryUserEntity)
-// 	if len(userIds) > 0 {
-// 		userDetails, err = dataAccess.FetchUserDetails(userIds)
-// 		if err != nil {
-// 			return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
-// 				Status:  false,
-// 				Message: "Failed to fetch user details: " + err.Error(),
-// 			})
-// 		}
-// 	}
+	for i, inspectionData := range inspections {
+		photos := []string{}
 
-// 	// Fetch Store Details
-// 	storeDetails := make(map[primitive.ObjectID]entity.VeryNewStoreEntity)
-// 	if len(storeIds) > 0 {
-// 		storeColl := database.GetCollection("store")
-// 		storeCursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": storeIds}})
-// 		if err != nil {
-// 			return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
-// 				Status:  false,
-// 				Message: "Failed to fetch store details: " + err.Error(),
-// 			})
-// 		}
-// 		defer storeCursor.Close(ctx)
+		if inspectionData.HiveKeeperDetails.Photo != "" {
+			photos = append(photos, inspectionData.HiveKeeperDetails.Photo)
+		}
+		if inspectionData.GeneralHiveHealth.Photo != "" {
+			photos = append(photos, inspectionData.GeneralHiveHealth.Photo)
+		}
+		if inspectionData.DiseaseAssessment.Photo != "" {
+			photos = append(photos, inspectionData.DiseaseAssessment.Photo)
+		}
+		if inspectionData.Additional.Photo != "" {
+			photos = append(photos, inspectionData.Additional.Photo)
+		}
+		if inspectionData.Harvest.Photo != "" {
+			photos = append(photos, inspectionData.Harvest.Photo)
+		}
+		if inspectionData.HiveMaintenance.Photo != "" {
+			photos = append(photos, inspectionData.HiveMaintenance.Photo)
+		}
 
-// 		for storeCursor.Next(ctx) {
-// 			var store entity.VeryNewStoreEntity
-// 			if err := storeCursor.Decode(&store); err == nil {
-// 				storeDetails[store.Id] = store
-// 			}
-// 		}
-// 	}
+		severityColor := determineSeverityColor(inspectionData)
 
-// 	for _, incidentData := range incidents {
-// 		incidentRes := incident.GetIncidentsRes{
-// 			Id:               incidentData.Id,
-// 			Inc:              incidentData.IncidentId,
-// 			Date:             incidentData.CreatedAt.Format("02-01-2006T15:04:05.347+00:00"),
-// 			Type:             incidentData.Type,
-// 			ShortDesc:        incidentData.ShortDescription,
-// 			LongDesc:         incidentData.LongDescription,
-// 			Sim:              incidentData.Sim,
-// 			Esn:              incidentData.Esn,
-// 			UploadMedia:      incidentData.UploadMedia,
-// 			PasteScreenshots: incidentData.PasteScreenshots,
-// 			Brand:            incidentData.Brand,
-// 			Phone:            incidentData.Number,
-// 		}
+		inspectionRes := home.GetInspectionRes{
+			Id:                 inspectionData.ID,
+			HiveIdentifier:     inspectionData.HiveKeeperDetails.HiveIdentifier,
+			BeekeeperInspector: inspectionData.HiveKeeperDetails.BeekeeperInspector,
+			DateTime:           inspectionData.HiveKeeperDetails.DateTime,
+			Color:              severityColor,
+			Report:             int64(i + 1),
+			Images:             photos,
+		}
 
-// 		if user, exists := userDetails[incidentData.UserId]; exists {
-// 			var zipCode *string
-// 			submittedBy := ""
-// 			firstName := ""
-// 			lastName := ""
-// 			email := ""
-// 			image := ""
-// 			role := ""
+		response.InspectionRes = append(response.InspectionRes, inspectionRes)
+	}
 
-// 			switch user.Role {
-// 			case "dealer":
-// 				zipCode = user.Dealer.PinNumber
-// 				firstName = user.Dealer.FirstName
-// 				lastName = user.Dealer.LastName
-// 				email = user.Login.Email
-// 				image = user.Dealer.Image
-// 				role = user.Role
-// 				submittedBy = user.Dealer.FirstName + " " + user.Dealer.LastName
-// 			case "storeManager":
-// 				zipCode = user.StoreManager.PinNumber
-// 				firstName = user.StoreManager.FirstName
-// 				lastName = user.StoreManager.LastName
-// 				email = user.Login.Email
-// 				image = user.StoreManager.Image
-// 				role = user.Role
-// 				submittedBy = user.StoreManager.FirstName + " " + user.StoreManager.LastName
-// 			case "districtManager":
-// 				firstName = user.DistrictManager.FirstName
-// 				lastName = user.DistrictManager.LastName
-// 				email = user.Login.Email
-// 				image = user.DistrictManager.Image
-// 				role = user.Role
-// 				zipCode = user.DistrictManager.PinNumber
-// 				submittedBy = user.DistrictManager.FirstName + " " + user.DistrictManager.LastName
-// 			case "storeAssistantManager":
-// 				firstName = user.StoreAssistantManager.FirstName
-// 				lastName = user.StoreAssistantManager.LastName
-// 				email = user.Login.Email
-// 				image = user.StoreAssistantManager.Image
-// 				role = user.Role
-// 				zipCode = user.StoreAssistantManager.PinNumber
-// 				submittedBy = user.StoreAssistantManager.FirstName + " " + user.StoreAssistantManager.LastName
-// 			case "storeAssociate":
-// 				firstName = user.StoreAssociate.FirstName
-// 				lastName = user.StoreAssociate.LastName
-// 				email = user.Login.Email
-// 				image = user.StoreAssociate.Image
-// 				role = user.Role
-// 				zipCode = user.StoreAssociate.PinNumber
-// 				submittedBy = user.StoreAssociate.FirstName + " " + user.StoreAssociate.LastName
-// 			case "operation":
-// 				firstName = user.Operation.FirstName
-// 				lastName = user.Operation.LastName
-// 				email = user.Login.Email
-// 				image = user.Operation.Image
-// 				role = user.Role
-// 				zipCode = user.Operation.PinNumber
-// 				submittedBy = user.Operation.FirstName + " " + user.Operation.LastName
-// 			default:
-// 				return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
-// 					Status:  false,
-// 					Message: "Invalid Role",
-// 				})
-// 			}
+	totalCount, err := database.GetCollection("inspection").CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
+			Status:  false,
+			Message: "Failed to count inspections: " + err.Error(),
+		})
+	}
 
-// 			incidentRes.ZipCode = zipCode
-// 			incidentRes.SubmittedBy = submittedBy
-// 			incidentRes.User = incident.UserDetails{
-// 				Id:        user.Id,
-// 				FirstName: firstName,
-// 				LastName:  lastName,
-// 				Email:     email,
-// 				ZipCode:   zipCode,
-// 				Image:     image,
-// 				Position:  &role,
-// 			}
-// 		}
+	response.Total = int(totalCount)
+	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
 
-// 		if store, exists := storeDetails[incidentData.StoreId]; exists {
-// 			incidentRes.StoreId = store.Id
-// 			incidentRes.StoreName = &store.BusinessName
-// 		}
+	finalResponse := home.GetInspectionPaginationRes{
+		Status:  true,
+		Message: "inspections fetched successfully",
+		Data:    response,
+	}
+	return c.Status(fiber.StatusOK).JSON(finalResponse)
+}
 
-// 		response.IncidentsRes = append(response.IncidentsRes, incidentRes)
-// 	}
+func determineSeverityColor(inspection entity.InspectionEntity) string {
+	severityOrder := map[string]int{
+		"green":  1,
+		"orange": 2,
+		"red":    3,
+	}
 
-// 	totalCount, err := incidentColl.CountDocuments(ctx, filter)
-// 	if err != nil {
-// 		return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
-// 			Status:  false,
-// 			Message: "Failed to count incidents: " + err.Error(),
-// 		})
-// 	}
+	colorCount := map[string]int{
+		"green":  0,
+		"orange": 0,
+		"red":    0,
+	}
 
-// 	response.Total = int(totalCount)
-// 	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
+	colors := []string{
+		inspection.DiseaseAssessment.AmericanFoulBrood.Color,
+		inspection.DiseaseAssessment.EuropeanFoulBrood.Color,
+		inspection.DiseaseAssessment.VarroaMiteDetectionTestConducted.Color,
+		inspection.DiseaseAssessment.VarroaMiteDetected.Color,
+		inspection.DiseaseAssessment.ChalkBrood.Color,
+		inspection.DiseaseAssessment.SacBrood.Color,
+		inspection.DiseaseAssessment.SmallHiveBeetleLarvae.Color,
+		inspection.DiseaseAssessment.SmallHiveBeetleAdultMoreThanTen.Color,
+		inspection.DiseaseAssessment.WaxMoth.Color,
+		inspection.DiseaseAssessment.SwarmCells.Color,
+		inspection.DiseaseAssessment.Ants.Color,
+		inspection.DiseaseAssessment.UnusualSmell.Color,
+		inspection.DiseaseAssessment.Mould.Color,
+	}
 
-// 	finalResponse := home.GetInspectionPaginationRes{
-// 		Status:  true,
-// 		Message: "Incidents fetched successfully",
-// 		Data:    response,
-// 	}
-// 	return c.Status(fiber.StatusOK).JSON(finalResponse)
-// }
+	for _, color := range colors {
+		if color == "yellow" {
+			color = "orange"
+		}
+		if _, exists := severityOrder[color]; exists {
+			colorCount[color]++
+		}
+	}
+
+	redCount := colorCount["red"]
+	orangeCount := colorCount["orange"]
+	greenCount := colorCount["green"]
+
+	if redCount > orangeCount && redCount > greenCount {
+		return "red"
+	} else if orangeCount > redCount && orangeCount > greenCount {
+		return "orange"
+	} else if greenCount > redCount && greenCount > orangeCount {
+		return "green"
+	} else if redCount == greenCount && redCount > 0 {
+		return "red"
+	} else if greenCount == orangeCount && greenCount > 0 {
+		return "orange"
+	} else if redCount == orangeCount && redCount == greenCount && redCount > 0 {
+		return "red" 
+	}
+
+	return "green"
+}
+

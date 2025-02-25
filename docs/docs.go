@@ -235,6 +235,50 @@ const docTemplate = `{
                 }
             }
         },
+        "/user/home/get-inspections": {
+            "get": {
+                "description": "Fetch inspections",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Fetch inspections",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page no. to fetch the products for 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit of products to fetch is 15",
+                        "name": "perPage",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/home.GetInspectionPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
         "/user/login": {
             "post": {
                 "description": "Login Customer",
@@ -764,6 +808,49 @@ const docTemplate = `{
                 }
             }
         },
+        "home.GetInspectionPaginationRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/home.InspectionPaginationResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "home.GetInspectionRes": {
+            "type": "object",
+            "properties": {
+                "beekeeperInspector": {
+                    "type": "string"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "dateTime": {
+                    "type": "string"
+                },
+                "hiveIdentifier": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "images": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "report": {
+                    "type": "integer"
+                }
+            }
+        },
         "home.GetPostalCodeReqReqDto": {
             "type": "object",
             "properties": {
@@ -840,6 +927,29 @@ const docTemplate = `{
                 },
                 "haveBeeltleTrapChanged": {
                     "type": "string"
+                }
+            }
+        },
+        "home.InspectionPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "inspections": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/home.GetInspectionRes"
+                    }
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
                 }
             }
         },

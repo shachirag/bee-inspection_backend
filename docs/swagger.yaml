@@ -106,6 +106,34 @@ definitions:
       status:
         type: boolean
     type: object
+  home.GetInspectionPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/home.InspectionPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  home.GetInspectionRes:
+    properties:
+      beekeeperInspector:
+        type: string
+      color:
+        type: string
+      dateTime:
+        type: string
+      hiveIdentifier:
+        type: string
+      id:
+        type: string
+      images:
+        items:
+          type: string
+        type: array
+      report:
+        type: integer
+    type: object
   home.GetPostalCodeReqReqDto:
     properties:
       lat:
@@ -156,6 +184,21 @@ definitions:
         type: string
       haveBeeltleTrapChanged:
         type: string
+    type: object
+  home.InspectionPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      inspections:
+        items:
+          $ref: '#/definitions/home.GetInspectionRes'
+        type: array
+      perPage:
+        type: integer
+      total:
+        type: integer
+      totalPages:
+        type: integer
     type: object
   home.PlaceDetailsResDto:
     properties:
@@ -427,6 +470,35 @@ paths:
       summary: Get default Values
       tags:
       - home
+  /user/home/get-inspections:
+    get:
+      consumes:
+      - application/json
+      description: Fetch inspections
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/home.GetInspectionPaginationRes'
+      summary: Fetch inspections
+      tags:
+      - user
   /user/login:
     post:
       consumes:
