@@ -1,7 +1,8 @@
 package userAuth
 
 type EditUserReqDto struct {
-	UserName string `json:"userName" bson:"userName"`
+	UserName string `json:"userName" form:"userName"`
+	OldImage string `json:"oldImage" form:"oldImage"`
 }
 
 type AddUserReqDto struct {
@@ -12,5 +13,5 @@ type AddUserReqDto struct {
 }
 
 type UpdateUserImageReqDto struct {
-	OldImage   string `json:"oldImage" bson:"oldImage"`
+	OldImage string `json:"oldImage" bson:"oldImage"`
 }

@@ -26,10 +26,17 @@ type HiveKeeperDetails struct {
 	ApiaryName         string    `json:"apairyName" bson:"apairyName"`
 	HiveIdentifier     string    `json:"hiveIdentifier" bson:"hiveIdentifier"`
 	ApiaryPostalCode   string    `json:"apairyPostalCode" bson:"apairyPostalCode"`
+	Location           Location  `json:"location" bson:"location"`
 	DateTime           time.Time `json:"dateTime" bson:"dateTime"`
 	Temperature        string    `json:"temperature" bson:"temperature"`
 	Weather            string    `json:"weather" bson:"weather"`
 	Photo              string    `json:"photo" bson:"photo"`
+}
+
+type Location struct {
+	Coordinates []float64 `json:"coordinates" bson:"coordinates"`
+	Type        string    `json:"type" bson:"type"`
+	Add         string    `json:"add" bson:"add"`
 }
 
 type GeneralHiveHealth struct {

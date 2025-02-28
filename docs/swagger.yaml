@@ -157,7 +157,11 @@ definitions:
     type: object
   home.HiveKeeperDetails:
     properties:
+      address:
+        type: string
       apairyName:
+        type: string
+      apairyPostalCode:
         type: string
       beekeeperInspector:
         type: string
@@ -165,6 +169,10 @@ definitions:
         type: string
       hiveIdentifier:
         type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
       registrationNumber:
         type: string
       temperature:
@@ -232,6 +240,8 @@ definitions:
     type: object
   userAuth.EditUserReqDto:
     properties:
+      oldImage:
+        type: string
       userName:
         type: string
     type: object
@@ -282,11 +292,6 @@ definitions:
         type: string
       status:
         type: boolean
-    type: object
-  userAuth.UpdateUserImageReqDto:
-    properties:
-      oldImage:
-        type: string
     type: object
   userAuth.UserPasswordResDto:
     properties:
@@ -429,7 +434,7 @@ paths:
         type: file
       - description: hiveMaintenanceharvestImage image
         in: formData
-        name: hiveMaintenanceharvestImage
+        name: harvestImage
         required: true
         type: file
       - description: hiveMaintenanceHarvestImage image
@@ -582,6 +587,10 @@ paths:
         name: Authorization
         required: true
         type: string
+      - description: admin profile image
+        in: formData
+        name: image
+        type: file
       - description: Update data of customer
         in: body
         name: customer
@@ -596,37 +605,6 @@ paths:
           schema:
             $ref: '#/definitions/userAuth.UserPasswordResDto'
       summary: Update Customer
-      tags:
-      - user
-  /user/profile/update-user-image:
-    put:
-      consumes:
-      - multipart/form-data
-      description: Update Image
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: Update data of admin
-        in: body
-        name: user
-        required: true
-        schema:
-          $ref: '#/definitions/userAuth.UpdateUserImageReqDto'
-      - description: admin profile image
-        in: formData
-        name: image
-        type: file
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/userAuth.UserPasswordResDto'
-      summary: Update Image
       tags:
       - user
   /user/resend-otp:

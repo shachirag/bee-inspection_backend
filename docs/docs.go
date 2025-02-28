@@ -181,7 +181,7 @@ const docTemplate = `{
                     {
                         "type": "file",
                         "description": "hiveMaintenanceharvestImage image",
-                        "name": "hiveMaintenanceharvestImage",
+                        "name": "harvestImage",
                         "in": "formData",
                         "required": true
                     },
@@ -408,6 +408,12 @@ const docTemplate = `{
                         "required": true
                     },
                     {
+                        "type": "file",
+                        "description": "admin profile image",
+                        "name": "image",
+                        "in": "formData"
+                    },
+                    {
                         "description": "Update data of customer",
                         "name": "customer",
                         "in": "body",
@@ -415,53 +421,6 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/userAuth.EditUserReqDto"
                         }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/userAuth.UserPasswordResDto"
-                        }
-                    }
-                }
-            }
-        },
-        "/user/profile/update-user-image": {
-            "put": {
-                "description": "Update Image",
-                "consumes": [
-                    "multipart/form-data"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "user"
-                ],
-                "summary": "Update Image",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authentication header",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    },
-                    {
-                        "description": "Update data of admin",
-                        "name": "user",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/userAuth.UpdateUserImageReqDto"
-                        }
-                    },
-                    {
-                        "type": "file",
-                        "description": "admin profile image",
-                        "name": "image",
-                        "in": "formData"
                     }
                 ],
                 "responses": {
@@ -887,7 +846,13 @@ const docTemplate = `{
         "home.HiveKeeperDetails": {
             "type": "object",
             "properties": {
+                "address": {
+                    "type": "string"
+                },
                 "apairyName": {
+                    "type": "string"
+                },
+                "apairyPostalCode": {
                     "type": "string"
                 },
                 "beekeeperInspector": {
@@ -898,6 +863,12 @@ const docTemplate = `{
                 },
                 "hiveIdentifier": {
                     "type": "string"
+                },
+                "latitude": {
+                    "type": "number"
+                },
+                "longitude": {
+                    "type": "number"
                 },
                 "registrationNumber": {
                     "type": "string"
@@ -1003,6 +974,9 @@ const docTemplate = `{
         "userAuth.EditUserReqDto": {
             "type": "object",
             "properties": {
+                "oldImage": {
+                    "type": "string"
+                },
                 "userName": {
                     "type": "string"
                 }
@@ -1080,14 +1054,6 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
-                }
-            }
-        },
-        "userAuth.UpdateUserImageReqDto": {
-            "type": "object",
-            "properties": {
-                "oldImage": {
-                    "type": "string"
                 }
             }
         },

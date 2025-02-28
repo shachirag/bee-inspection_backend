@@ -10,13 +10,17 @@ type AddInspectionReqDto struct {
 }
 
 type HiveKeeperDetails struct {
-	BeekeeperInspector string `json:"beekeeperInspector" form:"beekeeperInspector"`
-	RegistrationNumber string `json:"registrationNumber" form:"registrationNumber"`
-	ApiaryName         string `json:"apairyName" form:"apairyName"`
-	HiveIdentifier     string `json:"hiveIdentifier" form:"hiveIdentifier"`
-	DateTime           string `json:"dateTime" form:"dateTime"`
-	Temperature        string `json:"temperature" form:"temperature"`
-	Weather            string `json:"weather" form:"weather"`
+	BeekeeperInspector string  `json:"beekeeperInspector" form:"beekeeperInspector"`
+	ApiaryPostalCode   string  `json:"apairyPostalCode" bson:"apairyPostalCode"`
+	RegistrationNumber string  `json:"registrationNumber" form:"registrationNumber"`
+	Latitude           float64 `json:"latitude" form:"latitude" bson:"latitude"`
+	Longitude          float64 `json:"longitude" form:"longitude" bson:"longitude"`
+	Address            string  `json:"address" form:"address" bson:"address"`
+	ApiaryName         string  `json:"apairyName" form:"apairyName"`
+	HiveIdentifier     string  `json:"hiveIdentifier" form:"hiveIdentifier"`
+	DateTime           string  `json:"dateTime" form:"dateTime"`
+	Temperature        string  `json:"temperature" form:"temperature"`
+	Weather            string  `json:"weather" form:"weather"`
 }
 
 type GeneralHiveHealth struct {

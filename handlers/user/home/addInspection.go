@@ -27,7 +27,7 @@ import (
 // @Param hiveKeeperImage formData file true "hiveKeeperImage image"
 // @Param generalHivHealthImage formData file true "generalHivHealthImage image"
 // @Param additionalImage formData file true "additionalImage image"
-// @Param hiveMaintenanceharvestImage formData file true "hiveMaintenanceharvestImage image"
+// @Param harvestImage formData file true "hiveMaintenanceharvestImage image"
 // @Param hiveMaintenanceHarvestImage formData file true "hiveMaintenanceHarvestImage image"
 // @Produce json
 // @Success 200 {object} home.AddInspectionResDto
@@ -262,11 +262,16 @@ func AddInspection(c *fiber.Ctx) error {
 			RegistrationNumber: data.HiveKeeperDetails.RegistrationNumber,
 			ApiaryName:         data.HiveKeeperDetails.ApiaryName,
 			HiveIdentifier:     data.HiveKeeperDetails.HiveIdentifier,
-			ApiaryPostalCode:   "",
-			Temperature:        data.HiveKeeperDetails.Temperature,
-			Weather:            data.HiveKeeperDetails.Weather,
-			DateTime:           dateTime,
-			Photo:              inspectionData.HiveKeeperDetails.Photo,
+			ApiaryPostalCode:   data.HiveKeeperDetails.ApiaryPostalCode,
+			Location: entity.Location{
+				Coordinates: []float64{data.HiveKeeperDetails.Longitude, data.HiveKeeperDetails.Latitude},
+				Add:         data.HiveKeeperDetails.Address,
+				Type:        "Point",
+			},
+			Temperature: data.HiveKeeperDetails.Temperature,
+			Weather:     data.HiveKeeperDetails.Weather,
+			DateTime:    dateTime,
+			Photo:       inspectionData.HiveKeeperDetails.Photo,
 		},
 		GeneralHiveHealth: entity.GeneralHiveHealth{
 			QueenLocation:   data.GeneralHiveHealth.QueenLocation,
