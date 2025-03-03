@@ -18,7 +18,7 @@ Please use the 6-digit OTP below to reset your password.
 If you didn’t request this, you can ignore this email.
 
 Thanks,
-***Meadows***`, otp)
+***Bee Inspection***`, otp)
 
 	return aws.String(s)
 }
@@ -68,21 +68,21 @@ func OtpEmailBodyHtml(name string, otp string) *string {
 			</tr>
 			<tr>
 				<td style="border: none;">
-					<h2>Reset Your Inspired Meadows Password</h2>
+					<h2>Reset Your Bee Inspection Password</h2>
 				</td>
 			</tr>
 			<tr>
 				<td colspan="2" style="padding: 15px;">
 					<p>Dear [User's Name],</p>
-					<p>We hope this email finds you well. It seems you've requested a password reset for your Inspired
-						Meadows account. No worries - we're here to help you get back on track.
+					<p>We hope this email finds you well. It seems you've requested a password reset for your
+						Bee Inspection account. No worries - we're here to help you get back on track.
 					</p>
 					<p>To reset your password, please use the One-Time Password (OTP) provided below. Enter the OTP on the
 						password reset page, and you'll be guided through the process to set a new password.</p>
 					<p><B>Your OTP: [Insert OTP here]</B></p>
 					<p><b>Why Verify Your Email?</b> Verifying your email helps us enhance the security of your account and
 						ensures
-						that you receive important updates, notifications, and information about your Inspired Meadows
+						that you receive important updates, notifications, and information about your Bee Inspection
 						experience.
 					</p>
 					<p><b>Important Security Note:</b>
@@ -92,17 +92,17 @@ func OtpEmailBodyHtml(name string, otp string) *string {
 					</ul>
 					</p>
 					<p>If you continue to experience any issues or have questions, please reach out to our support team at
-						<a href="">support@inspiredmeadows.com.</a></p>
-					<p>Thank you for being a valued member of Inspired Meadows.<br>
+						<a href="">support@beeinspection.com.</a></p>
+					<p>Thank you for being a valued member of Bee Inspection.<br>
 					</p>
 					<p>PLEASE BE ADVISED THIS EMAIL ADDRESS IS NOT MONITORED</p>
-					<p>Best Regards,<br> Admin <br> Inspired Meadows Team</p>
+					<p>Best Regards,<br> Admin <br> Bee Inspection Team</p>
 				</td>
 			</tr>
 
 			<tr>
 				<td colspan="2" style="text-align: center; padding: 15px; background-color: #f4f4f4;">
-					<p>This is a notification email from <b>Inspired Meadows Team.</b> Please do not reply to this
+					<p>This is a notification email from <b>Bee Inspection Team.</b> Please do not reply to this
 						email.</p>
 				</td>
 			</tr>
