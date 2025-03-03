@@ -115,10 +115,10 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		})
 	}
 
-	_secret := os.Getenv("JWT_SECRET")
+	_secret := os.Getenv("JWT_SECRET_KEY")
 	month := (time.Hour * 24) * 30
 	claims := jtoken.MapClaims{
-		"sub":    customer.Id,
+		"sub":   userId,
 		"email": customer.Email,
 		"role":  "user",
 		"exp":   time.Now().Add(month * 6).Unix(),
