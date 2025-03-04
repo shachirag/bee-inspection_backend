@@ -36,7 +36,6 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	profile.Use(jwt, middlewares.Data)
 	profile.Put("/change-password", usersHandlers.ChangeUserPassword)
 	profile.Get("/get-user-data", usersHandlers.GetUserByID)
-	// profile.Post("/update-user-image", usersHandlers.UpdateImage)
 	profile.Put("/update-user-data", usersHandlers.UpdateUserData)
 
 	home := user.Group("/home")

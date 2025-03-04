@@ -2,6 +2,7 @@ package homeHandlers
 
 import (
 	"bee_inspection/database"
+	"bee_inspection/dto/middleware"
 	"bee_inspection/dto/user/home"
 	"bee_inspection/entity"
 	"math"
@@ -28,9 +29,11 @@ import (
 func FetchAdminInspectionWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
+	middlewareData := middleware.GetMiddlewareData(c)
 
 	filter := bson.M{
 		"isDeleted": false,
+		"userId":    middlewareData.Id,
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
@@ -181,9 +184,8 @@ func determineSeverityColor(inspection entity.InspectionEntity) string {
 	} else if greenCount == orangeCount && greenCount > 0 {
 		return "orange"
 	} else if redCount == orangeCount && redCount == greenCount && redCount > 0 {
-		return "red" 
+		return "red"
 	}
 
 	return "green"
 }
-
