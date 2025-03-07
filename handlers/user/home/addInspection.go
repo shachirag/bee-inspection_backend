@@ -1,6 +1,7 @@
 package homeHandlers
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"bee_inspection/utils"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/jung-kurt/gofpdf"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -254,8 +256,9 @@ func AddInspection(c *fiber.Ctx) error {
 		inspectionData.HiveMaintenance.Photo = imageURL
 	}
 
+	inspectionId := primitive.NewObjectID()
 	inspectionData = entity.InspectionEntity{
-		ID:     primitive.NewObjectID(),
+		ID:     inspectionId,
 		UserID: middlewareData.Id,
 		HiveKeeperDetails: entity.HiveKeeperDetails{
 			BeekeeperInspector: data.HiveKeeperDetails.BeekeeperInspector,
@@ -360,6 +363,25 @@ func AddInspection(c *fiber.Ctx) error {
 		CreatedAt: time.Now().UTC(),
 	}
 
+	pdfData, err := generateInspectionPDF(inspectionData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+			Status:  false,
+			Message: "Failed to generate PDF: " + err.Error(),
+		})
+	}
+
+	fileName := "inspection_" + inspectionId.Hex() + ".pdf"
+	pdfURL, err := utils.UploadToS3Pdf(fileName, bytes.NewReader(pdfData))
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+			Status:  false,
+			Message: "Failed to upload PDF: " + err.Error(),
+		})
+	}
+
+	inspectionData.PdfFile = pdfURL
+
 	_, err = database.GetCollection("inspection").InsertOne(ctx, inspectionData)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
@@ -373,4 +395,156 @@ func AddInspection(c *fiber.Ctx) error {
 		Message: "Inspection added successfully",
 	}
 	return c.Status(fiber.StatusOK).JSON(fitnessRes)
+}
+
+func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
+	pdf := gofpdf.New("P", "mm", "A4", "")
+
+	pdf.SetHeaderFunc(func() {
+		pdf.Rect(5, 5, 200, 287, "D")
+	})
+
+	pdf.SetMargins(10, 10, 10)
+	pdf.SetFont("Arial", "B", 20)
+	pdf.AddPage()
+
+	// pdf.Rect(5, 5, 200, 287, "D")
+
+	// Title
+	pdf.CellFormat(0, 15, "Inspection Report", "0", 1, "C", false, 0, "")
+	pdf.Ln(8)
+
+	// Section Header: Hive Keeper Details
+	pdf.SetFont("Arial", "B", 14)
+	pdf.CellFormat(190, 10, "Hive Keeper Details", "0", 1, "C", false, 0, "")
+	pdf.Ln(3)
+
+	// Reset Font for Details
+	pdf.SetFont("Arial", "", 12)
+	pdf.Cell(40, 10, "Beekeeper Inspector: "+inspection.HiveKeeperDetails.BeekeeperInspector)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Registration Number: "+inspection.HiveKeeperDetails.RegistrationNumber)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Apiary Name: "+inspection.HiveKeeperDetails.ApiaryName)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Hive Identifier: "+inspection.HiveKeeperDetails.HiveIdentifier)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Apiary Postal Code: "+inspection.HiveKeeperDetails.ApiaryPostalCode)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Temperature: "+inspection.HiveKeeperDetails.Temperature)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Weather: "+inspection.HiveKeeperDetails.Weather)
+	pdf.Ln(8)
+
+	// Section Header: General Hive Health
+	pdf.SetFont("Arial", "B", 14)
+	pdf.CellFormat(190, 10, "General Hive Health", "0", 1, "C", false, 0, "")
+	pdf.Ln(3)
+
+	// Reset Font for Details
+	pdf.SetFont("Arial", "", 12)
+	pdf.Cell(40, 10, "Queen Location: "+inspection.GeneralHiveHealth.QueenLocation)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, fmt.Sprintf("Number of Supers: %d", inspection.GeneralHiveHealth.NoOfSupers))
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Population: "+inspection.GeneralHiveHealth.Population)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Temperament: "+inspection.GeneralHiveHealth.Temperament)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Brood Pattern: "+inspection.GeneralHiveHealth.BroodPattern)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Brood Amount: "+inspection.GeneralHiveHealth.BroodAmount)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Food Store Honey: "+inspection.GeneralHiveHealth.FoodStoreHoney)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Food Store Pollen: "+inspection.GeneralHiveHealth.FoodStorePollen)
+	pdf.Ln(8)
+
+	// Section Header: Disease Assessment
+	pdf.SetFont("Arial", "B", 14)
+	pdf.CellFormat(190, 10, "Disease Assessment", "0", 1, "C", false, 0, "")
+	pdf.Ln(3)
+
+	pdf.SetFont("Arial", "", 12)
+
+	pdf.Cell(40, 10, fmt.Sprintf("American Foul Brood: %s (%s)", inspection.DiseaseAssessment.AmericanFoulBrood.Value, inspection.DiseaseAssessment.AmericanFoulBrood.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("European Foul Brood: %s (%s)", inspection.DiseaseAssessment.EuropeanFoulBrood.Value, inspection.DiseaseAssessment.EuropeanFoulBrood.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Varroa Mite Detection Test Conducted: %s (%s)", inspection.DiseaseAssessment.VarroaMiteDetectionTestConducted.Value, inspection.DiseaseAssessment.VarroaMiteDetectionTestConducted.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Varroa Mite Detected: %s (%s)", inspection.DiseaseAssessment.VarroaMiteDetected.Value, inspection.DiseaseAssessment.VarroaMiteDetected.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Chalk Brood: %s (%s)", inspection.DiseaseAssessment.ChalkBrood.Value, inspection.DiseaseAssessment.ChalkBrood.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Sac Brood: %s (%s)", inspection.DiseaseAssessment.SacBrood.Value, inspection.DiseaseAssessment.SacBrood.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Small Hive Beetle Larvae: %s (%s)", inspection.DiseaseAssessment.SmallHiveBeetleLarvae.Value, inspection.DiseaseAssessment.SmallHiveBeetleLarvae.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Small Hive Beetle Adult (>10): %s (%s)", inspection.DiseaseAssessment.SmallHiveBeetleAdultMoreThanTen.Value, inspection.DiseaseAssessment.SmallHiveBeetleAdultMoreThanTen.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Wax Moth: %s (%s)", inspection.DiseaseAssessment.WaxMoth.Value, inspection.DiseaseAssessment.WaxMoth.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Swarm Cells: %s (%s)", inspection.DiseaseAssessment.SwarmCells.Value, inspection.DiseaseAssessment.SwarmCells.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Ants: %s (%s)", inspection.DiseaseAssessment.Ants.Value, inspection.DiseaseAssessment.Ants.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Unusual Smell: %s (%s)", inspection.DiseaseAssessment.UnusualSmell.Value, inspection.DiseaseAssessment.UnusualSmell.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("Mould: %s (%s)", inspection.DiseaseAssessment.Mould.Value, inspection.DiseaseAssessment.Mould.Color))
+	pdf.Ln(8)
+
+	// Section Header: Additional Information
+	pdf.SetFont("Arial", "B", 14)
+	pdf.CellFormat(190, 10, "Additional Information", "0", 1, "C", false, 0, "")
+	pdf.Ln(5)
+
+	pdf.SetFont("Arial", "", 12)
+	pdf.Cell(40, 10, "Comment: "+inspection.Additional.Comment)
+	pdf.Ln(8)
+
+	// Section Header: Harvest
+	pdf.SetFont("Arial", "B", 14)
+	pdf.CellFormat(190, 10, "Harvest", "0", 1, "C", false, 0, "")
+	pdf.Ln(3)
+
+	pdf.SetFont("Arial", "", 12)
+	pdf.Cell(40, 10, "Frame Harvested: "+inspection.Harvest.FrameHarvested)
+	pdf.Ln(8)
+
+	// Section Header: Hive Maintenance
+	pdf.SetFont("Arial", "B", 14)
+	pdf.CellFormat(190, 10, "Hive Maintenance", "0", 1, "C", false, 0, "")
+	pdf.Ln(3)
+
+	pdf.SetFont("Arial", "", 12)
+	pdf.Cell(40, 10, "Beetle Trap Changed: "+inspection.HiveMaintenance.BeetleTrapChanged)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Drone Uncapping: "+inspection.HiveMaintenance.DroneUncapping)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Brood Frame Check: "+inspection.HiveMaintenance.BroodFrameCheck)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Additional Feeding Pollen: "+inspection.HiveMaintenance.AdditionalFeedingPollen)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Additional Feeding Sugar Water: "+inspection.HiveMaintenance.AdditionalFeedingSugarWater)
+	pdf.Ln(8)
+
+	// Output PDF
+	var buf bytes.Buffer
+	if err := pdf.Output(&buf); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
 }

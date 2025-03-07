@@ -78,6 +78,15 @@ definitions:
       value:
         type: string
     type: object
+  home.ExportInspectionResDto:
+    properties:
+      exportedFile:
+        type: string
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   home.GeneralHiveHealth:
     properties:
       broodAmmount:
@@ -105,6 +114,19 @@ definitions:
         type: string
       status:
         type: boolean
+    type: object
+  home.GetInspectionDetailResDto:
+    properties:
+      color:
+        type: string
+      dateTime:
+        type: string
+      hiveIdentifier:
+        type: string
+      id:
+        type: string
+      inspection:
+        type: string
     type: object
   home.GetInspectionPaginationRes:
     properties:
@@ -192,6 +214,15 @@ definitions:
         type: string
       haveBeeltleTrapChanged:
         type: string
+    type: object
+  home.InspectionDetailResDto:
+    properties:
+      data:
+        $ref: '#/definitions/home.GetInspectionDetailResDto'
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   home.InspectionPaginationResponse:
     properties:
@@ -452,6 +483,27 @@ paths:
       summary: Add inspection
       tags:
       - home
+  /user/home/export-inspections:
+    get:
+      consumes:
+      - multipart/form-data
+      description: export inspections
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/home.ExportInspectionResDto'
+      summary: export inspections
+      tags:
+      - home
   /user/home/get-default-Values:
     get:
       consumes:
@@ -473,6 +525,34 @@ paths:
           schema:
             $ref: '#/definitions/home.GetDefaultValueResDto'
       summary: Get default Values
+      tags:
+      - home
+  /user/home/get-inspection-detail:
+    get:
+      consumes:
+      - application/json
+      description: |-
+        Fetch inspection Details By ID
+        Get inspection by ID
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: inspectionId
+        in: query
+        name: inspectionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/home.InspectionDetailResDto'
+      summary: Get inspection by ID
       tags:
       - home
   /user/home/get-inspections:

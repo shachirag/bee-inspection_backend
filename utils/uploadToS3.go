@@ -1,9 +1,10 @@
 package utils
 
 import (
-	"context"
-	"os"
 	"bee_inspection/database"
+	"context"
+	"io"
+	"os"
 
 	"mime/multipart"
 
@@ -12,6 +13,23 @@ import (
 )
 
 func UploadToS3(fName string, file multipart.File) (string, error) {
+	s3BucketName := os.Getenv("S3_BUCKET_NAME")
+	uploader := database.GetS3Uploader()
+
+	u, err := uploader.Upload(context.Background(), &s3.PutObjectInput{
+		Bucket: aws.String(s3BucketName),
+		Key:    aws.String(fName),
+		Body:   file,
+		ACL:    "public-read",
+	})
+	if err != nil {
+		return "", err
+	}
+
+	return u.Location, nil
+}
+
+func UploadToS3Pdf(fName string, file io.Reader) (string, error) {
 	s3BucketName := os.Getenv("S3_BUCKET_NAME")
 	uploader := database.GetS3Uploader()
 

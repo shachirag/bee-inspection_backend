@@ -1,5 +1,11 @@
 package home
 
+import (
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
 type AddDefaultValueReqDto struct {
 	ApairyName         string `json:"apairyName" bson:"apairyName"`
 	BeekeeperInspector string `json:"beekeeperInspector" bson:"beekeeperInspector"`
@@ -10,4 +16,20 @@ type AddDefaultValueReqDto struct {
 type AddDefaultValueResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
+	// File    string `json:"file"`
+}
+
+type InspectionDetailResDto struct {
+	Status  bool                      `json:"status"`
+	Message string                    `json:"message"`
+	Data    GetInspectionDetailResDto `json:"data"`
+}
+
+type GetInspectionDetailResDto struct {
+	Id             primitive.ObjectID `json:"id"`
+	Inspector      string             `json:"inspection"`
+	HiveIdentifier string             `json:"hiveIdentifier"`
+	DateTime       time.Time          `json:"dateTime"`
+	PdfFileUrl     string             `json:"pdfFileUrl"`
+	Color          string             `json:"color"`
 }

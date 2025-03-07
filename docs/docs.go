@@ -203,6 +203,38 @@ const docTemplate = `{
                 }
             }
         },
+        "/user/home/export-inspections": {
+            "get": {
+                "description": "export inspections",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "home"
+                ],
+                "summary": "export inspections",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/home.ExportInspectionResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/user/home/get-default-Values": {
             "get": {
                 "description": "Fetch default Values\nFetch default Values",
@@ -230,6 +262,45 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/home.GetDefaultValueResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/home/get-inspection-detail": {
+            "get": {
+                "description": "Fetch inspection Details By ID\nGet inspection by ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "home"
+                ],
+                "summary": "Get inspection by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "inspectionId",
+                        "name": "inspectionId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/home.InspectionDetailResDto"
                         }
                     }
                 }
@@ -724,6 +795,20 @@ const docTemplate = `{
                 }
             }
         },
+        "home.ExportInspectionResDto": {
+            "type": "object",
+            "properties": {
+                "exportedFile": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "home.GeneralHiveHealth": {
             "type": "object",
             "properties": {
@@ -764,6 +849,26 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "home.GetInspectionDetailResDto": {
+            "type": "object",
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "dateTime": {
+                    "type": "string"
+                },
+                "hiveIdentifier": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "inspection": {
+                    "type": "string"
                 }
             }
         },
@@ -898,6 +1003,20 @@ const docTemplate = `{
                 },
                 "haveBeeltleTrapChanged": {
                     "type": "string"
+                }
+            }
+        },
+        "home.InspectionDetailResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/home.GetInspectionDetailResDto"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
                 }
             }
         },

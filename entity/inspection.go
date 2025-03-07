@@ -12,6 +12,7 @@ type InspectionEntity struct {
 	CreatedAt         time.Time          `json:"createdAt" bson:"createdAt"`
 	UpdatedAt         time.Time          `json:"updatedAt" bson:"updatedAt"`
 	UserID            primitive.ObjectID `json:"userId" bson:"userId"`
+	PdfFile           string             `json:"pdfFile" bson:"pdfFile"`
 	HiveKeeperDetails HiveKeeperDetails  `json:"hiveKeeperDetails" bson:"hiveKeeperDetails"`
 	GeneralHiveHealth GeneralHiveHealth  `json:"generalHiveHealth" bson:"generalHiveHealth"`
 	DiseaseAssessment DiseaseAssessment  `json:"diseaseAssessment" bson:"diseaseAssessment"`
