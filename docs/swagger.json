@@ -196,6 +196,45 @@
                 }
             }
         },
+        "/user/home/audio-to-text": {
+            "post": {
+                "description": "AudioToText",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "home"
+                ],
+                "summary": "AudioToText",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "file",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/home.AddInspectionResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/user/home/export-inspections": {
             "get": {
                 "description": "export inspections",
@@ -861,6 +900,9 @@
                     "type": "string"
                 },
                 "inspection": {
+                    "type": "string"
+                },
+                "pdfFileUrl": {
                     "type": "string"
                 }
             }

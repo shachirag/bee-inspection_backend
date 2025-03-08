@@ -17,6 +17,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)
+	app.Post("/audio-to-text", homeHandlers.AudiozxcToText)
 	app.Get("/get-postalCode", homeHandlers.GetLocationByLatLng)
 	app.Get("/export-inspections", homeHandlers.Exportinspections)
 

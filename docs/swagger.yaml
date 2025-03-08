@@ -127,6 +127,8 @@ definitions:
         type: string
       inspection:
         type: string
+      pdfFileUrl:
+        type: string
     type: object
   home.GetInspectionPaginationRes:
     properties:
@@ -481,6 +483,32 @@ paths:
           schema:
             $ref: '#/definitions/home.AddInspectionResDto'
       summary: Add inspection
+      tags:
+      - home
+  /user/home/audio-to-text:
+    post:
+      consumes:
+      - application/json
+      description: AudioToText
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: file
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/home.AddInspectionResDto'
+      summary: AudioToText
       tags:
       - home
   /user/home/export-inspections:

@@ -16,7 +16,12 @@ type AddDefaultValueReqDto struct {
 type AddDefaultValueResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
-	// File    string `json:"file"`
+}
+
+type AudioToTextResDto struct {
+	Status  bool   `json:"status"`
+	Message string `json:"message"`
+	Text    string `json:"text"`
 }
 
 type InspectionDetailResDto struct {
