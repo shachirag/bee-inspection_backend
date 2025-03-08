@@ -28,7 +28,7 @@ const whisperAPIURL = "https://api.openai.com/v1/audio/transcriptions"
 // @Produce json
 // @Success 200 {object} home.AddInspectionResDto
 // @Router /user/home/audio-to-text [post]
-func AudiozxcToText(c *fiber.Ctx) error {
+func AudioToText(c *fiber.Ctx) error {
 
 	form, err := c.MultipartForm()
 	if err != nil {

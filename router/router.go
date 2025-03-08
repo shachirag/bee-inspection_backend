@@ -17,7 +17,6 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)
-	app.Post("/audio-to-text", homeHandlers.AudiozxcToText)
 	app.Get("/get-postalCode", homeHandlers.GetLocationByLatLng)
 	app.Get("/export-inspections", homeHandlers.Exportinspections)
 
@@ -47,4 +46,5 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	home.Get("/get-inspections", homeHandlers.FetchAdminInspectionWithPagination)
 	home.Get("/get-default-Values", homeHandlers.GetDefaultValues)
 	home.Get("/get-inspection-detail", homeHandlers.InspectionDetail)
+	home.Post("/audio-to-text", homeHandlers.AudioToText)
 }
