@@ -71,12 +71,12 @@ func AddInspection(c *fiber.Ctx) error {
 	}
 
 	disseaseAssessmentImageFormFiles := form.File["disseaseAssessmentImage"]
-	if len(disseaseAssessmentImageFormFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-			Status:  false,
-			Message: "No dissease Assessment Image uploaded",
-		})
-	}
+	// if len(disseaseAssessmentImageFormFiles) == 0 {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
+	// 		Status:  false,
+	// 		Message: "No dissease Assessment Image uploaded",
+	// 	})
+	// }
 
 	for _, formFile := range disseaseAssessmentImageFormFiles {
 		file, err := formFile.Open()

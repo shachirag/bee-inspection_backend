@@ -2,6 +2,7 @@ package homeHandlers
 
 import (
 	"bee_inspection/database"
+	"bee_inspection/dto/middleware"
 	"bee_inspection/dto/user/home"
 	"bee_inspection/entity"
 	"bee_inspection/utils"
@@ -26,10 +27,10 @@ import (
 // @Router /user/home/export-inspections [get]
 func Exportinspections(c *fiber.Ctx) error {
 	inspectionColl := database.GetCollection("inspection")
-	// middlewareData := middleware.GetMiddlewareData(c)
+	middlewareData := middleware.GetMiddlewareData(c)
 
 	filter := bson.M{
-		// "userId":    middlewareData.Id,
+		"userId":    middlewareData.Id,
 		"isDeleted": false,
 	}
 
@@ -97,117 +98,235 @@ func Exportinspections(c *fiber.Ctx) error {
 		ExportedFile: csvPath,
 	})
 }
-func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, error) {
-	file := excelize.NewFile()
-	sheetName := "Inspections"
-	file.SetSheetName("Sheet1", sheetName)
 
-	sections := []struct {
-		Title    string
-		Fields   []string
-		GetValue func(inspection entity.InspectionEntity) []interface{}
-	}{
-		{"Hive Keeper Details",
-			[]string{"Beekeeper Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code", "Location", "DateTime", "Temperature", "Weather", "Photo"},
-			func(inspection entity.InspectionEntity) []interface{} {
-				return []interface{}{
-					inspection.HiveKeeperDetails.BeekeeperInspector,
-					inspection.HiveKeeperDetails.RegistrationNumber,
-					inspection.HiveKeeperDetails.ApiaryName,
-					inspection.HiveKeeperDetails.HiveIdentifier,
-					inspection.HiveKeeperDetails.ApiaryPostalCode,
-					inspection.HiveKeeperDetails.Location,
-					inspection.HiveKeeperDetails.DateTime.Format("2006-01-02 15:04:05"),
-					inspection.HiveKeeperDetails.Temperature,
-					inspection.HiveKeeperDetails.Weather,
-					inspection.HiveKeeperDetails.Photo,
-				}
-			},
-		},
-		{"General Hive Health",
-			[]string{"Queen Location", "No of Supers", "Population", "Temperament", "Brood Pattern", "Brood Amount", "Food Store Honey", "Food Store Pollen", "Photo"},
-			func(inspection entity.InspectionEntity) []interface{} {
-				return []interface{}{
-					inspection.GeneralHiveHealth.QueenLocation,
-					inspection.GeneralHiveHealth.NoOfSupers,
-					inspection.GeneralHiveHealth.Population,
-					inspection.GeneralHiveHealth.Temperament,
-					inspection.GeneralHiveHealth.BroodPattern,
-					inspection.GeneralHiveHealth.BroodAmount,
-					inspection.GeneralHiveHealth.FoodStoreHoney,
-					inspection.GeneralHiveHealth.FoodStorePollen,
-					inspection.GeneralHiveHealth.Photo,
-				}
-			},
-		},
-		{"Disease Assessment",
-			[]string{"American Foul Brood", "European Foul Brood", "Varroa Mite Detection Test Conducted", "Varroa Mite Detected", "Chalk Brood", "Sac Brood", "Small Hive Beetle Larvae", "Small Hive Beetle Adult >10", "Wax Moth", "Swarm Cells", "Ants", "Unusual Smell", "Mould", "Photo"},
-			func(inspection entity.InspectionEntity) []interface{} {
-				return []interface{}{
-					inspection.DiseaseAssessment.AmericanFoulBrood,
-					inspection.DiseaseAssessment.EuropeanFoulBrood,
-					inspection.DiseaseAssessment.VarroaMiteDetectionTestConducted,
-					inspection.DiseaseAssessment.VarroaMiteDetected,
-					inspection.DiseaseAssessment.ChalkBrood,
-					inspection.DiseaseAssessment.SacBrood,
-					inspection.DiseaseAssessment.SmallHiveBeetleLarvae,
-					inspection.DiseaseAssessment.SmallHiveBeetleAdultMoreThanTen,
-					inspection.DiseaseAssessment.WaxMoth,
-					inspection.DiseaseAssessment.SwarmCells,
-					inspection.DiseaseAssessment.Ants,
-					inspection.DiseaseAssessment.UnusualSmell,
-					inspection.DiseaseAssessment.Mould,
-					inspection.DiseaseAssessment.Photo,
-				}
-			},
-		},
-		{"Additional",
-			[]string{"Comment", "Photo"},
-			func(inspection entity.InspectionEntity) []interface{} {
-				return []interface{}{
-					inspection.Additional.Comment, inspection.Additional.Photo,
-				}
-			},
-		},
-		{"Harvest", []string{"Frame Harvested", "Photo"},
-			func(inspection entity.InspectionEntity) []interface{} {
-				return []interface{}{
-					inspection.Harvest.FrameHarvested, inspection.Harvest.Photo,
-				}
-			},
-		},
-		{"Hive Maintenance", []string{"Beetle Trap Changed", "Drone Uncapping", "Brood Frame Check", "Additional Feeding Pollen", "Additional Feeding Sugar Water", "Photo"},
-			func(inspection entity.InspectionEntity) []interface{} {
-				return []interface{}{
-					inspection.HiveMaintenance.BeetleTrapChanged,
-					inspection.HiveMaintenance.DroneUncapping,
-					inspection.HiveMaintenance.BroodFrameCheck,
-					inspection.HiveMaintenance.AdditionalFeedingPollen,
-					inspection.HiveMaintenance.AdditionalFeedingSugarWater,
-					inspection.HiveMaintenance.Photo,
-				}
-			},
-		},
+func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, error) {
+	f := excelize.NewFile()
+	sheetName := "Inspections"
+	f.SetSheetName("Sheet1", sheetName)
+
+	titleStyle, _ := f.NewStyle(&excelize.Style{
+		Font: &excelize.Font{Bold: true, Size: 14},
+	})
+	headerStyle, _ := f.NewStyle(&excelize.Style{
+		Font: &excelize.Font{Bold: true, Size: 12},
+	})
+
+	row := 1
+
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Hive Keeper Details")
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
+	row++
+
+	headers := []string{"Beekeeper Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code", "Date Time", "Temperature", "Weather", "Photo"}
+	for colIndex, header := range headers {
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+	row++
+
+	for _, inspection := range inspections {
+		hiveDetails := inspection.HiveKeeperDetails
+		data := []any{
+			hiveDetails.BeekeeperInspector,
+			hiveDetails.RegistrationNumber,
+			hiveDetails.ApiaryName,
+			hiveDetails.HiveIdentifier,
+			hiveDetails.ApiaryPostalCode,
+			hiveDetails.DateTime.Format("2006-01-02 15:04:05"),
+			hiveDetails.Temperature,
+			hiveDetails.Weather,
+			hiveDetails.Photo,
+		}
+
+		for colIndex, value := range data {
+			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+			cell := fmt.Sprintf("%s%d", colName, row)
+			f.SetCellValue(sheetName, cell, value)
+		}
+		row++
 	}
 
-	rowIndex := 1
+	row++
+
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "General Hive Health")
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
+	row++
+
+	ghhHeaders := []string{"Queen Location", "No. of Supers", "Population", "Temperament", "Brood Pattern", "Brood Amount", "Food Store Honey", "Food Store Pollen", "Photo"}
+	for colIndex, header := range ghhHeaders {
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+	row++
+
 	for _, inspection := range inspections {
-		for _, section := range sections {
-			file.SetCellValue(sheetName, fmt.Sprintf("A%d", rowIndex), section.Title)
-			rowIndex++
-			for i, field := range section.Fields {
-				file.SetCellValue(sheetName, fmt.Sprintf("A%d", rowIndex), field)
-				file.SetCellValue(sheetName, fmt.Sprintf("B%d", rowIndex), section.GetValue(inspection)[i])
-				rowIndex++
+		ghh := inspection.GeneralHiveHealth
+		data := []any{
+			ghh.QueenLocation,
+			ghh.NoOfSupers,
+			ghh.Population,
+			ghh.Temperament,
+			ghh.BroodPattern,
+			ghh.BroodAmount,
+			ghh.FoodStoreHoney,
+			ghh.FoodStorePollen,
+			ghh.Photo,
+		}
+
+		for colIndex, value := range data {
+			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+			cell := fmt.Sprintf("%s%d", colName, row)
+			f.SetCellValue(sheetName, cell, value)
+		}
+		row++
+	}
+
+	row++
+
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Disease Assessment")
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
+	row++
+
+	diseaseHeaders := []string{"Disease Type", "Color", "Value"}
+	for colIndex, header := range diseaseHeaders {
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+	row++
+
+	diseaseTypes := []struct {
+		Name  string
+		Field func(entity.DiseaseAssessment) entity.DiseaseInfo
+	}{
+		{"American Foul Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.AmericanFoulBrood }},
+		{"European Foul Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.EuropeanFoulBrood }},
+		{"Varroa Mite Detection Test Conducted", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.VarroaMiteDetectionTestConducted }},
+		{"Varroa Mite Detected", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.VarroaMiteDetected }},
+		{"Chalk Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.ChalkBrood }},
+		{"Sac Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SacBrood }},
+		{"Small Hive Beetle Larvae", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SmallHiveBeetleLarvae }},
+		{"Small Hive Beetle Adult More Than Ten", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SmallHiveBeetleAdultMoreThanTen }},
+		{"Wax Moth", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.WaxMoth }},
+		{"Swarm Cells", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SwarmCells }},
+		{"Ants", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.Ants }},
+		{"Unusual Smell", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.UnusualSmell }},
+		{"Mould", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.Mould }},
+	}
+
+	for _, inspection := range inspections {
+		diseaseAssessment := inspection.DiseaseAssessment
+		for _, disease := range diseaseTypes {
+			info := disease.Field(diseaseAssessment)
+			data := []any{disease.Name, info.Color, info.Value}
+			for colIndex, value := range data {
+				colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+				cell := fmt.Sprintf("%s%d", colName, row)
+				f.SetCellValue(sheetName, cell, value)
 			}
-			rowIndex++
+			row++
 		}
 	}
 
-	buf, err := file.WriteToBuffer()
-	if err != nil {
-		return nil, err
+	row++
+
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Additional")
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
+	row++
+
+	additionalHeaders := []string{"Comment", "Photo"}
+	for colIndex, header := range additionalHeaders {
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+	row++
+
+	for _, inspection := range inspections {
+		additional := inspection.Additional
+		data := []any{
+			additional.Comment,
+			additional.Photo,
+		}
+
+		for colIndex, value := range data {
+			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+			cell := fmt.Sprintf("%s%d", colName, row)
+			f.SetCellValue(sheetName, cell, value)
+		}
+		row++
 	}
 
+	row++
+
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Harvest")
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
+	row++
+
+	harvestHeaders := []string{"Frame Harvested", "Photo"}
+	for colIndex, header := range harvestHeaders {
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+	row++
+
+	for _, inspection := range inspections {
+		harvest := inspection.Harvest
+		data := []any{
+			harvest.FrameHarvested,
+			harvest.Photo,
+		}
+
+		for colIndex, value := range data {
+			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+			cell := fmt.Sprintf("%s%d", colName, row)
+			f.SetCellValue(sheetName, cell, value)
+		}
+		row++
+	}
+
+	row++
+
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Hive Maintenance")
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
+	row++
+
+	hiveMaintenanceHeaders := []string{
+		"Beetle Trap Changed", "Drone Uncapping", "Brood Frame Check",
+		"Additional Feeding Pollen", "Additional Feeding Sugar Water", "Photo",
+	}
+	for colIndex, header := range hiveMaintenanceHeaders {
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+	row++
+
+	for _, inspection := range inspections {
+		hiveMaintenance := inspection.HiveMaintenance
+		data := []any{
+			hiveMaintenance.BeetleTrapChanged,
+			hiveMaintenance.DroneUncapping,
+			hiveMaintenance.BroodFrameCheck,
+			hiveMaintenance.AdditionalFeedingPollen,
+			hiveMaintenance.AdditionalFeedingSugarWater,
+			hiveMaintenance.Photo,
+		}
+
+		for colIndex, value := range data {
+			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+			cell := fmt.Sprintf("%s%d", colName, row)
+			f.SetCellValue(sheetName, cell, value)
+		}
+		row++
+	}
+
+	buf := new(bytes.Buffer)
+	if err := f.Write(buf); err != nil {
+		return nil, err
+	}
 	return buf, nil
 }

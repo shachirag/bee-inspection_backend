@@ -18,7 +18,6 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)
 	app.Get("/get-postalCode", homeHandlers.GetLocationByLatLng)
-	app.Get("/export-inspections", homeHandlers.Exportinspections)
 
 	/* ---------- Protected Routes ----- */
 	secret := os.Getenv("JWT_SECRET_KEY")
@@ -47,4 +46,5 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	home.Get("/get-default-Values", homeHandlers.GetDefaultValues)
 	home.Get("/get-inspection-detail", homeHandlers.InspectionDetail)
 	home.Post("/audio-to-text", homeHandlers.AudioToText)
+	home.Get("/export-inspections", homeHandlers.Exportinspections)
 }
