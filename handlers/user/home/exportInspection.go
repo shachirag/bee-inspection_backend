@@ -149,12 +149,38 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 
 	row++
 
-	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "General Hive Health")
+	row = writeGeneralHiveHealthDetails(f, sheetName, inspections, row, titleStyle, headerStyle)
+
+	row++
+
+	row = writeDiseaseAssessmentDetails(f, sheetName, inspections, row, titleStyle, headerStyle)
+
+	row++
+
+	row = writeAdditionalDetails(f, sheetName, inspections, row, titleStyle, headerStyle)
+
+	row++
+
+	row = writeHarvestDetails(f, sheetName, inspections, row, titleStyle, headerStyle)
+
+	row++
+
+	writeHiveMaintenanceDetails(f, sheetName, inspections, row, titleStyle, headerStyle)
+
+	buf := new(bytes.Buffer)
+	if err := f.Write(buf); err != nil {
+		return nil, err
+	}
+	return buf, nil
+}
+
+func writeHarvestDetails(f *excelize.File, sheetName string, inspections []entity.InspectionEntity, row int, titleStyle, headerStyle int) int {
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Harvest")
 	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
 	row++
 
-	ghhHeaders := []string{"Queen Location", "No. of Supers", "Population", "Temperament", "Brood Pattern", "Brood Amount", "Food Store Honey", "Food Store Pollen", "Photo"}
-	for colIndex, header := range ghhHeaders {
+	harvestHeaders := []string{"Frame Harvested", "Photo"}
+	for colIndex, header := range harvestHeaders {
 		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
 		f.SetCellValue(sheetName, cell, header)
 		f.SetCellStyle(sheetName, cell, cell, headerStyle)
@@ -162,17 +188,10 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 	row++
 
 	for _, inspection := range inspections {
-		ghh := inspection.GeneralHiveHealth
+		harvest := inspection.Harvest
 		data := []any{
-			ghh.QueenLocation,
-			ghh.NoOfSupers,
-			ghh.Population,
-			ghh.Temperament,
-			ghh.BroodPattern,
-			ghh.BroodAmount,
-			ghh.FoodStoreHoney,
-			ghh.FoodStorePollen,
-			ghh.Photo,
+			harvest.FrameHarvested,
+			harvest.Photo,
 		}
 
 		for colIndex, value := range data {
@@ -183,8 +202,49 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 		row++
 	}
 
+	return row
+}
+
+func writeHiveMaintenanceDetails(f *excelize.File, sheetName string, inspections []entity.InspectionEntity, row int, titleStyle, headerStyle int) int {
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Hive Maintenance")
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
 	row++
 
+	hiveMaintenanceHeaders := []string{
+		"Beetle Trap Changed", "Drone Uncapping", "Brood Frame Check",
+		"Additional Feeding Pollen", "Additional Feeding Sugar Water", "Photo",
+	}
+
+	for colIndex, header := range hiveMaintenanceHeaders {
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+	row++
+
+	for _, inspection := range inspections {
+		hiveMaintenance := inspection.HiveMaintenance
+		data := []any{
+			hiveMaintenance.BeetleTrapChanged,
+			hiveMaintenance.DroneUncapping,
+			hiveMaintenance.BroodFrameCheck,
+			hiveMaintenance.AdditionalFeedingPollen,
+			hiveMaintenance.AdditionalFeedingSugarWater,
+			hiveMaintenance.Photo,
+		}
+
+		for colIndex, value := range data {
+			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+			cell := fmt.Sprintf("%s%d", colName, row)
+			f.SetCellValue(sheetName, cell, value)
+		}
+		row++
+	}
+
+	return row
+}
+
+func writeDiseaseAssessmentDetails(f *excelize.File, sheetName string, inspections []entity.InspectionEntity, row int, titleStyle, headerStyle int) int {
 	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Disease Assessment")
 	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
 	row++
@@ -230,8 +290,85 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 		}
 	}
 
+	return row
+}
+
+func writeGeneralHiveHealthDetails(f *excelize.File, sheetName string, inspections []entity.InspectionEntity, row int, titleStyle, headerStyle int) int {
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "General Hive Health")
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
 	row++
 
+	ghhHeaders := []string{"Queen Location", "No. of Supers", "Population", "Temperament", "Brood Pattern", "Brood Amount", "Food Store Honey", "Food Store Pollen", "Photo"}
+	for colIndex, header := range ghhHeaders {
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+	row++
+
+	for _, inspection := range inspections {
+		ghh := inspection.GeneralHiveHealth
+		data := []any{
+			ghh.QueenLocation,
+			ghh.NoOfSupers,
+			ghh.Population,
+			ghh.Temperament,
+			ghh.BroodPattern,
+			ghh.BroodAmount,
+			ghh.FoodStoreHoney,
+			ghh.FoodStorePollen,
+			ghh.Photo,
+		}
+
+		for colIndex, value := range data {
+			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+			cell := fmt.Sprintf("%s%d", colName, row)
+			f.SetCellValue(sheetName, cell, value)
+		}
+		row++
+	}
+
+	return row
+}
+
+func writeHiveKeeperDetails(f *excelize.File, sheetName string, row int, inspections []entity.InspectionEntity, titleStyle, headerStyle int) int {
+	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Hive Keeper Details")
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
+	row++
+
+	headers := []string{"Beekeeper Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code", "Date Time", "Temperature", "Weather", "Photo"}
+	for colIndex, header := range headers {
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+	row++
+
+	for _, inspection := range inspections {
+		hiveDetails := inspection.HiveKeeperDetails
+		data := []any{
+			hiveDetails.BeekeeperInspector,
+			hiveDetails.RegistrationNumber,
+			hiveDetails.ApiaryName,
+			hiveDetails.HiveIdentifier,
+			hiveDetails.ApiaryPostalCode,
+			hiveDetails.DateTime.Format("2006-01-02 15:04:05"),
+			hiveDetails.Temperature,
+			hiveDetails.Weather,
+			hiveDetails.Photo,
+		}
+
+		for colIndex, value := range data {
+			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+			cell := fmt.Sprintf("%s%d", colName, row)
+			f.SetCellValue(sheetName, cell, value)
+		}
+		row++
+	}
+	return row
+}
+
+func writeAdditionalDetails(f *excelize.File, sheetName string, inspections []entity.InspectionEntity, row int, titleStyle, headerStyle int) int {
 	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Additional")
 	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
 	row++
@@ -245,10 +382,9 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 	row++
 
 	for _, inspection := range inspections {
-		additional := inspection.Additional
 		data := []any{
-			additional.Comment,
-			additional.Photo,
+			inspection.Additional.Comment,
+			inspection.Additional.Photo,
 		}
 
 		for colIndex, value := range data {
@@ -259,74 +395,5 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 		row++
 	}
 
-	row++
-
-	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Harvest")
-	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
-	row++
-
-	harvestHeaders := []string{"Frame Harvested", "Photo"}
-	for colIndex, header := range harvestHeaders {
-		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
-		f.SetCellValue(sheetName, cell, header)
-		f.SetCellStyle(sheetName, cell, cell, headerStyle)
-	}
-	row++
-
-	for _, inspection := range inspections {
-		harvest := inspection.Harvest
-		data := []any{
-			harvest.FrameHarvested,
-			harvest.Photo,
-		}
-
-		for colIndex, value := range data {
-			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
-			cell := fmt.Sprintf("%s%d", colName, row)
-			f.SetCellValue(sheetName, cell, value)
-		}
-		row++
-	}
-
-	row++
-
-	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Hive Maintenance")
-	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
-	row++
-
-	hiveMaintenanceHeaders := []string{
-		"Beetle Trap Changed", "Drone Uncapping", "Brood Frame Check",
-		"Additional Feeding Pollen", "Additional Feeding Sugar Water", "Photo",
-	}
-	for colIndex, header := range hiveMaintenanceHeaders {
-		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
-		f.SetCellValue(sheetName, cell, header)
-		f.SetCellStyle(sheetName, cell, cell, headerStyle)
-	}
-	row++
-
-	for _, inspection := range inspections {
-		hiveMaintenance := inspection.HiveMaintenance
-		data := []any{
-			hiveMaintenance.BeetleTrapChanged,
-			hiveMaintenance.DroneUncapping,
-			hiveMaintenance.BroodFrameCheck,
-			hiveMaintenance.AdditionalFeedingPollen,
-			hiveMaintenance.AdditionalFeedingSugarWater,
-			hiveMaintenance.Photo,
-		}
-
-		for colIndex, value := range data {
-			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
-			cell := fmt.Sprintf("%s%d", colName, row)
-			f.SetCellValue(sheetName, cell, value)
-		}
-		row++
-	}
-
-	buf := new(bytes.Buffer)
-	if err := f.Write(buf); err != nil {
-		return nil, err
-	}
-	return buf, nil
+	return row
 }
