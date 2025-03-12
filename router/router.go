@@ -13,7 +13,7 @@ import (
 
 func CustomerSetupsRoutes(app *fiber.App) {
 
-	app.Static("/", ".puplic")
+	app.Static("/public", "./public")
 
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)
