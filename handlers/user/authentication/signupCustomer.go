@@ -70,7 +70,7 @@ func SignupUser(c *fiber.Ctx) error {
 		})
 	}
 
-	_, err = utils.SendEmail(data.Email, "User", otp)
+	_, err = utils.SendEmailSignupUser(data.Email, "User", otp)
 	if err != nil {
 		return c.Status(500).JSON(users.UserPasswordResDto{
 			Status:  false,

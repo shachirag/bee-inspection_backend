@@ -17,7 +17,7 @@ var (
 	subject     = aws.String("OTP for reset password")
 )
 
-func SendEmail(to string, name string, link string) (*ses.SendEmailOutput, error) {
+func SendEmailForgotPassword(to string, name string, link string) (*ses.SendEmailOutput, error) {
 	sesClient := database.GetSesClient()
 
 	input := &ses.SendEmailInput{
@@ -29,11 +29,11 @@ func SendEmail(to string, name string, link string) (*ses.SendEmailOutput, error
 		Message: &types.Message{
 			Body: &types.Body{
 				Html: &types.Content{
-					Data:    OtpEmailBodyHtml(name, link),
+					Data:    OtpEmailForgotPasswordBodyHtml(name, link),
 					Charset: charSet,
 				},
 				Text: &types.Content{
-					Data:    OtpEmailBodyText(link),
+					Data:    OtpEmailForgotPasswordBodyText(link),
 					Charset: charSet,
 				},
 			},

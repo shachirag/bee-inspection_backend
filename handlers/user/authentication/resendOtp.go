@@ -65,7 +65,7 @@ func ResendOTP(c *fiber.Ctx) error {
 		})
 	}
 
-	_, err = utils.SendEmail(data.Email, "User", newOTP)
+	_, err = utils.SendEmailResendOtp(data.Email, "User", newOTP)
 	if err != nil {
 		return c.Status(500).JSON(users.CustomerResponseDto{
 			Status:  false,
