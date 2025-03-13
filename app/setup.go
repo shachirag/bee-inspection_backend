@@ -36,7 +36,7 @@ func SetupAndRunApp() error {
 
 	// new fiber instance
 	app := fiber.New(fiber.Config{
-		BodyLimit: 16 * 1024 * 1204,
+		BodyLimit: 48 * 1024 * 1204,
 	})
 
 	// middlewares
