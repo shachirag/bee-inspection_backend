@@ -25,12 +25,12 @@ import (
 //	@Param Authorization header	string true	"Authentication header"
 //
 // @Param user formData home.AddInspectionReqDto true "add inspection"
-// @Param disseaseAssessmentImage formData file true "disseaseAssessmentImage image"
-// @Param hiveKeeperImage formData file true "hiveKeeperImage image"
-// @Param generalHivHealthImage formData file true "generalHivHealthImage image"
-// @Param additionalImage formData file true "additionalImage image"
-// @Param harvestImage formData file true "hiveMaintenanceharvestImage image"
-// @Param hiveMaintenanceHarvestImage formData file true "hiveMaintenanceHarvestImage image"
+// @Param disseaseAssessmentImages formData file true "disseaseAssessmentImage image"
+// @Param hiveKeeperImages formData file true "hiveKeeperImage image"
+// @Param generalHivHealthImages formData file true "generalHivHealthImage image"
+// @Param additionalImages formData file true "additionalImage image"
+// @Param harvestImages formData file true "hiveMaintenanceharvestImage image"
+// @Param hiveMaintenanceHarvestImages formData file true "hiveMaintenanceHarvestImage image"
 // @Produce json
 // @Success 200 {object} home.AddInspectionResDto
 // @Router /user/home/add-inspection [post]
@@ -70,191 +70,53 @@ func AddInspection(c *fiber.Ctx) error {
 		})
 	}
 
-	disseaseAssessmentImageFormFiles := form.File["disseaseAssessmentImage"]
-	// if len(disseaseAssessmentImageFormFiles) == 0 {
+	disseaseAssessmentImagesFormFiles := form.File["disseaseAssessmentImages"]
+	// if len(formFiles) == 0 {
 	// 	return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
 	// 		Status:  false,
-	// 		Message: "No dissease Assessment Image uploaded",
+	// 		Message: "No images uploaded",
 	// 	})
 	// }
 
-	for _, formFile := range disseaseAssessmentImageFormFiles {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
+	hiveKeeperImagesormFiles := form.File["hiveKeeperImages"]
+	// if len(hiveKeeperImagesormFiles) == 0 {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
+	// 		Status:  false,
+	// 		Message: "No images uploaded",
+	// 	})
+	// }
 
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("inspection/%v-photo-%s", id.Hex(), formFile.Filename)
+	generalHivHealthImagesFormFiles := form.File["generalHivHealthImages"]
+	// if len(generalHivHealthImagesFormFiles) == 0 {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
+	// 		Status:  false,
+	// 		Message: "No generalHivHealth images uploaded",
+	// 	})
+	// }
 
-		imageURL, err := utils.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
+	additionalImagesFormFiles := form.File["additionalImages"]
+	// if len(additionalImagesFormFiles) == 0 {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
+	// 		Status:  false,
+	// 		Message: "No additional images uploaded",
+	// 	})
+	// }
 
-		inspectionData.DiseaseAssessment.Photo = imageURL
-	}
+	harvestImagesFormFiles := form.File["harvestImages"]
+	// if len(harvestImagesFormFiles) == 0 {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
+	// 		Status:  false,
+	// 		Message: "No harvestImages uploaded",
+	// 	})
+	// }
 
-	hiveKeeperImageFormFiles := form.File["hiveKeeperImage"]
-	if len(hiveKeeperImageFormFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-			Status:  false,
-			Message: "No hive Keeper Image uploaded",
-		})
-	}
-
-	for _, formFile := range hiveKeeperImageFormFiles {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("inspection/%v-photo-%s", id.Hex(), formFile.Filename)
-
-		imageURL, err := utils.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		inspectionData.HiveKeeperDetails.Photo = imageURL
-	}
-
-	generalHealthImageFormFiles := form.File["generalHivHealthImage"]
-	if len(generalHealthImageFormFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-			Status:  false,
-			Message: "No general hive Health Image uploaded",
-		})
-	}
-
-	for _, formFile := range generalHealthImageFormFiles {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("inspection/%v-photo-%s", id.Hex(), formFile.Filename)
-
-		imageURL, err := utils.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		inspectionData.GeneralHiveHealth.Photo = imageURL
-	}
-
-	additionalImageFormFiles := form.File["additionalImage"]
-	if len(additionalImageFormFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-			Status:  false,
-			Message: "No additional Image uploaded",
-		})
-	}
-
-	for _, formFile := range additionalImageFormFiles {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("inspection/%v-photo-%s", id.Hex(), formFile.Filename)
-
-		imageURL, err := utils.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		inspectionData.Additional.Photo = imageURL
-	}
-
-	harvestImageFormFiles := form.File["harvestImage"]
-	if len(harvestImageFormFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-			Status:  false,
-			Message: "No harvest Image uploaded",
-		})
-	}
-
-	for _, formFile := range harvestImageFormFiles {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("inspection/%v-photo-%s", id.Hex(), formFile.Filename)
-
-		imageURL, err := utils.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		inspectionData.Harvest.Photo = imageURL
-	}
-
-	hiveMaintenanceImageFormFiles := form.File["hiveMaintenanceHarvestImage"]
-	if len(harvestImageFormFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-			Status:  false,
-			Message: "No hive Maintenance Image uploaded",
-		})
-	}
-
-	for _, formFile := range hiveMaintenanceImageFormFiles {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("inspection/%v-photo-%s", id.Hex(), formFile.Filename)
-
-		imageURL, err := utils.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
-				Status:  false,
-				Message: "Failed to upload image to S3: " + err.Error(),
-			})
-		}
-
-		inspectionData.HiveMaintenance.Photo = imageURL
-	}
+	hiveMaintenanceHarvestImagesFormFiles := form.File["hiveMaintenanceHarvestImages"]
+	// if len(hiveMaintenanceHarvestImagesFormFiles) == 0 {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(home.AddInspectionResDto{
+	// 		Status:  false,
+	// 		Message: "No hiveMaintenanceHarvestImages uploaded",
+	// 	})
+	// }
 
 	inspectionId := primitive.NewObjectID()
 	inspectionData = entity.InspectionEntity{
@@ -274,7 +136,7 @@ func AddInspection(c *fiber.Ctx) error {
 			Temperature: data.HiveKeeperDetails.Temperature,
 			Weather:     data.HiveKeeperDetails.Weather,
 			DateTime:    dateTime,
-			Photo:       inspectionData.HiveKeeperDetails.Photo,
+			Photos:      make([]string, 0),
 		},
 		GeneralHiveHealth: entity.GeneralHiveHealth{
 			QueenLocation:   data.GeneralHiveHealth.QueenLocation,
@@ -285,7 +147,7 @@ func AddInspection(c *fiber.Ctx) error {
 			BroodAmount:     data.GeneralHiveHealth.BroodAmount,
 			FoodStoreHoney:  data.GeneralHiveHealth.FoodStoreHoney,
 			FoodStorePollen: data.GeneralHiveHealth.FoodStorePollen,
-			Photo:           inspectionData.GeneralHiveHealth.Photo,
+			Photos:          make([]string, 0),
 		},
 		DiseaseAssessment: entity.DiseaseAssessment{
 			AmericanFoulBrood: entity.DiseaseInfo{
@@ -340,15 +202,15 @@ func AddInspection(c *fiber.Ctx) error {
 				Color: data.DiseaseAssessment.Mould.Color,
 				Value: data.DiseaseAssessment.Mould.Value,
 			},
-			Photo: inspectionData.DiseaseAssessment.Photo,
+			Photos: make([]string, 0),
 		},
 		Additional: entity.Additional{
 			Comment: data.Additional.Comment,
-			Photo:   inspectionData.Additional.Photo,
+			Photos:  make([]string, 0),
 		},
 		Harvest: entity.Harvest{
 			FrameHarvested: data.Harvest.FrameHarvested,
-			Photo:          inspectionData.Harvest.Photo,
+			Photos:         make([]string, 0),
 		},
 		HiveMaintenance: entity.HiveMaintenance{
 			BeetleTrapChanged:           data.HiveMaintenance.BeetleTrapChanged,
@@ -356,11 +218,149 @@ func AddInspection(c *fiber.Ctx) error {
 			BroodFrameCheck:             data.HiveMaintenance.BroodFrameCheck,
 			AdditionalFeedingPollen:     data.HiveMaintenance.AdditionalFeedingPollen,
 			AdditionalFeedingSugarWater: data.HiveMaintenance.AdditionalFeedingSugarWater,
-			Photo:                       inspectionData.HiveMaintenance.Photo,
+			Photos:                      make([]string, 0),
 		},
 		IsDeleted: false,
 		UpdatedAt: time.Now().UTC(),
 		CreatedAt: time.Now().UTC(),
+	}
+
+	for _, formFile := range disseaseAssessmentImagesFormFiles {
+		file, err := formFile.Open()
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("disseaseAssessment/%v-images-%s", id.Hex(), formFile.Filename)
+
+		imageURL, err := utils.UploadToS3(fileName, file)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		inspectionData.DiseaseAssessment.Photos = append(inspectionData.DiseaseAssessment.Photos, imageURL)
+	}
+
+	for _, formFile := range harvestImagesFormFiles {
+		file, err := formFile.Open()
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("harvest/%v-images-%s", id.Hex(), formFile.Filename)
+
+		imageURL, err := utils.UploadToS3(fileName, file)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		inspectionData.Harvest.Photos = append(inspectionData.Harvest.Photos, imageURL)
+	}
+
+	for _, formFile := range hiveKeeperImagesormFiles {
+		file, err := formFile.Open()
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("hiveKeeper/%v-images-%s", id.Hex(), formFile.Filename)
+
+		imageURL, err := utils.UploadToS3(fileName, file)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		inspectionData.HiveKeeperDetails.Photos = append(inspectionData.HiveKeeperDetails.Photos, imageURL)
+	}
+
+	for _, formFile := range hiveMaintenanceHarvestImagesFormFiles {
+		file, err := formFile.Open()
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("hiveMaintenanceHarvestImage/%v-images-%s", id.Hex(), formFile.Filename)
+
+		imageURL, err := utils.UploadToS3(fileName, file)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		inspectionData.HiveMaintenance.Photos = append(inspectionData.HiveMaintenance.Photos, imageURL)
+	}
+
+	for _, formFile := range additionalImagesFormFiles {
+		file, err := formFile.Open()
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("additional/%v-images-%s", id.Hex(), formFile.Filename)
+
+		imageURL, err := utils.UploadToS3(fileName, file)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		inspectionData.Additional.Photos = append(inspectionData.Additional.Photos, imageURL)
+	}
+
+	for _, formFile := range generalHivHealthImagesFormFiles {
+		file, err := formFile.Open()
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("generalHivHealth/%v-images-%s", id.Hex(), formFile.Filename)
+
+		imageURL, err := utils.UploadToS3(fileName, file)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Failed to upload image to S3: " + err.Error(),
+			})
+		}
+
+		inspectionData.GeneralHiveHealth.Photos = append(inspectionData.GeneralHiveHealth.Photos, imageURL)
 	}
 
 	pdfData, err := generateInspectionPDF(inspectionData)

@@ -31,7 +31,7 @@ type HiveKeeperDetails struct {
 	DateTime           time.Time `json:"dateTime" bson:"dateTime"`
 	Temperature        string    `json:"temperature" bson:"temperature"`
 	Weather            string    `json:"weather" bson:"weather"`
-	Photo              string    `json:"photo" bson:"photo"`
+	Photos             []string  `json:"photos" bson:"photos"`
 }
 
 type Location struct {
@@ -41,15 +41,15 @@ type Location struct {
 }
 
 type GeneralHiveHealth struct {
-	QueenLocation   string `json:"queenLocation" bson:"queenLocation"`
-	NoOfSupers      int64  `json:"noOfSupers" bson:"noOfSupers"`
-	Population      string `json:"population" bson:"population"`
-	Temperament     string `json:"temperament" bson:"temperament"`
-	BroodPattern    string `json:"broodPattern" bson:"broodPattern"`
-	BroodAmount     string `json:"broodAmmount" bson:"broodAmmount"`
-	FoodStoreHoney  string `json:"foodStoreHoney" bson:"foodStoreHoney"`
-	FoodStorePollen string `json:"foodStoryPollen" bson:"foodStoryPollen"`
-	Photo           string `json:"photo" bson:"photo"`
+	QueenLocation   string   `json:"queenLocation" bson:"queenLocation"`
+	NoOfSupers      int64    `json:"noOfSupers" bson:"noOfSupers"`
+	Population      string   `json:"population" bson:"population"`
+	Temperament     string   `json:"temperament" bson:"temperament"`
+	BroodPattern    string   `json:"broodPattern" bson:"broodPattern"`
+	BroodAmount     string   `json:"broodAmmount" bson:"broodAmmount"`
+	FoodStoreHoney  string   `json:"foodStoreHoney" bson:"foodStoreHoney"`
+	FoodStorePollen string   `json:"foodStoryPollen" bson:"foodStoryPollen"`
+	Photos          []string `json:"photos" bson:"photos"`
 }
 
 type DiseaseAssessment struct {
@@ -66,7 +66,7 @@ type DiseaseAssessment struct {
 	Ants                             DiseaseInfo `json:"ants" bson:"ants"`
 	UnusualSmell                     DiseaseInfo `json:"unusualSmell" bson:"unusualSmell"`
 	Mould                            DiseaseInfo `json:"mould" bson:"mould"`
-	Photo                            string      `json:"photo" bson:"photo"`
+	Photos                           []string    `json:"photos" bson:"photos"`
 }
 
 type DiseaseInfo struct {
@@ -75,20 +75,20 @@ type DiseaseInfo struct {
 }
 
 type Additional struct {
-	Comment string `json:"comment" bson:"comment"`
-	Photo   string `json:"photo" bson:"photo"`
+	Comment string   `json:"comment" bson:"comment"`
+	Photos  []string `json:"photos" bson:"photos"`
 }
 
 type Harvest struct {
-	FrameHarvested string `json:"frameHarvested" bson:"frameHarvested"`
-	Photo          string `json:"photo" bson:"photo"`
+	FrameHarvested string   `json:"frameHarvested" bson:"frameHarvested"`
+	Photos         []string `json:"photos" bson:"photos"`
 }
 
 type HiveMaintenance struct {
-	BeetleTrapChanged           string `json:"haveBeeltleTrapChanged" bson:"haveBeeltleTrapChanged"`
-	DroneUncapping              string `json:"droneUncapping" bson:"droneUncapping"`
-	BroodFrameCheck             string `json:"broodFameCheck" bson:"broodFameCheck"`
-	AdditionalFeedingPollen     string `json:"additionalFeedingPollen" bson:"additionalFeedingPollen"`
-	AdditionalFeedingSugarWater string `json:"additionalFeedingSugerWater" bson:"additionalFeedingSugerWater"`
-	Photo                       string `json:"photo" bson:"photo"`
+	BeetleTrapChanged           string   `json:"haveBeeltleTrapChanged" bson:"haveBeeltleTrapChanged"`
+	DroneUncapping              string   `json:"droneUncapping" bson:"droneUncapping"`
+	BroodFrameCheck             string   `json:"broodFameCheck" bson:"broodFameCheck"`
+	AdditionalFeedingPollen     string   `json:"additionalFeedingPollen" bson:"additionalFeedingPollen"`
+	AdditionalFeedingSugarWater string   `json:"additionalFeedingSugerWater" bson:"additionalFeedingSugerWater"`
+	Photos                      []string `json:"photos" bson:"photos"`
 }

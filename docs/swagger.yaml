@@ -447,32 +447,32 @@ paths:
         type: string
       - description: disseaseAssessmentImage image
         in: formData
-        name: disseaseAssessmentImage
+        name: disseaseAssessmentImages
         required: true
         type: file
       - description: hiveKeeperImage image
         in: formData
-        name: hiveKeeperImage
+        name: hiveKeeperImages
         required: true
         type: file
       - description: generalHivHealthImage image
         in: formData
-        name: generalHivHealthImage
+        name: generalHivHealthImages
         required: true
         type: file
       - description: additionalImage image
         in: formData
-        name: additionalImage
+        name: additionalImages
         required: true
         type: file
       - description: hiveMaintenanceharvestImage image
         in: formData
-        name: harvestImage
+        name: harvestImages
         required: true
         type: file
       - description: hiveMaintenanceHarvestImage image
         in: formData
-        name: hiveMaintenanceHarvestImage
+        name: hiveMaintenanceHarvestImages
         required: true
         type: file
       produces:

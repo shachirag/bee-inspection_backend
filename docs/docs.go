@@ -153,42 +153,42 @@ const docTemplate = `{
                     {
                         "type": "file",
                         "description": "disseaseAssessmentImage image",
-                        "name": "disseaseAssessmentImage",
+                        "name": "disseaseAssessmentImages",
                         "in": "formData",
                         "required": true
                     },
                     {
                         "type": "file",
                         "description": "hiveKeeperImage image",
-                        "name": "hiveKeeperImage",
+                        "name": "hiveKeeperImages",
                         "in": "formData",
                         "required": true
                     },
                     {
                         "type": "file",
                         "description": "generalHivHealthImage image",
-                        "name": "generalHivHealthImage",
+                        "name": "generalHivHealthImages",
                         "in": "formData",
                         "required": true
                     },
                     {
                         "type": "file",
                         "description": "additionalImage image",
-                        "name": "additionalImage",
+                        "name": "additionalImages",
                         "in": "formData",
                         "required": true
                     },
                     {
                         "type": "file",
                         "description": "hiveMaintenanceharvestImage image",
-                        "name": "harvestImage",
+                        "name": "harvestImages",
                         "in": "formData",
                         "required": true
                     },
                     {
                         "type": "file",
                         "description": "hiveMaintenanceHarvestImage image",
-                        "name": "hiveMaintenanceHarvestImage",
+                        "name": "hiveMaintenanceHarvestImages",
                         "in": "formData",
                         "required": true
                     }

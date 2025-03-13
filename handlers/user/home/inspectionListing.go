@@ -78,23 +78,23 @@ func FetchAdminInspectionWithPagination(c *fiber.Ctx) error {
 	for i, inspectionData := range inspections {
 		photos := []string{}
 
-		if inspectionData.HiveKeeperDetails.Photo != "" {
-			photos = append(photos, inspectionData.HiveKeeperDetails.Photo)
+		if len(inspectionData.HiveKeeperDetails.Photos) > 0 {
+			photos = append(photos, inspectionData.HiveKeeperDetails.Photos[0])
 		}
-		if inspectionData.GeneralHiveHealth.Photo != "" {
-			photos = append(photos, inspectionData.GeneralHiveHealth.Photo)
+		if len(inspectionData.GeneralHiveHealth.Photos) > 0 {
+			photos = append(photos, inspectionData.GeneralHiveHealth.Photos[0])
 		}
-		if inspectionData.DiseaseAssessment.Photo != "" {
-			photos = append(photos, inspectionData.DiseaseAssessment.Photo)
+		if len(inspectionData.DiseaseAssessment.Photos) > 0 {
+			photos = append(photos, inspectionData.DiseaseAssessment.Photos[0])
 		}
-		if inspectionData.Additional.Photo != "" {
-			photos = append(photos, inspectionData.Additional.Photo)
+		if len(inspectionData.Additional.Photos) > 0 {
+			photos = append(photos, inspectionData.Additional.Photos[0])
 		}
-		if inspectionData.Harvest.Photo != "" {
-			photos = append(photos, inspectionData.Harvest.Photo)
+		if len(inspectionData.Harvest.Photos) > 0 {
+			photos = append(photos, inspectionData.Harvest.Photos[0])
 		}
-		if inspectionData.HiveMaintenance.Photo != "" {
-			photos = append(photos, inspectionData.HiveMaintenance.Photo)
+		if len(inspectionData.HiveMaintenance.Photos) > 0 {
+			photos = append(photos, inspectionData.HiveMaintenance.Photos[0])
 		}
 
 		severityColor := determineSeverityColor(inspectionData)

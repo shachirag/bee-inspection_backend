@@ -136,7 +136,7 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 			hiveDetails.DateTime.Format("2006-01-02 15:04:05"),
 			hiveDetails.Temperature,
 			hiveDetails.Weather,
-			hiveDetails.Photo,
+			hiveDetails.Photos,
 		}
 
 		for colIndex, value := range data {
@@ -191,7 +191,7 @@ func writeHarvestDetails(f *excelize.File, sheetName string, inspections []entit
 		harvest := inspection.Harvest
 		data := []any{
 			harvest.FrameHarvested,
-			harvest.Photo,
+			harvest.Photos,
 		}
 
 		for colIndex, value := range data {
@@ -230,7 +230,7 @@ func writeHiveMaintenanceDetails(f *excelize.File, sheetName string, inspections
 			hiveMaintenance.BroodFrameCheck,
 			hiveMaintenance.AdditionalFeedingPollen,
 			hiveMaintenance.AdditionalFeedingSugarWater,
-			hiveMaintenance.Photo,
+			hiveMaintenance.Photos,
 		}
 
 		for colIndex, value := range data {
@@ -317,7 +317,7 @@ func writeGeneralHiveHealthDetails(f *excelize.File, sheetName string, inspectio
 			ghh.BroodAmount,
 			ghh.FoodStoreHoney,
 			ghh.FoodStorePollen,
-			ghh.Photo,
+			ghh.Photos,
 		}
 
 		for colIndex, value := range data {
@@ -355,7 +355,7 @@ func writeHiveKeeperDetails(f *excelize.File, sheetName string, row int, inspect
 			hiveDetails.DateTime.Format("2006-01-02 15:04:05"),
 			hiveDetails.Temperature,
 			hiveDetails.Weather,
-			hiveDetails.Photo,
+			hiveDetails.Photos,
 		}
 
 		for colIndex, value := range data {
@@ -384,7 +384,7 @@ func writeAdditionalDetails(f *excelize.File, sheetName string, inspections []en
 	for _, inspection := range inspections {
 		data := []any{
 			inspection.Additional.Comment,
-			inspection.Additional.Photo,
+			inspection.Additional.Photos,
 		}
 
 		for colIndex, value := range data {
