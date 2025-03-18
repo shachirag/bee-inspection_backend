@@ -87,6 +87,11 @@ definitions:
       status:
         type: boolean
     type: object
+  home.ExportInspectionsReqDto:
+    properties:
+      inspectionIds:
+        type: string
+    type: object
   home.GeneralHiveHealth:
     properties:
       broodAmmount:
@@ -517,6 +522,12 @@ paths:
       - multipart/form-data
       description: export inspections
       parameters:
+      - description: export inspection
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/home.ExportInspectionsReqDto'
       - description: Authentication header
         in: header
         name: Authorization

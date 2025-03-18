@@ -257,6 +257,15 @@ const docTemplate = `{
                 "summary": "export inspections",
                 "parameters": [
                     {
+                        "description": "export inspection",
+                        "name": "user",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/home.ExportInspectionsReqDto"
+                        }
+                    },
+                    {
                         "type": "string",
                         "description": "Authentication header",
                         "name": "Authorization",
@@ -845,6 +854,14 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "home.ExportInspectionsReqDto": {
+            "type": "object",
+            "properties": {
+                "inspectionIds": {
+                    "type": "string"
                 }
             }
         },

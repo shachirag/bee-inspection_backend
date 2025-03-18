@@ -2,7 +2,6 @@ package homeHandlers
 
 import (
 	"bee_inspection/database"
-	"bee_inspection/dto/middleware"
 	"bee_inspection/dto/user/home"
 	"bee_inspection/entity"
 	"bee_inspection/utils"
@@ -21,16 +20,28 @@ import (
 // @Description export inspections
 // @Tags home
 // @Accept multipart/form-data
+// @Param user body home.ExportInspectionsReqDto true "export inspection"
 // @Param Authorization header string true "Authentication header"
 // @Produce json
 // @Success 200 {object} home.ExportInspectionResDto
 // @Router /user/home/export-inspections [get]
 func Exportinspections(c *fiber.Ctx) error {
 	inspectionColl := database.GetCollection("inspection")
-	middlewareData := middleware.GetMiddlewareData(c)
+
+	var (
+		data home.ExportInspectionsReqDto
+	)
+
+	err := c.BodyParser(&data)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+			Status:  false,
+			Message: "Failed to parse request body: " + err.Error(),
+		})
+	}
 
 	filter := bson.M{
-		"userId":    middlewareData.Id,
+		"_id":       bson.M{"$in": data.InspectionIds},
 		"isDeleted": false,
 	}
 

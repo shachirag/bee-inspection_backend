@@ -13,6 +13,10 @@ type AddDefaultValueReqDto struct {
 	RegistrationNumber string `json:"registrationNumber" bson:"registrationNumber"`
 }
 
+type ExportInspectionsReqDto struct {
+	InspectionIds primitive.ObjectID `json:"inspectionIds" bson:"inspectionIds"`
+}
+
 type AddDefaultValueResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
