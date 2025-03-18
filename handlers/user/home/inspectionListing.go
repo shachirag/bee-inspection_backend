@@ -134,13 +134,13 @@ func FetchAdminInspectionWithPagination(c *fiber.Ctx) error {
 func determineSeverityColor(inspection entity.InspectionEntity) string {
 	severityOrder := map[string]int{
 		"Green":  1,
-		"Orange": 2,
+		"Yellow": 2,
 		"Red":    3,
 	}
 
 	colorCount := map[string]int{
 		"Green":  0,
-		"Orange": 0,
+		"Yellow": 0,
 		"Red":    0,
 	}
 
@@ -161,28 +161,25 @@ func determineSeverityColor(inspection entity.InspectionEntity) string {
 	}
 
 	for _, color := range colors {
-		if color == "Yellow" {
-			color = "Orange"
-		}
 		if _, exists := severityOrder[color]; exists {
 			colorCount[color]++
 		}
 	}
 
 	redCount := colorCount["Red"]
-	orangeCount := colorCount["Orange"]
+	orangeCount := colorCount["Yellow"]
 	greenCount := colorCount["Green"]
 
 	if redCount > orangeCount && redCount > greenCount {
 		return "Red"
 	} else if orangeCount > redCount && orangeCount > greenCount {
-		return "Orange"
+		return "Yellow"
 	} else if greenCount > redCount && greenCount > orangeCount {
 		return "Green"
 	} else if redCount == greenCount && redCount > 0 {
 		return "Red"
 	} else if greenCount == orangeCount && greenCount > 0 {
-		return "Orange"
+		return "Yellow"
 	} else if redCount == orangeCount && redCount == greenCount && redCount > 0 {
 		return "Red"
 	}
