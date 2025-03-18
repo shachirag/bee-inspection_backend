@@ -861,7 +861,10 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "inspectionIds": {
-                    "type": "string"
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

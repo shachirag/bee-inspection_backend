@@ -90,7 +90,9 @@ definitions:
   home.ExportInspectionsReqDto:
     properties:
       inspectionIds:
-        type: string
+        items:
+          type: string
+        type: array
     type: object
   home.GeneralHiveHealth:
     properties:
