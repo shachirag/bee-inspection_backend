@@ -1,10 +1,11 @@
 package app
 
 import (
-	"os"
 	"bee_inspection/config"
 	"bee_inspection/database"
 	"bee_inspection/router"
+	"math"
+	"os"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
@@ -36,7 +37,7 @@ func SetupAndRunApp() error {
 
 	// new fiber instance
 	app := fiber.New(fiber.Config{
-		BodyLimit: 48 * 1024 * 1204,
+		BodyLimit: math.MaxInt64,
 	})
 
 	// middlewares

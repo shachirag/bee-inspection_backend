@@ -219,8 +219,10 @@ func AddInspection(c *fiber.Ctx) error {
 	}
 
 	if data.DiseaseAssessment.VarroaMiteDetected != nil {
-		inspectionData.DiseaseAssessment.VarroaMiteDetected.Color = data.DiseaseAssessment.VarroaMiteDetected.Color
-		inspectionData.DiseaseAssessment.VarroaMiteDetected.Value = data.DiseaseAssessment.VarroaMiteDetected.Value
+		inspectionData.DiseaseAssessment.VarroaMiteDetected = &entity.DiseaseInfo{
+			Color: data.DiseaseAssessment.VarroaMiteDetected.Color,
+			Value: data.DiseaseAssessment.VarroaMiteDetected.Value,
+		}
 	}
 
 	for _, formFile := range disseaseAssessmentImagesFormFiles {
