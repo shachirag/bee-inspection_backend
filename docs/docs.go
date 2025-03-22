@@ -825,7 +825,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/home.DiseaseInfo"
                 },
                 "varroaMiteDetectionTestConducted": {
-                    "$ref": "#/definitions/home.DiseaseInfo"
+                    "type": "boolean"
                 },
                 "waxMoth": {
                     "$ref": "#/definitions/home.DiseaseInfo"

@@ -53,20 +53,20 @@ type GeneralHiveHealth struct {
 }
 
 type DiseaseAssessment struct {
-	AmericanFoulBrood                DiseaseInfo `json:"americanForlBrood" bson:"americanForlBrood"`
-	EuropeanFoulBrood                DiseaseInfo `json:"europeanForlBrood" bson:"europeanForlBrood"`
-	VarroaMiteDetectionTestConducted DiseaseInfo `json:"varroaMiteDetectionTestConducted" bson:"varroaMiteDetectionTestConducted"`
-	VarroaMiteDetected               DiseaseInfo `json:"varroaMiteDetected" bson:"varroaMiteDetected"`
-	ChalkBrood                       DiseaseInfo `json:"chalkBrood" bson:"chalkBrood"`
-	SacBrood                         DiseaseInfo `json:"sacBrood" bson:"sacBrood"`
-	SmallHiveBeetleLarvae            DiseaseInfo `json:"smallHiveBeetleLarve" bson:"smallHiveBeetleLarve"`
-	SmallHiveBeetleAdultMoreThanTen  DiseaseInfo `json:"smallHiveBeetleAdultMoreThanTen" bson:"smallHiveBeetleAdultMoreThanTen"`
-	WaxMoth                          DiseaseInfo `json:"waxMoth" bson:"waxMoth"`
-	SwarmCells                       DiseaseInfo `json:"swarmCells" bson:"swarmCells"`
-	Ants                             DiseaseInfo `json:"ants" bson:"ants"`
-	UnusualSmell                     DiseaseInfo `json:"unusualSmell" bson:"unusualSmell"`
-	Mould                            DiseaseInfo `json:"mould" bson:"mould"`
-	Photos                           []string    `json:"photos" bson:"photos"`
+	VarroaMiteDetectionTestConducted bool         `json:"varroaMiteDetectionTestConducted" bson:"varroaMiteDetectionTestConducted"`
+	VarroaMiteDetected               *DiseaseInfo `json:"varroaMiteDetected,omitempty" bson:"varroaMiteDetected,omitempty"`
+	AmericanFoulBrood                DiseaseInfo  `json:"americanForlBrood" bson:"americanForlBrood"`
+	EuropeanFoulBrood                DiseaseInfo  `json:"europeanForlBrood" bson:"europeanForlBrood"`
+	ChalkBrood                       DiseaseInfo  `json:"chalkBrood" bson:"chalkBrood"`
+	SacBrood                         DiseaseInfo  `json:"sacBrood" bson:"sacBrood"`
+	SmallHiveBeetleLarvae            DiseaseInfo  `json:"smallHiveBeetleLarve" bson:"smallHiveBeetleLarve"`
+	SmallHiveBeetleAdultMoreThanTen  DiseaseInfo  `json:"smallHiveBeetleAdultMoreThanTen" bson:"smallHiveBeetleAdultMoreThanTen"`
+	WaxMoth                          DiseaseInfo  `json:"waxMoth" bson:"waxMoth"`
+	SwarmCells                       DiseaseInfo  `json:"swarmCells" bson:"swarmCells"`
+	Ants                             DiseaseInfo  `json:"ants" bson:"ants"`
+	UnusualSmell                     DiseaseInfo  `json:"unusualSmell" bson:"unusualSmell"`
+	Mould                            DiseaseInfo  `json:"mould" bson:"mould"`
+	Photos                           []string     `json:"photos" bson:"photos"`
 }
 
 type DiseaseInfo struct {

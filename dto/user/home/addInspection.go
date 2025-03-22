@@ -35,19 +35,19 @@ type GeneralHiveHealth struct {
 }
 
 type DiseaseAssessment struct {
-	AmericanFoulBrood                DiseaseInfo `json:"americanForlBrood" form:"americanForlBrood"`
-	EuropeanFoulBrood                DiseaseInfo `json:"europeanForlBrood" form:"europeanForlBrood"`
-	VarroaMiteDetectionTestConducted DiseaseInfo `json:"varroaMiteDetectionTestConducted" form:"varroaMiteDetectionTestConducted"`
-	VarroaMiteDetected               DiseaseInfo `json:"varroaMiteDetected" form:"varroaMiteDetected"`
-	ChalkBrood                       DiseaseInfo `json:"chalkBrood" form:"chalkBrood"`
-	SacBrood                         DiseaseInfo `json:"sacBrood" form:"sacBrood"`
-	SmallHiveBeetleLarvae            DiseaseInfo `json:"smallHiveBeetleLarve" form:"smallHiveBeetleLarve"`
-	SmallHiveBeetleAdultMoreThanTen  DiseaseInfo `json:"smallHiveBeetleAdultMoreThanTen" form:"smallHiveBeetleAdultMoreThanTen"`
-	WaxMoth                          DiseaseInfo `json:"waxMoth" form:"waxMoth"`
-	SwarmCells                       DiseaseInfo `json:"swarmCells" form:"swarmCells"`
-	Ants                             DiseaseInfo `json:"ants" form:"ants"`
-	UnusualSmell                     DiseaseInfo `json:"unusualSmell" form:"unusualSmell"`
-	Mould                            DiseaseInfo `json:"mould" form:"mould"`
+	VarroaMiteDetectionTestConducted bool         `json:"varroaMiteDetectionTestConducted" bson:"varroaMiteDetectionTestConducted"`
+	AmericanFoulBrood                DiseaseInfo  `json:"americanForlBrood" form:"americanForlBrood"`
+	EuropeanFoulBrood                DiseaseInfo  `json:"europeanForlBrood" form:"europeanForlBrood"`
+	VarroaMiteDetected               *DiseaseInfo `json:"varroaMiteDetected" form:"varroaMiteDetected"`
+	ChalkBrood                       DiseaseInfo  `json:"chalkBrood" form:"chalkBrood"`
+	SacBrood                         DiseaseInfo  `json:"sacBrood" form:"sacBrood"`
+	SmallHiveBeetleLarvae            DiseaseInfo  `json:"smallHiveBeetleLarve" form:"smallHiveBeetleLarve"`
+	SmallHiveBeetleAdultMoreThanTen  DiseaseInfo  `json:"smallHiveBeetleAdultMoreThanTen" form:"smallHiveBeetleAdultMoreThanTen"`
+	WaxMoth                          DiseaseInfo  `json:"waxMoth" form:"waxMoth"`
+	SwarmCells                       DiseaseInfo  `json:"swarmCells" form:"swarmCells"`
+	Ants                             DiseaseInfo  `json:"ants" form:"ants"`
+	UnusualSmell                     DiseaseInfo  `json:"unusualSmell" form:"unusualSmell"`
+	Mould                            DiseaseInfo  `json:"mould" form:"mould"`
 }
 
 type DiseaseInfo struct {

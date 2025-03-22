@@ -274,8 +274,7 @@ func writeDiseaseAssessmentDetails(f *excelize.File, sheetName string, inspectio
 	}{
 		{"American Foul Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.AmericanFoulBrood }},
 		{"European Foul Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.EuropeanFoulBrood }},
-		{"Varroa Mite Detection Test Conducted", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.VarroaMiteDetectionTestConducted }},
-		{"Varroa Mite Detected", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.VarroaMiteDetected }},
+		{"Varroa Mite Detected", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return safeDereference(d.VarroaMiteDetected) }},
 		{"Chalk Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.ChalkBrood }},
 		{"Sac Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SacBrood }},
 		{"Small Hive Beetle Larvae", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SmallHiveBeetleLarvae }},
@@ -407,4 +406,11 @@ func writeAdditionalDetails(f *excelize.File, sheetName string, inspections []en
 	}
 
 	return row
+}
+
+func safeDereference(d *entity.DiseaseInfo) entity.DiseaseInfo {
+	if d != nil {
+		return *d
+	}
+	return entity.DiseaseInfo{}
 }

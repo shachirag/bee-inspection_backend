@@ -132,23 +132,9 @@ func FetchAdminInspectionWithPagination(c *fiber.Ctx) error {
 }
 
 func determineSeverityColor(inspection entity.InspectionEntity) string {
-	severityOrder := map[string]int{
-		"Green":  1,
-		"Yellow": 2,
-		"Red":    3,
-	}
-
-	colorCount := map[string]int{
-		"Green":  0,
-		"Yellow": 0,
-		"Red":    0,
-	}
-
 	colors := []string{
 		inspection.DiseaseAssessment.AmericanFoulBrood.Color,
 		inspection.DiseaseAssessment.EuropeanFoulBrood.Color,
-		inspection.DiseaseAssessment.VarroaMiteDetectionTestConducted.Color,
-		inspection.DiseaseAssessment.VarroaMiteDetected.Color,
 		inspection.DiseaseAssessment.ChalkBrood.Color,
 		inspection.DiseaseAssessment.SacBrood.Color,
 		inspection.DiseaseAssessment.SmallHiveBeetleLarvae.Color,
@@ -160,27 +146,50 @@ func determineSeverityColor(inspection entity.InspectionEntity) string {
 		inspection.DiseaseAssessment.Mould.Color,
 	}
 
-	for _, color := range colors {
-		if _, exists := severityOrder[color]; exists {
-			colorCount[color]++
-		}
+	if inspection.DiseaseAssessment.VarroaMiteDetected != nil {
+		colors = append(colors, inspection.DiseaseAssessment.VarroaMiteDetected.Color)
 	}
 
-	redCount := colorCount["Red"]
-	orangeCount := colorCount["Yellow"]
-	greenCount := colorCount["Green"]
+	colorCount := map[string]int{
+		"Green":  0,
+		"Yellow": 0,
+		"Red":    0,
+	}
 
-	if redCount > orangeCount && redCount > greenCount {
+	for _, color := range colors {
+		colorCount[color]++
+	}
+
+	greenCount := colorCount["Green"]
+	yellowCount := colorCount["Yellow"]
+	redCount := colorCount["Red"]
+
+	// If all are the same color, return that color
+	if redCount > 0 && yellowCount == 0 && greenCount == 0 {
 		return "Red"
-	} else if orangeCount > redCount && orangeCount > greenCount {
+	} else if yellowCount > 0 && redCount == 0 && greenCount == 0 {
 		return "Yellow"
-	} else if greenCount > redCount && greenCount > orangeCount {
+	} else if greenCount > 0 && redCount == 0 && yellowCount == 0 {
 		return "Green"
-	} else if redCount == greenCount && redCount > 0 {
+	}
+
+	// If all three colors are present, return Red
+	if redCount > 0 && yellowCount > 0 && greenCount > 0 {
 		return "Red"
-	} else if greenCount == orangeCount && greenCount > 0 {
+	}
+
+	// If mix of Green & Red, return Red
+	if redCount > 0 && greenCount > 0 && yellowCount == 0 {
+		return "Red"
+	}
+
+	// If mix of Green & Yellow, return Yellow
+	if yellowCount > 0 && greenCount > 0 && redCount == 0 {
 		return "Yellow"
-	} else if redCount == orangeCount && redCount == greenCount && redCount > 0 {
+	}
+
+	// If Yellow or Red is present, return Red
+	if yellowCount > 0 || redCount > 0 {
 		return "Red"
 	}
 

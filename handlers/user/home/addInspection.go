@@ -158,14 +158,7 @@ func AddInspection(c *fiber.Ctx) error {
 				Color: data.DiseaseAssessment.EuropeanFoulBrood.Color,
 				Value: data.DiseaseAssessment.EuropeanFoulBrood.Value,
 			},
-			VarroaMiteDetectionTestConducted: entity.DiseaseInfo{
-				Color: data.DiseaseAssessment.VarroaMiteDetectionTestConducted.Color,
-				Value: data.DiseaseAssessment.VarroaMiteDetectionTestConducted.Value,
-			},
-			VarroaMiteDetected: entity.DiseaseInfo{
-				Color: data.DiseaseAssessment.VarroaMiteDetected.Color,
-				Value: data.DiseaseAssessment.VarroaMiteDetected.Value,
-			},
+			VarroaMiteDetectionTestConducted: data.DiseaseAssessment.VarroaMiteDetectionTestConducted,
 			ChalkBrood: entity.DiseaseInfo{
 				Color: data.DiseaseAssessment.ChalkBrood.Color,
 				Value: data.DiseaseAssessment.ChalkBrood.Value,
@@ -223,6 +216,11 @@ func AddInspection(c *fiber.Ctx) error {
 		IsDeleted: false,
 		UpdatedAt: time.Now().UTC(),
 		CreatedAt: time.Now().UTC(),
+	}
+
+	if data.DiseaseAssessment.VarroaMiteDetected != nil {
+		inspectionData.DiseaseAssessment.VarroaMiteDetected.Color = data.DiseaseAssessment.VarroaMiteDetected.Color
+		inspectionData.DiseaseAssessment.VarroaMiteDetected.Value = data.DiseaseAssessment.VarroaMiteDetected.Value
 	}
 
 	for _, formFile := range disseaseAssessmentImagesFormFiles {
@@ -473,11 +471,15 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 	pdf.Cell(40, 10, fmt.Sprintf("European Foul Brood: %s (%s)", inspection.DiseaseAssessment.EuropeanFoulBrood.Value, inspection.DiseaseAssessment.EuropeanFoulBrood.Color))
 	pdf.Ln(8)
 
-	pdf.Cell(40, 10, fmt.Sprintf("Varroa Mite Detection Test Conducted: %s (%s)", inspection.DiseaseAssessment.VarroaMiteDetectionTestConducted.Value, inspection.DiseaseAssessment.VarroaMiteDetectionTestConducted.Color))
-	pdf.Ln(8)
-
-	pdf.Cell(40, 10, fmt.Sprintf("Varroa Mite Detected: %s (%s)", inspection.DiseaseAssessment.VarroaMiteDetected.Value, inspection.DiseaseAssessment.VarroaMiteDetected.Color))
-	pdf.Ln(8)
+	if inspection.DiseaseAssessment.VarroaMiteDetected != nil {
+		pdf.Cell(40, 10, fmt.Sprintf("Varroa Mite Detected: %s (%s)",
+			inspection.DiseaseAssessment.VarroaMiteDetected.Value,
+			inspection.DiseaseAssessment.VarroaMiteDetected.Color))
+		pdf.Ln(8)
+	} else {
+		pdf.Cell(40, 10, "Varroa Mite Detected: N/A")
+		pdf.Ln(8)
+	}
 
 	pdf.Cell(40, 10, fmt.Sprintf("Chalk Brood: %s (%s)", inspection.DiseaseAssessment.ChalkBrood.Value, inspection.DiseaseAssessment.ChalkBrood.Color))
 	pdf.Ln(8)
