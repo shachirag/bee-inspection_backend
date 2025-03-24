@@ -6,6 +6,7 @@ import (
 	"bee_inspection/handlers"
 	usersHandlers "bee_inspection/handlers/user/authentication"
 	homeHandlers "bee_inspection/handlers/user/home"
+	revenueCatHandlers "bee_inspection/handlers/user/revenueCat"
 	"bee_inspection/middlewares"
 
 	"github.com/gofiber/fiber/v2"
@@ -18,8 +19,9 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)
 	app.Get("/get-postalCode", homeHandlers.GetLocationByLatLng)
-	app.Get("/export-inspections", homeHandlers.Exportinspections)
 
+	revenueCat := app.Group("/revenueCat")
+	revenueCat.Post("/webhook", revenueCatHandlers.RevenueCatWebhookHandler)
 
 	/* ---------- Protected Routes ----- */
 	secret := os.Getenv("JWT_SECRET_KEY")

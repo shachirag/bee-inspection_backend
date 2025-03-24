@@ -1,4 +1,4 @@
-package utils
+package revenueCat
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-func WebhookHandlerOne(c *fiber.Ctx) error {
+func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 	var payload revenueCat.RevenueCatWebhookReqPayload
 
 	if err := c.BodyParser(&payload); err != nil {
