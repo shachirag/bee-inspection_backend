@@ -102,6 +102,9 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		UserName:  data.UserName,
 		Email:     data.Email,
 		IsDeleted: false,
+		Subscription: entity.Subscription{
+			IsSubscribed: false,
+		},
 		Password:  string(hashedPassword),
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),

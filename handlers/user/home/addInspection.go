@@ -14,6 +14,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/jung-kurt/gofpdf"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -51,6 +52,15 @@ func AddInspection(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
 			Status:  false,
 			Message: err.Error(),
+		})
+	}
+
+	var userData entity.UserEntity
+	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
+			Status:  false,
+			Message: "filed to get user" + err.Error(),
 		})
 	}
 
@@ -388,6 +398,16 @@ func AddInspection(c *fiber.Ctx) error {
 			Status:  false,
 			Message: "Failed to add inspection: " + err.Error(),
 		})
+	}
+
+	if !userData.Subscription.IsSubscribed {
+		_, err = utils.SendBeeInspectionReport(userData.Email, userData.UserName, pdfURL)
+		if err != nil {
+			return c.Status(500).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "Internal server error, while sending email: " + err.Error(),
+			})
+		}
 	}
 
 	fitnessRes := home.AddDefaultValueResDto{
