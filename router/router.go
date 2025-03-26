@@ -50,5 +50,5 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	home.Get("/get-default-Values", homeHandlers.GetDefaultValues)
 	home.Get("/get-inspection-detail", homeHandlers.InspectionDetail)
 	home.Post("/audio-to-text", homeHandlers.AudioToText)
-	home.Get("/export-inspections", homeHandlers.Exportinspections)
+	home.Post("/export-inspections", homeHandlers.Exportinspections)
 }

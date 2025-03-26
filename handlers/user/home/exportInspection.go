@@ -24,7 +24,7 @@ import (
 // @Param Authorization header string true "Authentication header"
 // @Produce json
 // @Success 200 {object} home.ExportInspectionResDto
-// @Router /user/home/export-inspections [get]
+// @Router /user/home/export-inspections [post]
 func Exportinspections(c *fiber.Ctx) error {
 	inspectionColl := database.GetCollection("inspection")
 
