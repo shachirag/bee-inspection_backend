@@ -21,7 +21,8 @@ type UserEntity struct {
 type Subscription struct {
 	IsSubscribed bool      `json:"isSubscribed" bson:"isSubscribed"`
 	Price        float64   `json:"price" bson:"price"`
-	Status       string      `json:"status" bson:"status"`
+	Status       string    `json:"status" bson:"status"`
+	Currency     string    `json:"currency" bson:"currency"`
 	PurchasedAt  time.Time `json:"purchasedAt" bson:"purchasedAt"`
 	ExpiryAt     time.Time `json:"expiryAt" bson:"expiryAt"`
 }

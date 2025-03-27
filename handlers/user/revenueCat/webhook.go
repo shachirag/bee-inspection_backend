@@ -32,21 +32,12 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 	fmt.Println("payload", string(bytes))
 
 	relevantPayload := revenueCat.RevenueCatWebhookPayload{
-		OriginalTransactionID:    payload.Event.OriginalTransactionID,
-		TransactionID:            payload.Event.TransactionID,
 		Type:                     payload.Event.Type,
-		ExpirationAtMilliseconds: payload.Event.ExpirationAtMs,
-		EntitlementID:            payload.Event.EntitlementID,
-		EntitlementIDs:           payload.Event.EntitlementIDs,
 		PurchasedAtMilliseconds:  payload.Event.PurchasedAtMs,
 		OriginalAppUserID:        payload.Event.OriginalAppUserID,
 		AppUserID:                payload.Event.AppUserID,
 		Currency:                 payload.Event.Currency,
 		Price:                    payload.Event.Price,
-		PriceInPurchasedCurrency: payload.Event.PriceInPurchasedCurrency,
-		Store:                    payload.Event.Store,
-		ID:                       payload.Event.ID,
-		AppID:                    payload.Event.AppID,
 	}
 
 	appUserID, err := primitive.ObjectIDFromHex(relevantPayload.AppUserID)
@@ -59,7 +50,17 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response)
 	}
 
-	expirationTime := time.UnixMilli(relevantPayload.ExpirationAtMilliseconds).UTC()
+	var existingUser bson.M
+	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": appUserID}).Decode(&existingUser)
+	if err != nil {
+		fmt.Println("No user found for AppUserID:", appUserID)
+		return c.Status(fiber.StatusBadRequest).JSON(revenueCat.RevenueCatWebhookPayloadResDto{
+			Status:  false,
+			Message: "User not found",
+		})
+	}
+
+	// expirationTime := time.UnixMilli(relevantPayload.ExpirationAtMilliseconds).UTC()
 	purchasedTime := time.UnixMilli(relevantPayload.PurchasedAtMilliseconds).UTC()
 
 	var update bson.M
@@ -72,7 +73,6 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 				"status":       relevantPayload.Type,
 				"price":        relevantPayload.Price,
 				"currency":     relevantPayload.Currency,
-				"expirationAt": expirationTime,
 			},
 		}
 
@@ -84,7 +84,6 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 				"status":       relevantPayload.Type,
 				"price":        relevantPayload.Price,
 				"currency":     relevantPayload.Currency,
-				"expirationAt": expirationTime,
 			},
 		}
 
@@ -93,7 +92,6 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 			"$set": bson.M{
 				"isSubscribed": false,
 				"status":       relevantPayload.Type,
-				"expirationAt": expirationTime,
 				"price":        relevantPayload.Price,
 				"currency":     relevantPayload.Currency,
 				"purchasedAt":  purchasedTime,

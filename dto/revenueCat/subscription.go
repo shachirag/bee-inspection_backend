@@ -52,21 +52,21 @@ type RevenueCatWebhookReqPayload struct {
 }
  
 type RevenueCatWebhookPayload struct {
-    OriginalTransactionID    string    `json:"original_transaction_id" bson:"original_transaction_id"`
-    TransactionID            string    `json:"transaction_id" bson:"transaction_id"`
+    // OriginalTransactionID    string    `json:"original_transaction_id" bson:"original_transaction_id"`
+    // TransactionID            string    `json:"transaction_id" bson:"transaction_id"`
     Type                     string    `json:"type" bson:"type"`
-    ExpirationAtMilliseconds int64     `json:"expiration_at_ms" bson:"expiration_at_ms"`
+    // ExpirationAtMilliseconds int64     `json:"expiration_at_ms" bson:"expiration_at_ms"`
     PurchasedAtMilliseconds  int64     `json:"purchased_at_ms" bson:"purchased_at_ms"`
-    EntitlementID            string    `json:"entitlement_id" bson:"entitlement_id"`
-    EntitlementIDs           []string `json:"entitlement_ids" bson:"entitlement_ids"`
+    // EntitlementID            string    `json:"entitlement_id" bson:"entitlement_id"`
+    // EntitlementIDs           []string `json:"entitlement_ids" bson:"entitlement_ids"`
     OriginalAppUserID        string    `json:"original_app_user_id" bson:"original_app_user_id"`
     AppUserID                string    `json:"app_user_id" bson:"app_user_id"`
     Currency                 string    `json:"currency" bson:"currency"`
     Price                    float64   `json:"price" bson:"price"`
-    PriceInPurchasedCurrency float64   `json:"price_in_purchased_currency" bson:"price_in_purchased_currency"`
-    Store                    string    `json:"store" bson:"store"`
-    ID                       string    `json:"id" bson:"id"`
-    AppID                    string    `json:"app_id" bson:"app_id"`
-    CreatedAt                time.Time `json:"createdAt" bson:"createdAt"`
-    UpdatedAt                time.Time `json:"updatedAt" bson:"updatedAt"`
+    // PriceInPurchasedCurrency float64   `json:"price_in_purchased_currency" bson:"price_in_purchased_currency"`
+    // Store                    string    `json:"store" bson:"store"`
+    // ID                       string    `json:"id" bson:"id"`
+    // AppID                    string    `json:"app_id" bson:"app_id"`
+    // CreatedAt                time.Time `json:"createdAt" bson:"createdAt"`
+    // UpdatedAt                time.Time `json:"updatedAt" bson:"updatedAt"`
 }
