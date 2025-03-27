@@ -83,7 +83,7 @@ func InspectionReportBodyHtml(name string, pdfULink string) *string {
             with key observations, recommendations, and any necessary follow-up
             actions.
           </p>
-          <p><b>Attachment:</b> <a href="">[PDF_ATTACHMENT]</a></p>
+          <p><b>Attachment:</b> <a href="[PDF_ATTACHMENT]">[PDF_ATTACHMENT]</a></p>
           <p>
             If you have any questions or need further clarification, feel free
             to contact us at [Your Contact Information]. We appreciate your time
