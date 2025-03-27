@@ -11,7 +11,7 @@ type DefaultValueRes struct {
 }
 
 type GetDefaultValueResDto struct {
-	Status  bool            `json:"status"`
-	Message string          `json:"message"`
-	Data    DefaultValueRes `json:"data"`
+	Status  bool             `json:"status"`
+	Message string           `json:"message"`
+	Data    *DefaultValueRes `json:"data"`
 }

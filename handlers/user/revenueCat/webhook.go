@@ -32,12 +32,14 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 	fmt.Println("payload", string(bytes))
 
 	relevantPayload := revenueCat.RevenueCatWebhookPayload{
-		Type:                    payload.Event.Type,
-		PurchasedAtMilliseconds: payload.Event.PurchasedAtMs,
-		OriginalAppUserID:       payload.Event.OriginalAppUserID,
-		AppUserID:               payload.Event.AppUserID,
-		Currency:                payload.Event.Currency,
-		Price:                   payload.Event.Price,
+		Type:                     payload.Event.Type,
+		PurchasedAtMilliseconds:  payload.Event.PurchasedAtMs,
+		ExpirationAtMilliseconds: payload.Event.EventTimestampMs,
+		OriginalAppUserID:        payload.Event.OriginalAppUserID,
+		AppUserID:                payload.Event.AppUserID,
+		Currency:                 payload.Event.Currency,
+		Price:                    payload.Event.Price,
+		PriceInPurchasedCurrency: payload.Event.PriceInPurchasedCurrency,
 	}
 
 	appUserID, err := primitive.ObjectIDFromHex(relevantPayload.AppUserID)
@@ -50,7 +52,7 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response)
 	}
 
-	// expirationTime := time.UnixMilli(relevantPayload.ExpirationAtMilliseconds).UTC()
+	expirationTime := time.UnixMilli(relevantPayload.ExpirationAtMilliseconds).UTC()
 	purchasedTime := time.UnixMilli(relevantPayload.PurchasedAtMilliseconds).UTC()
 
 	var update bson.M
@@ -58,33 +60,39 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 	case "NON_RENEWING_PURCHASE":
 		update = bson.M{
 			"$set": bson.M{
-				"subscription.isSubscribed": true,
-				"subscription.purchasedAt":               purchasedTime,
-				"subscription.status":                    relevantPayload.Type,
-				"subscription.price":                     relevantPayload.Price,
-				"subscription.currency":                  relevantPayload.Currency,
+				"subscription.isSubscribed":             true,
+				"subscription.purchasedAt":              purchasedTime,
+				"subscription.exipryAt":                 expirationTime,
+				"subscription.status":                   relevantPayload.Type,
+				"subscription.price":                    relevantPayload.Price,
+				"subscription.priceInPurchasedCurrency": relevantPayload.Price,
+				"subscription.currency":                 relevantPayload.Currency,
 			},
 		}
 
 	case "RENEWAL":
 		update = bson.M{
 			"$set": bson.M{
-				"subscription.isSubscribed": true,
-				"subscription.purchasedAt":  purchasedTime,
-				"subscription.status":       relevantPayload.Type,
-				"subscription.price":        relevantPayload.Price,
-				"subscription.currency":     relevantPayload.Currency,
+				"subscription.isSubscribed":             true,
+				"subscription.purchasedAt":              purchasedTime,
+				"subscription.exipryAt":                 expirationTime,
+				"subscription.status":                   relevantPayload.Type,
+				"subscription.price":                    relevantPayload.Price,
+				"subscription.priceInPurchasedCurrency": relevantPayload.Price,
+				"subscription.currency":                 relevantPayload.Currency,
 			},
 		}
 
 	case "EXPIRATION":
 		update = bson.M{
 			"$set": bson.M{
-				"subscription.isSubscribed": false,
-				"subscription.status":       relevantPayload.Type,
-				"subscription.price":        relevantPayload.Price,
-				"subscription.currency":     relevantPayload.Currency,
-				"subscription.purchasedAt":  purchasedTime,
+				"subscription.isSubscribed":             false,
+				"subscription.status":                   relevantPayload.Type,
+				"subscription.price":                    relevantPayload.Price,
+				"subscription.exipryAt":                 expirationTime,
+				"subscription.priceInPurchasedCurrency": relevantPayload.PriceInPurchasedCurrency,
+				"subscription.currency":                 relevantPayload.Currency,
+				"subscription.purchasedAt":              purchasedTime,
 			},
 		}
 

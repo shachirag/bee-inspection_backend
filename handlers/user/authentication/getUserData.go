@@ -42,6 +42,7 @@ func GetUserByID(c *fiber.Ctx) error {
 		})
 	}
 
+
 	userRes := users.LoginUserResDto{
 		Status:  true,
 		Message: "Successfully fetched user data",
@@ -50,6 +51,15 @@ func GetUserByID(c *fiber.Ctx) error {
 			Email:    user.Email,
 			UserName: user.UserName,
 			Image:    user.Image,
+			Subscription: users.Subscription{
+				IsSubscribed:             user.Subscription.IsSubscribed,
+				Price:                    user.Subscription.Price,
+				PriceInPurchasedCurrency: user.Subscription.PriceInPurchasedCurrency,
+				ExpiryAt:                 user.Subscription.ExpiryAt,
+				PurchasedAt:              user.Subscription.PurchasedAt,
+				Status:                   user.Subscription.Status,
+				Currency:                 user.Subscription.Currency,
+			},
 		},
 	}
 
