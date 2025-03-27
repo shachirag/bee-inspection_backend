@@ -8,7 +8,6 @@ import (
 
 	"bee_inspection/database"
 	revenueCat "bee_inspection/dto/revenueCat"
-	"bee_inspection/entity"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -33,12 +32,12 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 	fmt.Println("payload", string(bytes))
 
 	relevantPayload := revenueCat.RevenueCatWebhookPayload{
-		Type:                     payload.Event.Type,
-		PurchasedAtMilliseconds:  payload.Event.PurchasedAtMs,
-		OriginalAppUserID:        payload.Event.OriginalAppUserID,
-		AppUserID:                payload.Event.AppUserID,
-		Currency:                 payload.Event.Currency,
-		Price:                    payload.Event.Price,
+		Type:                    payload.Event.Type,
+		PurchasedAtMilliseconds: payload.Event.PurchasedAtMs,
+		OriginalAppUserID:       payload.Event.OriginalAppUserID,
+		AppUserID:               payload.Event.AppUserID,
+		Currency:                payload.Event.Currency,
+		Price:                   payload.Event.Price,
 	}
 
 	appUserID, err := primitive.ObjectIDFromHex(relevantPayload.AppUserID)
@@ -51,18 +50,6 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response)
 	}
 
-	var existingUser entity.UserEntity
-	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": appUserID}).Decode(&existingUser)
-	if err != nil {
-		fmt.Println("No user found for AppUserID:", appUserID)
-		return c.Status(fiber.StatusBadRequest).JSON(revenueCat.RevenueCatWebhookPayloadResDto{
-			Status:  false,
-			Message: "User not found",
-		})
-	}
-
-	fmt.Println("--------------------------------",existingUser.UserName)
-
 	// expirationTime := time.UnixMilli(relevantPayload.ExpirationAtMilliseconds).UTC()
 	purchasedTime := time.UnixMilli(relevantPayload.PurchasedAtMilliseconds).UTC()
 
@@ -71,33 +58,33 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 	case "NON_RENEWING_PURCHASE":
 		update = bson.M{
 			"$set": bson.M{
-				"isSubscribed": true,
-				"purchasedAt":  purchasedTime,
-				"status":       relevantPayload.Type,
-				"price":        relevantPayload.Price,
-				"currency":     relevantPayload.Currency,
+				"subscription.isSubscribed": true,
+				"subscription.purchasedAt":               purchasedTime,
+				"subscription.status":                    relevantPayload.Type,
+				"subscription.price":                     relevantPayload.Price,
+				"subscription.currency":                  relevantPayload.Currency,
 			},
 		}
 
 	case "RENEWAL":
 		update = bson.M{
 			"$set": bson.M{
-				"isSubscribed": true,
-				"purchasedAt":  purchasedTime,
-				"status":       relevantPayload.Type,
-				"price":        relevantPayload.Price,
-				"currency":     relevantPayload.Currency,
+				"subscription.isSubscribed": true,
+				"subscription.purchasedAt":  purchasedTime,
+				"subscription.status":       relevantPayload.Type,
+				"subscription.price":        relevantPayload.Price,
+				"subscription.currency":     relevantPayload.Currency,
 			},
 		}
 
 	case "EXPIRATION":
 		update = bson.M{
 			"$set": bson.M{
-				"isSubscribed": false,
-				"status":       relevantPayload.Type,
-				"price":        relevantPayload.Price,
-				"currency":     relevantPayload.Currency,
-				"purchasedAt":  purchasedTime,
+				"subscription.isSubscribed": false,
+				"subscription.status":       relevantPayload.Type,
+				"subscription.price":        relevantPayload.Price,
+				"subscription.currency":     relevantPayload.Currency,
+				"subscription.purchasedAt":  purchasedTime,
 			},
 		}
 
