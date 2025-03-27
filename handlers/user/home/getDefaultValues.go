@@ -8,6 +8,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary Get default Values
@@ -28,10 +29,18 @@ func GetDefaultValues(c *fiber.Ctx) error {
 
 	var defaultValue entity.DefaultValueEntity
 	err := defaultValueColl.FindOne(ctx, bson.M{"userId": middlewareData.Id}).Decode(&defaultValue)
+	if err == mongo.ErrNoDocuments {
+		return c.Status(fiber.StatusOK).JSON(home.GetDefaultValueResDto{
+			Status:  true,
+			Message: "No default values found",
+			Data:    home.DefaultValueRes{},
+		})
+	}
+
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(home.GetDefaultValueResDto{
 			Status:  false,
-			Message: "Internal server Error",
+			Message: "Internal server error" + err.Error(),
 		})
 	}
 
