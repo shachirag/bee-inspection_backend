@@ -64,7 +64,7 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 
 	var update bson.M
 	switch relevantPayload.Type {
-	case "INITIAL_PURCHASE":
+	case "NON_RENEWING_PURCHASE":
 		update = bson.M{
 			"$set": bson.M{
 				"isSubscribed": true,
