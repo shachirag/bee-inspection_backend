@@ -8,6 +8,7 @@ import (
 
 	"bee_inspection/database"
 	revenueCat "bee_inspection/dto/revenueCat"
+	"bee_inspection/entity"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -50,7 +51,7 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response)
 	}
 
-	var existingUser bson.M
+	var existingUser entity.UserEntity
 	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": appUserID}).Decode(&existingUser)
 	if err != nil {
 		fmt.Println("No user found for AppUserID:", appUserID)
@@ -59,6 +60,8 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 			Message: "User not found",
 		})
 	}
+
+	fmt.Println("--------------------------------",existingUser.UserName)
 
 	// expirationTime := time.UnixMilli(relevantPayload.ExpirationAtMilliseconds).UTC()
 	purchasedTime := time.UnixMilli(relevantPayload.PurchasedAtMilliseconds).UTC()
