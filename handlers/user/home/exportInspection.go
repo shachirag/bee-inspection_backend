@@ -129,6 +129,12 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 	row++
 
 	headers := []string{"Beekeeper Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code", "Date Time", "Temperature", "Weather", "Photo"}
+	
+	for colIndex := range headers {
+		colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+		f.SetColWidth(sheetName, colName, colName, 20)
+	}
+
 	for colIndex, header := range headers {
 		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
 		f.SetCellValue(sheetName, cell, header)
@@ -147,7 +153,6 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 			hiveDetails.DateTime.Format("2006-01-02 15:04:05"),
 			hiveDetails.Temperature,
 			hiveDetails.Weather,
-			hiveDetails.Photos,
 		}
 
 		for colIndex, value := range data {
@@ -155,7 +160,15 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 			cell := fmt.Sprintf("%s%d", colName, row)
 			f.SetCellValue(sheetName, cell, value)
 		}
-		row++
+
+		if len(hiveDetails.Photos) > 0 {
+			photoColName, _ := excelize.ColumnNumberToName(len(data) + 1)
+			photoCell := fmt.Sprintf("%s%d", photoColName, row)
+
+			f.SetCellHyperLink(sheetName, photoCell, hiveDetails.Photos[0], "External")
+
+			f.SetCellValue(sheetName, photoCell, "View Image")
+		}
 	}
 
 	row++
@@ -191,6 +204,12 @@ func writeHarvestDetails(f *excelize.File, sheetName string, inspections []entit
 	row++
 
 	harvestHeaders := []string{"Frame Harvested", "Photo"}
+
+	for colIndex := range harvestHeaders {
+		colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+		f.SetColWidth(sheetName, colName, colName, 20)
+	}
+
 	for colIndex, header := range harvestHeaders {
 		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
 		f.SetCellValue(sheetName, cell, header)
@@ -202,13 +221,21 @@ func writeHarvestDetails(f *excelize.File, sheetName string, inspections []entit
 		harvest := inspection.Harvest
 		data := []any{
 			harvest.FrameHarvested,
-			harvest.Photos,
 		}
 
 		for colIndex, value := range data {
 			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
 			cell := fmt.Sprintf("%s%d", colName, row)
 			f.SetCellValue(sheetName, cell, value)
+		}
+
+		if len(harvest.Photos) > 0 {
+			photoColName, _ := excelize.ColumnNumberToName(len(data) + 1)
+			photoCell := fmt.Sprintf("%s%d", photoColName, row)
+
+			f.SetCellHyperLink(sheetName, photoCell, harvest.Photos[0], "External")
+
+			f.SetCellValue(sheetName, photoCell, "View Image")
 		}
 		row++
 	}
@@ -226,6 +253,11 @@ func writeHiveMaintenanceDetails(f *excelize.File, sheetName string, inspections
 		"Additional Feeding Pollen", "Additional Feeding Sugar Water", "Photo",
 	}
 
+	for colIndex := range hiveMaintenanceHeaders {
+		colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+		f.SetColWidth(sheetName, colName, colName, 20)
+	}
+
 	for colIndex, header := range hiveMaintenanceHeaders {
 		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
 		f.SetCellValue(sheetName, cell, header)
@@ -241,13 +273,19 @@ func writeHiveMaintenanceDetails(f *excelize.File, sheetName string, inspections
 			hiveMaintenance.BroodFrameCheck,
 			hiveMaintenance.AdditionalFeedingPollen,
 			hiveMaintenance.AdditionalFeedingSugarWater,
-			hiveMaintenance.Photos,
 		}
 
 		for colIndex, value := range data {
 			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
 			cell := fmt.Sprintf("%s%d", colName, row)
 			f.SetCellValue(sheetName, cell, value)
+		}
+
+		if len(hiveMaintenance.Photos) > 0 {
+			photoColName, _ := excelize.ColumnNumberToName(len(data) + 1)
+			photoCell := fmt.Sprintf("%s%d", photoColName, row)
+			f.SetCellHyperLink(sheetName, photoCell, hiveMaintenance.Photos[0], "External")
+			f.SetCellValue(sheetName, photoCell, "View Image")
 		}
 		row++
 	}
@@ -309,6 +347,12 @@ func writeGeneralHiveHealthDetails(f *excelize.File, sheetName string, inspectio
 	row++
 
 	ghhHeaders := []string{"Queen Location", "No. of Supers", "Population", "Temperament", "Brood Pattern", "Brood Amount", "Food Store Honey", "Food Store Pollen", "Photo"}
+	
+	for colIndex := range ghhHeaders {
+		colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+		f.SetColWidth(sheetName, colName, colName, 20)
+	}
+	
 	for colIndex, header := range ghhHeaders {
 		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
 		f.SetCellValue(sheetName, cell, header)
@@ -327,7 +371,6 @@ func writeGeneralHiveHealthDetails(f *excelize.File, sheetName string, inspectio
 			ghh.BroodAmount,
 			ghh.FoodStoreHoney,
 			ghh.FoodStorePollen,
-			ghh.Photos,
 		}
 
 		for colIndex, value := range data {
@@ -335,46 +378,18 @@ func writeGeneralHiveHealthDetails(f *excelize.File, sheetName string, inspectio
 			cell := fmt.Sprintf("%s%d", colName, row)
 			f.SetCellValue(sheetName, cell, value)
 		}
-		row++
-	}
 
-	return row
-}
+		if len(ghh.Photos) > 0 {
+			photoColName, _ := excelize.ColumnNumberToName(len(data) + 1)
+			photoCell := fmt.Sprintf("%s%d", photoColName, row)
 
-func writeHiveKeeperDetails(f *excelize.File, sheetName string, row int, inspections []entity.InspectionEntity, titleStyle, headerStyle int) int {
-	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Hive Keeper Details")
-	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
-	row++
+			f.SetCellHyperLink(sheetName, photoCell, ghh.Photos[0], "External")
 
-	headers := []string{"Beekeeper Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code", "Date Time", "Temperature", "Weather", "Photo"}
-	for colIndex, header := range headers {
-		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
-		f.SetCellValue(sheetName, cell, header)
-		f.SetCellStyle(sheetName, cell, cell, headerStyle)
-	}
-	row++
-
-	for _, inspection := range inspections {
-		hiveDetails := inspection.HiveKeeperDetails
-		data := []any{
-			hiveDetails.BeekeeperInspector,
-			hiveDetails.RegistrationNumber,
-			hiveDetails.ApiaryName,
-			hiveDetails.HiveIdentifier,
-			hiveDetails.ApiaryPostalCode,
-			hiveDetails.DateTime.Format("2006-01-02 15:04:05"),
-			hiveDetails.Temperature,
-			hiveDetails.Weather,
-			hiveDetails.Photos,
-		}
-
-		for colIndex, value := range data {
-			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
-			cell := fmt.Sprintf("%s%d", colName, row)
-			f.SetCellValue(sheetName, cell, value)
+			f.SetCellValue(sheetName, photoCell, "View Image")
 		}
 		row++
 	}
+
 	return row
 }
 
@@ -384,6 +399,12 @@ func writeAdditionalDetails(f *excelize.File, sheetName string, inspections []en
 	row++
 
 	additionalHeaders := []string{"Comment", "Photo"}
+
+	for colIndex := range additionalHeaders {
+		colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+		f.SetColWidth(sheetName, colName, colName, 20)
+	}
+
 	for colIndex, header := range additionalHeaders {
 		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
 		f.SetCellValue(sheetName, cell, header)
@@ -394,13 +415,21 @@ func writeAdditionalDetails(f *excelize.File, sheetName string, inspections []en
 	for _, inspection := range inspections {
 		data := []any{
 			inspection.Additional.Comment,
-			inspection.Additional.Photos,
 		}
 
 		for colIndex, value := range data {
 			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
 			cell := fmt.Sprintf("%s%d", colName, row)
 			f.SetCellValue(sheetName, cell, value)
+		}
+
+		if len(inspection.Additional.Photos) > 0 {
+			photoColName, _ := excelize.ColumnNumberToName(len(data) + 1)
+			photoCell := fmt.Sprintf("%s%d", photoColName, row)
+
+			f.SetCellHyperLink(sheetName, photoCell, inspection.Additional.Photos[0], "External")
+
+			f.SetCellValue(sheetName, photoCell, "View Image")
 		}
 		row++
 	}
