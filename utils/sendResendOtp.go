@@ -19,7 +19,7 @@ func SendEmailResendOtp(to string, name string, link string) (*ses.SendEmailOutp
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: []string{
-				senderEmail,
+				to,
 			},
 		},
 		Message: &types.Message{

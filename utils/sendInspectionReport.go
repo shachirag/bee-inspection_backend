@@ -19,7 +19,7 @@ func SendBeeInspectionReport(to string, name string, pdfULink string) (*ses.Send
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: []string{
-				senderEmail,
+				to,
 			},
 		},
 		Message: &types.Message{

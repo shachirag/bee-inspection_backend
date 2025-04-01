@@ -23,7 +23,7 @@ func SendEmailForgotPassword(to string, name string, link string) (*ses.SendEmai
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: []string{
-				senderEmail,
+				to,
 			},
 		},
 		Message: &types.Message{

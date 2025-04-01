@@ -19,7 +19,7 @@ func SendEmailSignupUser(to string, name string, link string) (*ses.SendEmailOut
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: []string{
-				senderEmail,
+				to,
 			},
 		},
 		Message: &types.Message{
