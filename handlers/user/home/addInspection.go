@@ -441,27 +441,26 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	pdf.AddPage()
 
 	logoPath := "private/images/logo.png"
-	logoWidth := 50.0
-	logoHeight := 50.0
+	logoWidth := 30.0
+	logoHeight := 30.0
 	pageWidth, _ := pdf.GetPageSize()
 	logoX := (pageWidth - logoWidth) / 2
 	logoY := 10.0
 
 	pdf.ImageOptions(logoPath, logoX, logoY, logoWidth, logoHeight, false, gofpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}, 0, "")
-	severityX := pageWidth - 20  // Adjusted for better visibility
-	severityY := 20.0            // Adjusted for better positioning
-	circleRadius := 5.0          // Large enough to be visible
+	severityX := pageWidth - 20 
+	severityY := 20.0          
+	circleRadius := 5.0        
 	
-	// Set the color based on severity
 	switch severityColor {
 	case "Red":
-		pdf.SetFillColor(255, 0, 0) // Red
+		pdf.SetFillColor(255, 0, 0)
 	case "Green":
-		pdf.SetFillColor(0, 255, 0) // Green
+		pdf.SetFillColor(0, 150, 0)
 	case "Yellow":
-		pdf.SetFillColor(255, 255, 0) // Yellow
+		pdf.SetFillColor(255, 179, 0)
 	default:
-		pdf.SetFillColor(255, 0, 0) // Default gray if unknown
+		pdf.SetFillColor(255, 0, 0)
 	}
 	
 	// Draw a filled circle as a severity indicator
