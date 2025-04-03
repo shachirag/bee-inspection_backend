@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"os"
+	"path"
 	"time"
 
 	"bee_inspection/database"
@@ -418,6 +420,7 @@ func AddInspection(c *fiber.Ctx) error {
 }
 
 func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
+	
 	pdf := gofpdf.New("P", "mm", "A4", "")
 
 	pdf.SetHeaderFunc(func() {
@@ -428,7 +431,16 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 	pdf.SetFont("Arial", "B", 20)
 	pdf.AddPage()
 
-	// pdf.Rect(5, 5, 200, 287, "D")
+	logoPath := "private/images/logo.png" 
+	logoWidth := 50.0
+	logoHeight := 50.0
+	pageWidth, _ := pdf.GetPageSize()
+	logoX := (pageWidth - logoWidth) / 2 
+	logoY := 10.0
+
+	pdf.ImageOptions(logoPath, logoX, logoY, logoWidth, logoHeight, false, gofpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}, 0, "")
+
+	pdf.Ln(logoHeight + 5)
 
 	// Title
 	pdf.CellFormat(0, 15, "Inspection Report", "0", 1, "C", false, 0, "")
@@ -571,4 +583,22 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+func pdfHeader() *gofpdf.Fpdf {
+	pdf := gofpdf.New("P", "mm", "A4", "")
+	pdf.AddPage()
+
+	logoWidth, logoHeight := 70.0, 70.0
+	wd, _ := os.Getwd()
+	saPath := path.Join(wd, "/private/images/logo.png")
+
+	// Calculate the center position for the logo
+	pageWidth, _ := pdf.GetPageSize()
+	logoX := (pageWidth - logoWidth) / 2
+	logoY := 10.0 // Adjust the Y position as needed
+
+	pdf.Image(saPath, logoX, logoY, logoWidth, logoHeight, false, "", 0, "")
+
+	return pdf
 }
