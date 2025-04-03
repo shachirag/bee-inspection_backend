@@ -257,7 +257,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "usehomer"
+                    "home"
                 ],
                 "summary": "delete inspection",
                 "parameters": [

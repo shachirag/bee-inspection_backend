@@ -568,7 +568,7 @@ paths:
             $ref: '#/definitions/home.DeleteInspectionResDto'
       summary: delete inspection
       tags:
-      - usehomer
+      - home
   /user/home/export-inspections:
     post:
       consumes:

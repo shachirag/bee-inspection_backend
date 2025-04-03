@@ -10,7 +10,7 @@ import (
 
 // @Summary delete inspection
 // @Description delete inspection
-// @Tags usehomer
+// @Tags home
 // @Param user body home.AddDefaultValueReqDto true "add default value"
 // @Accept json
 // @Produce json
