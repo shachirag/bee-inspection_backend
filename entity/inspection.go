@@ -53,7 +53,7 @@ type GeneralHiveHealth struct {
 }
 
 type DiseaseAssessment struct {
-	VarroaMiteDetectionTestConducted bool         `json:"varroaMiteDetectionTestConducted" bson:"varroaMiteDetectionTestConducted"`
+	VarroaMiteDetectionTestConducted DiseaseInfo  `json:"varroaMiteDetectionTestConducted" bson:"varroaMiteDetectionTestConducted"`
 	VarroaMiteDetected               *DiseaseInfo `json:"varroaMiteDetected,omitempty" bson:"varroaMiteDetected,omitempty"`
 	AmericanFoulBrood                DiseaseInfo  `json:"americanForlBrood" bson:"americanForlBrood"`
 	EuropeanFoulBrood                DiseaseInfo  `json:"europeanForlBrood" bson:"europeanForlBrood"`

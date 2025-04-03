@@ -1,6 +1,9 @@
 package home
 
+import "go.mongodb.org/mongo-driver/bson/primitive"
+
 type AddInspectionReqDto struct {
+	Email             *string           `json:"email" form:"email"`
 	HiveKeeperDetails HiveKeeperDetails `json:"hiveKeeperDetails" form:"hiveKeeperDetails"`
 	GeneralHiveHealth GeneralHiveHealth `json:"generalHiveHealth" form:"generalHiveHealth"`
 	DiseaseAssessment DiseaseAssessment `json:"diseaseAssessment" form:"diseaseAssessment"`
@@ -35,7 +38,7 @@ type GeneralHiveHealth struct {
 }
 
 type DiseaseAssessment struct {
-	VarroaMiteDetectionTestConducted bool         `json:"varroaMiteDetectionTestConducted" bson:"varroaMiteDetectionTestConducted"`
+	VarroaMiteDetectionTestConducted DiseaseInfo  `json:"varroaMiteDetectionTestConducted" bson:"varroaMiteDetectionTestConducted"`
 	AmericanFoulBrood                DiseaseInfo  `json:"americanForlBrood" form:"americanForlBrood"`
 	EuropeanFoulBrood                DiseaseInfo  `json:"europeanForlBrood" form:"europeanForlBrood"`
 	VarroaMiteDetected               *DiseaseInfo `json:"varroaMiteDetected" form:"varroaMiteDetected"`
@@ -72,6 +75,15 @@ type HiveMaintenance struct {
 }
 
 type AddInspectionResDto struct {
+	Status  bool   `json:"status"`
+	Message string `json:"message"`
+}
+
+type DeleteInspectionReqDto struct {
+	InspectionIds []primitive.ObjectID `json:"InspectionIds"`
+}
+
+type DeleteInspectionResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
 }

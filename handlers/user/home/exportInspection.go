@@ -128,8 +128,8 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
 	row++
 
-	headers := []string{"Beekeeper Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code", "Date Time", "Temperature", "Weather", "Photo"}
-	
+	headers := []string{"Beekeeper Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code", "Date Time", "Weather", "Temperature", "Photo"}
+
 	for colIndex := range headers {
 		colName, _ := excelize.ColumnNumberToName(colIndex + 1)
 		f.SetColWidth(sheetName, colName, colName, 20)
@@ -151,8 +151,8 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 			hiveDetails.HiveIdentifier,
 			hiveDetails.ApiaryPostalCode,
 			hiveDetails.DateTime.Format("2006-01-02 15:04:05"),
-			hiveDetails.Temperature,
 			hiveDetails.Weather,
+			hiveDetails.Temperature,
 		}
 
 		for colIndex, value := range data {
@@ -181,7 +181,7 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 
 	row++
 
-	row = writeAdditionalDetails(f, sheetName, inspections, row, titleStyle, headerStyle)
+	row = writeHiveMaintenanceDetails(f, sheetName, inspections, row, titleStyle, headerStyle)
 
 	row++
 
@@ -189,7 +189,7 @@ func createExcelFile(inspections []entity.InspectionEntity) (*bytes.Buffer, erro
 
 	row++
 
-	writeHiveMaintenanceDetails(f, sheetName, inspections, row, titleStyle, headerStyle)
+	writeAdditionalDetails(f, sheetName, inspections, row, titleStyle, headerStyle)
 
 	buf := new(bytes.Buffer)
 	if err := f.Write(buf); err != nil {
@@ -310,9 +310,10 @@ func writeDiseaseAssessmentDetails(f *excelize.File, sheetName string, inspectio
 		Name  string
 		Field func(entity.DiseaseAssessment) entity.DiseaseInfo
 	}{
+		{"Varroa Mite Detection Test Conducted", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.VarroaMiteDetectionTestConducted }},
+		{"Varroa Mite Detected", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return safeDereference(d.VarroaMiteDetected) }},
 		{"American Foul Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.AmericanFoulBrood }},
 		{"European Foul Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.EuropeanFoulBrood }},
-		{"Varroa Mite Detected", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return safeDereference(d.VarroaMiteDetected) }},
 		{"Chalk Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.ChalkBrood }},
 		{"Sac Brood", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SacBrood }},
 		{"Small Hive Beetle Larvae", func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SmallHiveBeetleLarvae }},
@@ -346,13 +347,13 @@ func writeGeneralHiveHealthDetails(f *excelize.File, sheetName string, inspectio
 	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
 	row++
 
-	ghhHeaders := []string{"Queen Location", "No. of Supers", "Population", "Temperament", "Brood Pattern", "Brood Amount", "Food Store Honey", "Food Store Pollen", "Photo"}
-	
+	ghhHeaders := []string{"Queen Location", "No. of Supers", "Population", "Temperament", "Brood Amount", "Brood Pattern", "Food Store Honey", "Food Store Pollen", "Photo"}
+
 	for colIndex := range ghhHeaders {
 		colName, _ := excelize.ColumnNumberToName(colIndex + 1)
 		f.SetColWidth(sheetName, colName, colName, 20)
 	}
-	
+
 	for colIndex, header := range ghhHeaders {
 		cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
 		f.SetCellValue(sheetName, cell, header)
@@ -367,8 +368,8 @@ func writeGeneralHiveHealthDetails(f *excelize.File, sheetName string, inspectio
 			ghh.NoOfSupers,
 			ghh.Population,
 			ghh.Temperament,
-			ghh.BroodPattern,
 			ghh.BroodAmount,
+			ghh.BroodPattern,
 			ghh.FoodStoreHoney,
 			ghh.FoodStorePollen,
 		}

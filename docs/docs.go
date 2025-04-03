@@ -151,6 +151,11 @@ const docTemplate = `{
                         "required": true
                     },
                     {
+                        "type": "string",
+                        "name": "email",
+                        "in": "formData"
+                    },
+                    {
                         "type": "file",
                         "description": "disseaseAssessmentImage image",
                         "name": "disseaseAssessmentImages",
@@ -242,8 +247,42 @@ const docTemplate = `{
                 }
             }
         },
+        "/user/home/delete-inspection": {
+            "delete": {
+                "description": "delete inspection",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "usehomer"
+                ],
+                "summary": "delete inspection",
+                "parameters": [
+                    {
+                        "description": "add default value",
+                        "name": "user",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/home.AddDefaultValueReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/home.DeleteInspectionResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/user/home/export-inspections": {
-            "get": {
+            "post": {
                 "description": "export inspections",
                 "consumes": [
                     "multipart/form-data"
@@ -285,7 +324,7 @@ const docTemplate = `{
         },
         "/user/home/get-default-Values": {
             "get": {
-                "description": "Fetch default Values\nFetch default Values",
+                "description": "Fetch default Values",
                 "consumes": [
                     "application/json"
                 ],
@@ -788,6 +827,17 @@ const docTemplate = `{
                 }
             }
         },
+        "home.DeleteInspectionResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "home.DiseaseAssessment": {
             "type": "object",
             "properties": {
@@ -825,7 +875,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/home.DiseaseInfo"
                 },
                 "varroaMiteDetectionTestConducted": {
-                    "type": "boolean"
+                    "$ref": "#/definitions/home.DiseaseInfo"
                 },
                 "waxMoth": {
                     "$ref": "#/definitions/home.DiseaseInfo"
@@ -1238,6 +1288,32 @@ const docTemplate = `{
                 }
             }
         },
+        "userAuth.Subscription": {
+            "type": "object",
+            "properties": {
+                "currency": {
+                    "type": "string"
+                },
+                "expiryAt": {
+                    "type": "string"
+                },
+                "isSubscribed": {
+                    "type": "boolean"
+                },
+                "price": {
+                    "type": "number"
+                },
+                "priceInPurchasedCurrency": {
+                    "type": "number"
+                },
+                "purchasedAt": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
         "userAuth.UserPasswordResDto": {
             "type": "object",
             "properties": {
@@ -1260,6 +1336,9 @@ const docTemplate = `{
                 },
                 "image": {
                     "type": "string"
+                },
+                "subscription": {
+                    "$ref": "#/definitions/userAuth.Subscription"
                 },
                 "userName": {
                     "type": "string"

@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"os"
-	"path"
 	"time"
 
 	"bee_inspection/database"
@@ -170,7 +168,10 @@ func AddInspection(c *fiber.Ctx) error {
 				Color: data.DiseaseAssessment.EuropeanFoulBrood.Color,
 				Value: data.DiseaseAssessment.EuropeanFoulBrood.Value,
 			},
-			VarroaMiteDetectionTestConducted: data.DiseaseAssessment.VarroaMiteDetectionTestConducted,
+			VarroaMiteDetectionTestConducted: entity.DiseaseInfo{
+				Color: data.DiseaseAssessment.VarroaMiteDetectionTestConducted.Color,
+				Value: data.DiseaseAssessment.VarroaMiteDetectionTestConducted.Value,
+			},
 			ChalkBrood: entity.DiseaseInfo{
 				Color: data.DiseaseAssessment.ChalkBrood.Color,
 				Value: data.DiseaseAssessment.ChalkBrood.Value,
@@ -375,7 +376,9 @@ func AddInspection(c *fiber.Ctx) error {
 		inspectionData.GeneralHiveHealth.Photos = append(inspectionData.GeneralHiveHealth.Photos, imageURL)
 	}
 
-	pdfData, err := generateInspectionPDF(inspectionData)
+	severityColor := determineSeverityColor(inspectionData)
+
+	pdfData, err := generateInspectionPDF(inspectionData, severityColor, userData.Subscription.IsSubscribed)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
 			Status:  false,
@@ -403,7 +406,13 @@ func AddInspection(c *fiber.Ctx) error {
 	}
 
 	if !userData.Subscription.IsSubscribed {
-		_, err = utils.SendBeeInspectionReport(userData.Email, userData.UserName, pdfURL)
+		if data.Email == nil || *data.Email == "" {
+			return c.Status(400).JSON(home.AddDefaultValueResDto{
+				Status:  false,
+				Message: "You are not subscribed. Please provide an email to receive the report, or subscribe to skip this requirement.",
+			})
+		}
+		_, err = utils.SendBeeInspectionReport(*data.Email, userData.UserName, pdfURL)
 		if err != nil {
 			return c.Status(500).JSON(home.AddDefaultValueResDto{
 				Status:  false,
@@ -419,8 +428,8 @@ func AddInspection(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(fitnessRes)
 }
 
-func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
-	
+func generateInspectionPDF(inspection entity.InspectionEntity, severityColor string, isSubsribedUser bool) ([]byte, error) {
+
 	pdf := gofpdf.New("P", "mm", "A4", "")
 
 	pdf.SetHeaderFunc(func() {
@@ -431,20 +440,37 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 	pdf.SetFont("Arial", "B", 20)
 	pdf.AddPage()
 
-	logoPath := "private/images/logo.png" 
+	logoPath := "private/images/logo.png"
 	logoWidth := 50.0
 	logoHeight := 50.0
 	pageWidth, _ := pdf.GetPageSize()
-	logoX := (pageWidth - logoWidth) / 2 
+	logoX := (pageWidth - logoWidth) / 2
 	logoY := 10.0
 
 	pdf.ImageOptions(logoPath, logoX, logoY, logoWidth, logoHeight, false, gofpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}, 0, "")
+	severityX := pageWidth - 20  // Adjusted for better visibility
+	severityY := 20.0            // Adjusted for better positioning
+	circleRadius := 5.0          // Large enough to be visible
+	
+	// Set the color based on severity
+	switch severityColor {
+	case "Red":
+		pdf.SetFillColor(255, 0, 0) // Red
+	case "Green":
+		pdf.SetFillColor(0, 255, 0) // Green
+	case "Yellow":
+		pdf.SetFillColor(255, 255, 0) // Yellow
+	default:
+		pdf.SetFillColor(255, 0, 0) // Default gray if unknown
+	}
+	
+	// Draw a filled circle as a severity indicator
+	pdf.Circle(severityX, severityY, circleRadius, "F")
+	
+	pdf.Ln(35)
 
-	pdf.Ln(logoHeight + 5)
-
-	// Title
 	pdf.CellFormat(0, 15, "Inspection Report", "0", 1, "C", false, 0, "")
-	pdf.Ln(8)
+	pdf.Ln(5)
 
 	// Section Header: Hive Keeper Details
 	pdf.SetFont("Arial", "B", 14)
@@ -463,9 +489,11 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 	pdf.Ln(8)
 	pdf.Cell(40, 10, "Apiary Postal Code: "+inspection.HiveKeeperDetails.ApiaryPostalCode)
 	pdf.Ln(8)
-	pdf.Cell(40, 10, "Temperature: "+inspection.HiveKeeperDetails.Temperature)
+	pdf.Cell(40, 10, "Date & Time: "+inspection.HiveKeeperDetails.DateTime.Format("2006-01-02 15:04:05"))
 	pdf.Ln(8)
 	pdf.Cell(40, 10, "Weather: "+inspection.HiveKeeperDetails.Weather)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Temperature: "+inspection.HiveKeeperDetails.Temperature)
 	pdf.Ln(8)
 
 	// Section Header: General Hive Health
@@ -483,9 +511,9 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 	pdf.Ln(8)
 	pdf.Cell(40, 10, "Temperament: "+inspection.GeneralHiveHealth.Temperament)
 	pdf.Ln(8)
-	pdf.Cell(40, 10, "Brood Pattern: "+inspection.GeneralHiveHealth.BroodPattern)
-	pdf.Ln(8)
 	pdf.Cell(40, 10, "Brood Amount: "+inspection.GeneralHiveHealth.BroodAmount)
+	pdf.Ln(8)
+	pdf.Cell(40, 10, "Brood Pattern: "+inspection.GeneralHiveHealth.BroodPattern)
 	pdf.Ln(8)
 	pdf.Cell(40, 10, "Food Store Honey: "+inspection.GeneralHiveHealth.FoodStoreHoney)
 	pdf.Ln(8)
@@ -499,10 +527,7 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 
 	pdf.SetFont("Arial", "", 12)
 
-	pdf.Cell(40, 10, fmt.Sprintf("American Foul Brood: %s (%s)", inspection.DiseaseAssessment.AmericanFoulBrood.Value, inspection.DiseaseAssessment.AmericanFoulBrood.Color))
-	pdf.Ln(8)
-
-	pdf.Cell(40, 10, fmt.Sprintf("European Foul Brood: %s (%s)", inspection.DiseaseAssessment.EuropeanFoulBrood.Value, inspection.DiseaseAssessment.EuropeanFoulBrood.Color))
+	pdf.Cell(40, 10, fmt.Sprintf("Varroa Mite Detection Test Conducted: %s (%s)", inspection.DiseaseAssessment.VarroaMiteDetectionTestConducted.Value, inspection.DiseaseAssessment.VarroaMiteDetectionTestConducted.Color))
 	pdf.Ln(8)
 
 	if inspection.DiseaseAssessment.VarroaMiteDetected != nil {
@@ -510,10 +535,13 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 			inspection.DiseaseAssessment.VarroaMiteDetected.Value,
 			inspection.DiseaseAssessment.VarroaMiteDetected.Color))
 		pdf.Ln(8)
-	} else {
-		pdf.Cell(40, 10, "Varroa Mite Detected: N/A")
-		pdf.Ln(8)
 	}
+
+	pdf.Cell(40, 10, fmt.Sprintf("American Foul Brood: %s (%s)", inspection.DiseaseAssessment.AmericanFoulBrood.Value, inspection.DiseaseAssessment.AmericanFoulBrood.Color))
+	pdf.Ln(8)
+
+	pdf.Cell(40, 10, fmt.Sprintf("European Foul Brood: %s (%s)", inspection.DiseaseAssessment.EuropeanFoulBrood.Value, inspection.DiseaseAssessment.EuropeanFoulBrood.Color))
+	pdf.Ln(8)
 
 	pdf.Cell(40, 10, fmt.Sprintf("Chalk Brood: %s (%s)", inspection.DiseaseAssessment.ChalkBrood.Value, inspection.DiseaseAssessment.ChalkBrood.Color))
 	pdf.Ln(8)
@@ -540,25 +568,7 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 	pdf.Ln(8)
 
 	pdf.Cell(40, 10, fmt.Sprintf("Mould: %s (%s)", inspection.DiseaseAssessment.Mould.Value, inspection.DiseaseAssessment.Mould.Color))
-	pdf.Ln(8)
-
-	// Section Header: Additional Information
-	pdf.SetFont("Arial", "B", 14)
-	pdf.CellFormat(190, 10, "Additional Information", "0", 1, "C", false, 0, "")
-	pdf.Ln(5)
-
-	pdf.SetFont("Arial", "", 12)
-	pdf.Cell(40, 10, "Comment: "+inspection.Additional.Comment)
-	pdf.Ln(8)
-
-	// Section Header: Harvest
-	pdf.SetFont("Arial", "B", 14)
-	pdf.CellFormat(190, 10, "Harvest", "0", 1, "C", false, 0, "")
-	pdf.Ln(3)
-
-	pdf.SetFont("Arial", "", 12)
-	pdf.Cell(40, 10, "Frame Harvested: "+inspection.Harvest.FrameHarvested)
-	pdf.Ln(8)
+	pdf.Ln(15)
 
 	// Section Header: Hive Maintenance
 	pdf.SetFont("Arial", "B", 14)
@@ -575,30 +585,40 @@ func generateInspectionPDF(inspection entity.InspectionEntity) ([]byte, error) {
 	pdf.Cell(40, 10, "Additional Feeding Pollen: "+inspection.HiveMaintenance.AdditionalFeedingPollen)
 	pdf.Ln(8)
 	pdf.Cell(40, 10, "Additional Feeding Sugar Water: "+inspection.HiveMaintenance.AdditionalFeedingSugarWater)
-	pdf.Ln(8)
+	pdf.Ln(15)
 
-	// Output PDF
+	// Section Header: Harvest
+	pdf.SetFont("Arial", "B", 14)
+	pdf.CellFormat(190, 10, "Harvest", "0", 1, "C", false, 0, "")
+	pdf.Ln(3)
+
+	pdf.SetFont("Arial", "", 12)
+	pdf.Cell(40, 10, "Frame Harvested: "+inspection.Harvest.FrameHarvested)
+	pdf.Ln(12)
+
+	// Section Header: Additional Information
+	pdf.SetFont("Arial", "B", 14)
+	pdf.CellFormat(190, 10, "Additional Information", "0", 1, "C", false, 0, "")
+	pdf.Ln(5)
+
+	pdf.SetFont("Arial", "", 12)
+	pdf.Cell(40, 10, "Comment: "+inspection.Additional.Comment)
+	pdf.Ln(20)
+
+	// if !isSubsribedUser {
+	// 	pdf.SetFont("Arial", "I", 12)
+	// 	pdf.SetTextColor(0, 0, 0)
+	// 	pdf.MultiCell(0, 10, "**Photos are not available for Free account users**", "", "C", false)
+	// 	pdf.Ln(15)
+	// }
+
+	pdf.SetFont("Arial", "I", 12)
+	pdf.SetTextColor(100, 100, 100)
+	pdf.MultiCell(0, 10, "This report has been generated using Bee Inspections App\nwww.BeeInspections.com, Hello@BeeInspections.com", "", "C", false)
+
 	var buf bytes.Buffer
 	if err := pdf.Output(&buf); err != nil {
 		return nil, err
 	}
 	return buf.Bytes(), nil
-}
-
-func pdfHeader() *gofpdf.Fpdf {
-	pdf := gofpdf.New("P", "mm", "A4", "")
-	pdf.AddPage()
-
-	logoWidth, logoHeight := 70.0, 70.0
-	wd, _ := os.Getwd()
-	saPath := path.Join(wd, "/private/images/logo.png")
-
-	// Calculate the center position for the logo
-	pageWidth, _ := pdf.GetPageSize()
-	logoX := (pageWidth - logoWidth) / 2
-	logoY := 10.0 // Adjust the Y position as needed
-
-	pdf.Image(saPath, logoX, logoY, logoWidth, logoHeight, false, "", 0, "")
-
-	return pdf
 }

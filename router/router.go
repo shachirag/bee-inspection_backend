@@ -45,6 +45,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	home := user.Group("/home")
 	home.Use(jwt, middlewares.Data)
 	home.Post("/add-default-values", homeHandlers.AddDefaultValues)
+	home.Delete("/delete-inspection", homeHandlers.DeleteInspection)
 	home.Post("/add-inspection", homeHandlers.AddInspection)
 	home.Get("/get-inspections", homeHandlers.FetchAdminInspectionWithPagination)
 	home.Get("/get-default-Values", homeHandlers.GetDefaultValues)
