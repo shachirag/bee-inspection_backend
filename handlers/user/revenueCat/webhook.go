@@ -62,7 +62,7 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 			"$set": bson.M{
 				"subscription.isSubscribed":             true,
 				"subscription.purchasedAt":              purchasedTime,
-				"subscription.exipryAt":                 expirationTime,
+				"subscription.expiryAt":                 expirationTime,
 				"subscription.status":                   relevantPayload.Type,
 				"subscription.price":                    relevantPayload.Price,
 				"subscription.priceInPurchasedCurrency": relevantPayload.Price,
@@ -75,7 +75,7 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 			"$set": bson.M{
 				"subscription.isSubscribed":             true,
 				"subscription.purchasedAt":              purchasedTime,
-				"subscription.exipryAt":                 expirationTime,
+				"subscription.expiryAt":                 expirationTime,
 				"subscription.status":                   relevantPayload.Type,
 				"subscription.price":                    relevantPayload.Price,
 				"subscription.priceInPurchasedCurrency": relevantPayload.Price,
@@ -89,7 +89,7 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 				"subscription.isSubscribed":             false,
 				"subscription.status":                   relevantPayload.Type,
 				"subscription.price":                    relevantPayload.Price,
-				"subscription.exipryAt":                 expirationTime,
+				"subscription.expiryAt":                 expirationTime,
 				"subscription.priceInPurchasedCurrency": relevantPayload.PriceInPurchasedCurrency,
 				"subscription.currency":                 relevantPayload.Currency,
 				"subscription.purchasedAt":              purchasedTime,
