@@ -52,8 +52,8 @@ func RevenueCatWebhookHandler(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response)
 	}
 
-	expirationTime := time.UnixMilli(relevantPayload.ExpirationAtMilliseconds).UTC()
 	purchasedTime := time.UnixMilli(relevantPayload.PurchasedAtMilliseconds).UTC()
+	expirationTime := purchasedTime.AddDate(1, 0, 0)
 
 	var update bson.M
 	switch relevantPayload.Type {
