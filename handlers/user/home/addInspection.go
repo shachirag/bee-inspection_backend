@@ -448,10 +448,10 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	logoY := 10.0
 
 	pdf.ImageOptions(logoPath, logoX, logoY, logoWidth, logoHeight, false, gofpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}, 0, "")
-	severityX := pageWidth - 20 
-	severityY := 20.0          
-	circleRadius := 5.0        
-	
+	severityX := pageWidth - 20
+	severityY := 20.0
+	circleRadius := 5.0
+
 	switch severityColor {
 	case "Red":
 		pdf.SetFillColor(255, 0, 0)
@@ -462,10 +462,10 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	default:
 		pdf.SetFillColor(255, 0, 0)
 	}
-	
+
 	// Draw a filled circle as a severity indicator
 	pdf.Circle(severityX, severityY, circleRadius, "F")
-	
+
 	pdf.Ln(35)
 
 	pdf.CellFormat(0, 15, "Inspection Report", "0", 1, "C", false, 0, "")
@@ -473,10 +473,9 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 
 	// Section Header: Hive Keeper Details
 	pdf.SetFont("Arial", "B", 14)
-	pdf.CellFormat(190, 10, "Hive Keeper Details", "0", 1, "C", false, 0, "")
+	pdf.CellFormat(190, 10, "Hive + Keeper Details", "0", 1, "C", false, 0, "")
 	pdf.Ln(3)
 
-	// Reset Font for Details
 	pdf.SetFont("Arial", "", 12)
 	pdf.Cell(40, 10, "Beekeeper Inspector: "+inspection.HiveKeeperDetails.BeekeeperInspector)
 	pdf.Ln(8)
@@ -514,9 +513,9 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	pdf.Ln(8)
 	pdf.Cell(40, 10, "Brood Pattern: "+inspection.GeneralHiveHealth.BroodPattern)
 	pdf.Ln(8)
-	pdf.Cell(40, 10, "Food Store Honey: "+inspection.GeneralHiveHealth.FoodStoreHoney)
+	pdf.Cell(40, 10, "Food Store (Honey): "+inspection.GeneralHiveHealth.FoodStoreHoney)
 	pdf.Ln(8)
-	pdf.Cell(40, 10, "Food Store Pollen: "+inspection.GeneralHiveHealth.FoodStorePollen)
+	pdf.Cell(40, 10, "Food Store (Pollen): "+inspection.GeneralHiveHealth.FoodStorePollen)
 	pdf.Ln(8)
 
 	// Section Header: Disease Assessment
@@ -613,7 +612,17 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 
 	pdf.SetFont("Arial", "I", 12)
 	pdf.SetTextColor(100, 100, 100)
-	pdf.MultiCell(0, 10, "This report has been generated using Bee Inspections App\nwww.BeeInspections.com, Hello@BeeInspections.com", "", "C", false)
+	pdf.MultiCell(0, 10, "This report has been generated using Bee Inspections App", "", "C", false)
+
+	pdf.Ln(2)
+
+	pdf.SetTextColor(0, 0, 255)
+	pdf.SetFont("Arial", "I", 12)
+	link := pdf.AddLink()
+	pdf.SetLink(link, 0, 0)
+	pdf.CellFormat(0, 10, "www.BeeInspections.com", "", 1, "C", false, 0, "https://www.BeeInspections.com")
+
+	pdf.CellFormat(0, 10, "Hello@BeeInspections.com", "", 1, "C", false, 0, "mailto:Hello@BeeInspections.com")
 
 	var buf bytes.Buffer
 	if err := pdf.Output(&buf); err != nil {

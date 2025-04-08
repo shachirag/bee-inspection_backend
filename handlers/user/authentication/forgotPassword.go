@@ -47,7 +47,7 @@ func ForgotPassword(c *fiber.Ctx) error {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(404).JSON(users.UserPasswordResDto{
 				Status:  false,
-				Message: "No user found",
+				Message: "This Email is not registered",
 			})
 		}
 

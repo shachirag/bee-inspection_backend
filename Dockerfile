@@ -13,7 +13,7 @@ COPY --from=build /app/main /
 
 # Copy necessary assets
 COPY ./private/images/logo.png /app/private/images/logo.png
-COPY ./public /public
+COPY ./public ./public
 # COPY ./firebase-sa-creds.json .
 
 EXPOSE 8080
