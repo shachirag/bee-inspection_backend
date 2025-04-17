@@ -9,16 +9,16 @@ import (
 type GetInspectionPaginationRes struct {
 	Status  bool                         `json:"status"`
 	Message string                       `json:"message"`
-	Data    InspectionPaginationResponse `json:"data"`
+	Data    []GetInspectionRes `json:"data"`
 }
 
-type InspectionPaginationResponse struct {
-	Total         int                `json:"total"`
-	PerPage       int                `json:"perPage"`
-	CurrentPage   int                `json:"currentPage"`
-	TotalPages    int                `json:"totalPages"`
-	InspectionRes []GetInspectionRes `json:"inspections"`
-}
+// type InspectionPaginationResponse struct {
+// 	Total         int                `json:"total"`
+// 	PerPage       int                `json:"perPage"`
+// 	CurrentPage   int                `json:"currentPage"`
+// 	TotalPages    int                `json:"totalPages"`
+// 	InspectionRes []GetInspectionRes `json:"inspections"`
+// }
 
 type GetInspectionRes struct {
 	Id                 primitive.ObjectID `json:"id" bson:"id"`

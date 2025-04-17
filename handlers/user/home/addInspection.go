@@ -448,6 +448,9 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	logoY := 10.0
 
 	pdf.ImageOptions(logoPath, logoX, logoY, logoWidth, logoHeight, false, gofpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}, 0, "")
+	pdf.SetY(logoY + logoHeight + 2) 
+	pdf.SetFont("Arial", "B", 16)
+	pdf.CellFormat(0, 10, "Bee Inspections", "", 1, "C", false, 0, "")
 	severityX := pageWidth - 20
 	severityY := 20.0
 	circleRadius := 5.0
@@ -466,7 +469,7 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	// Draw a filled circle as a severity indicator
 	pdf.Circle(severityX, severityY, circleRadius, "F")
 
-	pdf.Ln(35)
+	pdf.Ln(5)
 
 	pdf.CellFormat(0, 15, "Inspection Report", "0", 1, "C", false, 0, "")
 	pdf.Ln(5)
@@ -603,12 +606,12 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	pdf.Cell(40, 10, "Comment: "+inspection.Additional.Comment)
 	pdf.Ln(20)
 
-	// if !isSubsribedUser {
-	// 	pdf.SetFont("Arial", "I", 12)
-	// 	pdf.SetTextColor(0, 0, 0)
-	// 	pdf.MultiCell(0, 10, "**Photos are not available for Free account users**", "", "C", false)
-	// 	pdf.Ln(15)
-	// }
+	if !isSubsribedUser {
+		pdf.SetFont("Arial", "I", 12)
+		pdf.SetTextColor(0, 0, 0)
+		pdf.MultiCell(0, 10, "**Photos are not available for Free account users**", "", "C", false)
+		pdf.Ln(15)
+	}
 
 	pdf.SetFont("Arial", "I", 12)
 	pdf.SetTextColor(100, 100, 100)

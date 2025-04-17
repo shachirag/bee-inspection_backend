@@ -5,8 +5,6 @@ import (
 	"bee_inspection/dto/middleware"
 	"bee_inspection/dto/user/home"
 	"bee_inspection/entity"
-	"math"
-	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -21,14 +19,10 @@ import (
 //
 //	@Param Authorization header	string true	"Authentication header"
 //
-// @Param page query int false "Page no. to fetch the products for 1"
-// @Param perPage query int false "Limit of products to fetch is 15"
 // @Produce json
 // @Success 200 {object} home.GetInspectionPaginationRes
 // @Router /user/home/get-inspections [get]
 func FetchAdminInspectionWithPagination(c *fiber.Ctx) error {
-	page, _ := strconv.Atoi(c.Query("page", "1"))
-	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
 	middlewareData := middleware.GetMiddlewareData(c)
 
 	filter := bson.M{
@@ -36,99 +30,76 @@ func FetchAdminInspectionWithPagination(c *fiber.Ctx) error {
 		"userId":    middlewareData.Id,
 	}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
-	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
+	findOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 
-	cursor, err := database.GetCollection("inspection").Find(ctx, filter, findOptions, sortOptions)
+	cursor, err := database.GetCollection("inspection").Find(ctx, filter, findOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(home.GetInspectionPaginationRes{
 				Status:  false,
 				Message: "No inspections found",
+				Data:    []home.GetInspectionRes{},
 			})
 		}
 		return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
 			Status:  false,
 			Message: "Failed to fetch inspections: " + err.Error(),
+			Data:    []home.GetInspectionRes{},
 		})
 	}
 	defer cursor.Close(ctx)
 
-	response := home.InspectionPaginationResponse{
-		Total:         0,
-		PerPage:       limit,
-		CurrentPage:   page,
-		TotalPages:    0,
-		InspectionRes: []home.GetInspectionRes{},
-	}
-
 	var inspections []entity.InspectionEntity
 	for cursor.Next(ctx) {
-		var inspectionData entity.InspectionEntity
-		if err := cursor.Decode(&inspectionData); err != nil {
+		var inspection entity.InspectionEntity
+		if err := cursor.Decode(&inspection); err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
 				Status:  false,
-				Message: "Failed to decode inspection data: " + err.Error(),
+				Message: "Failed to decode inspection: " + err.Error(),
+				Data:    []home.GetInspectionRes{},
 			})
 		}
-		inspections = append(inspections, inspectionData)
+		inspections = append(inspections, inspection)
 	}
 
-	for i, inspectionData := range inspections {
+	var inspectionResponses []home.GetInspectionRes
+	for i, inspection := range inspections {
 		photos := []string{}
+		if len(inspection.HiveKeeperDetails.Photos) > 0 {
+			photos = append(photos, inspection.HiveKeeperDetails.Photos[0])
+		}
+		if len(inspection.GeneralHiveHealth.Photos) > 0 {
+			photos = append(photos, inspection.GeneralHiveHealth.Photos[0])
+		}
+		if len(inspection.DiseaseAssessment.Photos) > 0 {
+			photos = append(photos, inspection.DiseaseAssessment.Photos[0])
+		}
+		if len(inspection.Additional.Photos) > 0 {
+			photos = append(photos, inspection.Additional.Photos[0])
+		}
+		if len(inspection.Harvest.Photos) > 0 {
+			photos = append(photos, inspection.Harvest.Photos[0])
+		}
+		if len(inspection.HiveMaintenance.Photos) > 0 {
+			photos = append(photos, inspection.HiveMaintenance.Photos[0])
+		}
 
-		if len(inspectionData.HiveKeeperDetails.Photos) > 0 {
-			photos = append(photos, inspectionData.HiveKeeperDetails.Photos[0])
-		}
-		if len(inspectionData.GeneralHiveHealth.Photos) > 0 {
-			photos = append(photos, inspectionData.GeneralHiveHealth.Photos[0])
-		}
-		if len(inspectionData.DiseaseAssessment.Photos) > 0 {
-			photos = append(photos, inspectionData.DiseaseAssessment.Photos[0])
-		}
-		if len(inspectionData.Additional.Photos) > 0 {
-			photos = append(photos, inspectionData.Additional.Photos[0])
-		}
-		if len(inspectionData.Harvest.Photos) > 0 {
-			photos = append(photos, inspectionData.Harvest.Photos[0])
-		}
-		if len(inspectionData.HiveMaintenance.Photos) > 0 {
-			photos = append(photos, inspectionData.HiveMaintenance.Photos[0])
-		}
-
-		severityColor := determineSeverityColor(inspectionData)
-
-		inspectionRes := home.GetInspectionRes{
-			Id:                 inspectionData.ID,
-			HiveIdentifier:     inspectionData.HiveKeeperDetails.HiveIdentifier,
-			BeekeeperInspector: inspectionData.HiveKeeperDetails.BeekeeperInspector,
-			DateTime:           inspectionData.HiveKeeperDetails.DateTime,
-			Color:              severityColor,
+		inspectionResponses = append(inspectionResponses, home.GetInspectionRes{
+			Id:                 inspection.ID,
+			HiveIdentifier:     inspection.HiveKeeperDetails.HiveIdentifier,
+			BeekeeperInspector: inspection.HiveKeeperDetails.BeekeeperInspector,
+			DateTime:           inspection.HiveKeeperDetails.DateTime,
+			Color:              determineSeverityColor(inspection),
 			Report:             int64(i + 1),
 			Images:             photos,
-		}
-
-		response.InspectionRes = append(response.InspectionRes, inspectionRes)
-	}
-
-	totalCount, err := database.GetCollection("inspection").CountDocuments(ctx, filter)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(home.GetInspectionPaginationRes{
-			Status:  false,
-			Message: "Failed to count inspections: " + err.Error(),
 		})
 	}
 
-	response.Total = int(totalCount)
-	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
-
-	finalResponse := home.GetInspectionPaginationRes{
+	return c.Status(fiber.StatusOK).JSON(home.GetInspectionPaginationRes{
 		Status:  true,
 		Message: "inspections fetched successfully",
-		Data:    response,
-	}
-	return c.Status(fiber.StatusOK).JSON(finalResponse)
+		Data:    inspectionResponses,
+	})
 }
 
 func determineSeverityColor(inspection entity.InspectionEntity) string {
