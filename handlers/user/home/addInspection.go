@@ -550,10 +550,10 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	pdf.Cell(40, 10, fmt.Sprintf("Sac Brood: %s (%s)", inspection.DiseaseAssessment.SacBrood.Value, inspection.DiseaseAssessment.SacBrood.Color))
 	pdf.Ln(8)
 
-	pdf.Cell(40, 10, fmt.Sprintf("Small Hive Beetle Larvae: %s (%s)", inspection.DiseaseAssessment.SmallHiveBeetleLarvae.Value, inspection.DiseaseAssessment.SmallHiveBeetleLarvae.Color))
+	pdf.Cell(40, 10, fmt.Sprintf("Small Hive Beetle (Larve): %s (%s)", inspection.DiseaseAssessment.SmallHiveBeetleLarvae.Value, inspection.DiseaseAssessment.SmallHiveBeetleLarvae.Color))
 	pdf.Ln(8)
 
-	pdf.Cell(40, 10, fmt.Sprintf("Small Hive Beetle Adult (>10): %s (%s)", inspection.DiseaseAssessment.SmallHiveBeetleAdultMoreThanTen.Value, inspection.DiseaseAssessment.SmallHiveBeetleAdultMoreThanTen.Color))
+	pdf.Cell(40, 10, fmt.Sprintf("Small Hive Beetle (Adult - more than 10): %s (%s)", inspection.DiseaseAssessment.SmallHiveBeetleAdultMoreThanTen.Value, inspection.DiseaseAssessment.SmallHiveBeetleAdultMoreThanTen.Color))
 	pdf.Ln(8)
 
 	pdf.Cell(40, 10, fmt.Sprintf("Wax Moth: %s (%s)", inspection.DiseaseAssessment.WaxMoth.Value, inspection.DiseaseAssessment.WaxMoth.Color))
