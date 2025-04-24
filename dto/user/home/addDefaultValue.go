@@ -14,6 +14,7 @@ type AddDefaultValueReqDto struct {
 }
 
 type ExportInspectionsReqDto struct {
+	UserId        primitive.ObjectID   `json:"userId" bson:"userId"`
 	InspectionIds []primitive.ObjectID `json:"inspectionIds" bson:"inspectionIds"`
 }
 

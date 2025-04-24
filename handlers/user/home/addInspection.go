@@ -4,6 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"image"
+	"io"
+	"net/http"
+	"os"
+	"strings"
 	"time"
 
 	"bee_inspection/database"
@@ -448,7 +453,7 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	logoY := 10.0
 
 	pdf.ImageOptions(logoPath, logoX, logoY, logoWidth, logoHeight, false, gofpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}, 0, "")
-	pdf.SetY(logoY + logoHeight + 2) 
+	pdf.SetY(logoY + logoHeight + 2)
 	pdf.SetFont("Arial", "B", 16)
 	pdf.CellFormat(0, 10, "Bee Inspections", "", 1, "C", false, 0, "")
 	severityX := pageWidth - 20
@@ -495,7 +500,32 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	pdf.Cell(40, 10, "Weather: "+inspection.HiveKeeperDetails.Weather)
 	pdf.Ln(8)
 	pdf.Cell(40, 10, "Temperature: "+inspection.HiveKeeperDetails.Temperature)
-	pdf.Ln(8)
+	pdf.Ln(12)
+
+	if isSubsribedUser {
+		if len(inspection.HiveKeeperDetails.Photos) > 0 {
+			imagePath, imageType, err := downloadImageFromURL(inspection.HiveKeeperDetails.Photos[0])
+			if err == nil {
+				width := 20.0
+				height := 20.0
+				x := 12.0
+				y := pdf.GetY()
+
+				pdf.ImageOptions(imagePath, x, y, width, height, false, gofpdf.ImageOptions{
+					ImageType: imageType, ReadDpi: true,
+				}, 0, "")
+
+				pdf.Ln(25)
+				_ = os.Remove(imagePath)
+			} else {
+				pdf.Cell(40, 10, "Photo: Failed to load image")
+				pdf.Ln(8)
+			}
+		} else {
+			pdf.Cell(40, 10, "Photo: N/A")
+			pdf.Ln(8)
+		}
+	}
 
 	// Section Header: General Hive Health
 	pdf.SetFont("Arial", "B", 14)
@@ -519,7 +549,32 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	pdf.Cell(40, 10, "Food Store (Honey): "+inspection.GeneralHiveHealth.FoodStoreHoney)
 	pdf.Ln(8)
 	pdf.Cell(40, 10, "Food Store (Pollen): "+inspection.GeneralHiveHealth.FoodStorePollen)
-	pdf.Ln(8)
+	pdf.Ln(10)
+
+	if isSubsribedUser {
+		if len(inspection.GeneralHiveHealth.Photos) > 0 {
+			imagePath, imageType, err := downloadImageFromURL(inspection.GeneralHiveHealth.Photos[0])
+			if err == nil {
+				width := 20.0
+				height := 20.0
+				x := 12.0
+				y := pdf.GetY()
+
+				pdf.ImageOptions(imagePath, x, y, width, height, false, gofpdf.ImageOptions{
+					ImageType: imageType, ReadDpi: true,
+				}, 0, "")
+
+				pdf.Ln(25)
+				_ = os.Remove(imagePath)
+			} else {
+				pdf.Cell(40, 10, "Photo: Failed to load image")
+				pdf.Ln(8)
+			}
+		} else {
+			pdf.Cell(40, 10, "Photo: N/A")
+			pdf.Ln(8)
+		}
+	}
 
 	// Section Header: Disease Assessment
 	pdf.SetFont("Arial", "B", 14)
@@ -569,7 +624,32 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	pdf.Ln(8)
 
 	pdf.Cell(40, 10, fmt.Sprintf("Mould: %s (%s)", inspection.DiseaseAssessment.Mould.Value, inspection.DiseaseAssessment.Mould.Color))
-	pdf.Ln(15)
+	pdf.Ln(10)
+
+	if isSubsribedUser {
+		if len(inspection.DiseaseAssessment.Photos) > 0 {
+			imagePath, imageType, err := downloadImageFromURL(inspection.DiseaseAssessment.Photos[0])
+			if err == nil {
+				width := 20.0
+				height := 20.0
+				x := 12.0
+				y := pdf.GetY()
+
+				pdf.ImageOptions(imagePath, x, y, width, height, false, gofpdf.ImageOptions{
+					ImageType: imageType, ReadDpi: true,
+				}, 0, "")
+
+				pdf.Ln(25)
+				_ = os.Remove(imagePath)
+			} else {
+				pdf.Cell(40, 10, "Photo: Failed to load image")
+				pdf.Ln(8)
+			}
+		} else {
+			pdf.Cell(40, 10, "Photo: N/A")
+			pdf.Ln(8)
+		}
+	}
 
 	// Section Header: Hive Maintenance
 	pdf.SetFont("Arial", "B", 14)
@@ -586,7 +666,32 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 	pdf.Cell(40, 10, "Additional Feeding Pollen: "+inspection.HiveMaintenance.AdditionalFeedingPollen)
 	pdf.Ln(8)
 	pdf.Cell(40, 10, "Additional Feeding Sugar Water: "+inspection.HiveMaintenance.AdditionalFeedingSugarWater)
-	pdf.Ln(15)
+	pdf.Ln(10)
+
+	if isSubsribedUser {
+		if len(inspection.HiveMaintenance.Photos) > 0 {
+			imagePath, imageType, err := downloadImageFromURL(inspection.HiveMaintenance.Photos[0])
+			if err == nil {
+				width := 20.0
+				height := 20.0
+				x := 12.0
+				y := pdf.GetY()
+
+				pdf.ImageOptions(imagePath, x, y, width, height, false, gofpdf.ImageOptions{
+					ImageType: imageType, ReadDpi: true,
+				}, 0, "")
+
+				pdf.Ln(25)
+				_ = os.Remove(imagePath)
+			} else {
+				pdf.Cell(40, 10, "Photo: Failed to load image")
+				pdf.Ln(8)
+			}
+		} else {
+			pdf.Cell(40, 10, "Photo: N/A")
+			pdf.Ln(8)
+		}
+	}
 
 	// Section Header: Harvest
 	pdf.SetFont("Arial", "B", 14)
@@ -595,7 +700,32 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 
 	pdf.SetFont("Arial", "", 12)
 	pdf.Cell(40, 10, "Frame Harvested: "+inspection.Harvest.FrameHarvested)
-	pdf.Ln(12)
+	pdf.Ln(10)
+
+	if isSubsribedUser {
+		if len(inspection.Harvest.Photos) > 0 {
+			imagePath, imageType, err := downloadImageFromURL(inspection.Harvest.Photos[0])
+			if err == nil {
+				width := 20.0
+				height := 20.0
+				x := 12.0
+				y := pdf.GetY()
+
+				pdf.ImageOptions(imagePath, x, y, width, height, false, gofpdf.ImageOptions{
+					ImageType: imageType, ReadDpi: true,
+				}, 0, "")
+
+				pdf.Ln(25)
+				_ = os.Remove(imagePath)
+			} else {
+				pdf.Cell(40, 10, "Photo: Failed to load image")
+				pdf.Ln(8)
+			}
+		} else {
+			pdf.Cell(40, 10, "Photo: N/A")
+			pdf.Ln(8)
+		}
+	}
 
 	// Section Header: Additional Information
 	pdf.SetFont("Arial", "B", 14)
@@ -604,7 +734,31 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 
 	pdf.SetFont("Arial", "", 12)
 	pdf.Cell(40, 10, "Comment: "+inspection.Additional.Comment)
-	pdf.Ln(20)
+	pdf.Ln(10)
+	if isSubsribedUser {
+		if len(inspection.Additional.Photos) > 0 {
+			imagePath, imageType, err := downloadImageFromURL(inspection.Additional.Photos[0])
+			if err == nil {
+				width := 20.0
+				height := 20.0
+				x := 12.0
+				y := pdf.GetY()
+
+				pdf.ImageOptions(imagePath, x, y, width, height, false, gofpdf.ImageOptions{
+					ImageType: imageType, ReadDpi: true,
+				}, 0, "")
+
+				pdf.Ln(25)
+				_ = os.Remove(imagePath)
+			} else {
+				pdf.Cell(40, 10, "Photo: Failed to load image")
+				pdf.Ln(8)
+			}
+		} else {
+			pdf.Cell(40, 10, "Photo: N/A")
+			pdf.Ln(8)
+		}
+	}
 
 	if !isSubsribedUser {
 		pdf.SetFont("Arial", "I", 12)
@@ -632,4 +786,58 @@ func generateInspectionPDF(inspection entity.InspectionEntity, severityColor str
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+func downloadImageFromURL(url string) (string, string, error) {
+	resp, err := http.Get(url)
+	if err != nil {
+		return "", "", err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return "", "", fmt.Errorf("bad status: %s", resp.Status)
+	}
+
+	imgBytes, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", "", err
+	}
+
+	format, err := detectImageFormat(bytes.NewReader(imgBytes))
+	if err != nil {
+		return "", "", err
+	}
+
+	ext := format
+	if ext == "jpeg" {
+		ext = "jpg"
+	}
+
+	tmpFile, err := os.CreateTemp("", "img_*.tmp")
+	if err != nil {
+		return "", "", err
+	}
+
+	filename := tmpFile.Name() + "." + ext
+
+	err = os.WriteFile(filename, imgBytes, 0644)
+	if err != nil {
+		return "", "", err
+	}
+
+	return filename, strings.ToUpper(ext), nil
+}
+
+func detectImageFormat(r io.Reader) (string, error) {
+	_, format, err := image.DecodeConfig(r)
+	if err != nil {
+		return "", fmt.Errorf("unable to detect image format: %v", err)
+	}
+	switch format {
+	case "jpeg", "png":
+		return format, nil
+	default:
+		return "", fmt.Errorf("unsupported image format: %s", format)
+	}
 }

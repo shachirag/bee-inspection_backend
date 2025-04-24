@@ -7,13 +7,10 @@ import (
 	"bee_inspection/utils"
 	"bytes"
 	"fmt"
-	"os"
-	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/xuri/excelize/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 // @Summary export inspections
@@ -37,6 +34,18 @@ func Exportinspections(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
 			Status:  false,
 			Message: "Failed to parse request body: " + err.Error(),
+		})
+	}
+
+	userFilter := bson.M{
+		"_id": data.UserId,
+	}
+	var userEntity entity.UserEntity
+	err = database.GetCollection("user").FindOne(ctx, userFilter).Decode(&userEntity)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
+			Status:  false,
+			Message: "Failed to get user: " + err.Error(),
 		})
 	}
 
@@ -64,39 +73,54 @@ func Exportinspections(c *fiber.Ctx) error {
 			})
 		}
 
-		fileBuffer, err := createExcelFile(inspectionData)
+		severityColor := determineSeverityColor(inspectionData)
+		pdfData, err := generateInspectionPDF(inspectionData, severityColor, userEntity.Subscription.IsSubscribed)
 		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(home.ExportInspectionResDto{
+			return c.Status(fiber.StatusInternalServerError).JSON(home.AddDefaultValueResDto{
 				Status:  false,
-				Message: "failed to create excel file: " + err.Error(),
+				Message: "Failed to generate PDF: " + err.Error(),
 			})
 		}
 
-		fileName := "excelFile.xlsx"
-		if err := os.WriteFile(fileName, fileBuffer.Bytes(), 0644); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(home.ExportInspectionResDto{
-				Status:  false,
-				Message: "Failed to save Excel file",
-			})
-		}
-
-		file, err := os.Open(fileName)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(home.ExportInspectionResDto{
-				Status:  false,
-				Message: "Failed to open excel file",
-			})
-		}
-		defer file.Close()
-
-		exportTime := time.Now().UTC()
-		id := primitive.NewObjectID()
-		fileName = fmt.Sprintf("exportFile/%v-inspections-%s.xlsx", id.Hex(), exportTime)
-
-		url, err := utils.UploadToS3(fileName, file)
+		fileName := "inspection_" + inspectionData.ID.Hex() + ".pdf"
+		pdfURL, err := utils.UploadToS3Pdf(fileName, bytes.NewReader(pdfData))
 		if err == nil {
-			exportLinks = append(exportLinks, url)
+			exportLinks = append(exportLinks, pdfURL)
 		}
+
+		// fileBuffer, err := createExcelFile(inspectionData)
+		// if err != nil {
+		// 	return c.Status(fiber.StatusInternalServerError).JSON(home.ExportInspectionResDto{
+		// 		Status:  false,
+		// 		Message: "failed to create excel file: " + err.Error(),
+		// 	})
+		// }
+
+		// fileName := "excelFile.xlsx"
+		// if err := os.WriteFile(fileName, fileBuffer.Bytes(), 0644); err != nil {
+		// 	return c.Status(fiber.StatusInternalServerError).JSON(home.ExportInspectionResDto{
+		// 		Status:  false,
+		// 		Message: "Failed to save Excel file",
+		// 	})
+		// }
+
+		// file, err := os.Open(fileName)
+		// if err != nil {
+		// 	return c.Status(fiber.StatusInternalServerError).JSON(home.ExportInspectionResDto{
+		// 		Status:  false,
+		// 		Message: "Failed to open excel file",
+		// 	})
+		// }
+		// defer file.Close()
+
+		// exportTime := time.Now().UTC()
+		// id := primitive.NewObjectID()
+		// fileName = fmt.Sprintf("exportFile/%v-inspections-%s.xlsx", id.Hex(), exportTime)
+
+		// url, err := utils.UploadToS3(fileName, file)
+		// if err == nil {
+		// 	exportLinks = append(exportLinks, url)
+		// }
 
 	}
 
