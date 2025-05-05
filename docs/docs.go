@@ -90,7 +90,7 @@ const docTemplate = `{
         },
         "/user/home/add-default-values": {
             "post": {
-                "description": "Add Incident",
+                "description": "Add or update default values for a user",
                 "consumes": [
                     "application/json"
                 ],
@@ -100,7 +100,7 @@ const docTemplate = `{
                 "tags": [
                     "home"
                 ],
-                "summary": "Add default value",
+                "summary": "Add or update default values",
                 "parameters": [
                     {
                         "type": "string",
@@ -110,7 +110,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "add default value",
+                        "description": "Add or update default values",
                         "name": "user",
                         "in": "body",
                         "required": true,
@@ -413,18 +413,6 @@ const docTemplate = `{
                         "name": "Authorization",
                         "in": "header",
                         "required": true
-                    },
-                    {
-                        "type": "integer",
-                        "description": "Page no. to fetch the products for 1",
-                        "name": "page",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "Limit of products to fetch is 15",
-                        "name": "perPage",
-                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -507,6 +495,38 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/userAuth.SignupResponseDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/profile/delete-account": {
+            "delete": {
+                "description": "DeleteAccount",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "DeleteAccount",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userAuth.UserPasswordResDto"
                         }
                     }
                 }
@@ -896,8 +916,11 @@ const docTemplate = `{
         "home.ExportInspectionResDto": {
             "type": "object",
             "properties": {
-                "exportedFile": {
-                    "type": "string"
+                "exportedFiles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "message": {
                     "type": "string"
@@ -915,6 +938,9 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "userId": {
+                    "type": "string"
                 }
             }
         },
@@ -988,7 +1014,10 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/home.InspectionPaginationResponse"
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/home.GetInspectionRes"
+                    }
                 },
                 "message": {
                     "type": "string"
@@ -1129,29 +1158,6 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
-                }
-            }
-        },
-        "home.InspectionPaginationResponse": {
-            "type": "object",
-            "properties": {
-                "currentPage": {
-                    "type": "integer"
-                },
-                "inspections": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/home.GetInspectionRes"
-                    }
-                },
-                "perPage": {
-                    "type": "integer"
-                },
-                "total": {
-                    "type": "integer"
-                },
-                "totalPages": {
-                    "type": "integer"
                 }
             }
         },

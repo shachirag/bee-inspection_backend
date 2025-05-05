@@ -87,8 +87,10 @@ definitions:
     type: object
   home.ExportInspectionResDto:
     properties:
-      exportedFile:
-        type: string
+      exportedFiles:
+        items:
+          type: string
+        type: array
       message:
         type: string
       status:
@@ -100,6 +102,8 @@ definitions:
         items:
           type: string
         type: array
+      userId:
+        type: string
     type: object
   home.GeneralHiveHealth:
     properties:
@@ -147,7 +151,9 @@ definitions:
   home.GetInspectionPaginationRes:
     properties:
       data:
-        $ref: '#/definitions/home.InspectionPaginationResponse'
+        items:
+          $ref: '#/definitions/home.GetInspectionRes'
+        type: array
       message:
         type: string
       status:
@@ -239,21 +245,6 @@ definitions:
         type: string
       status:
         type: boolean
-    type: object
-  home.InspectionPaginationResponse:
-    properties:
-      currentPage:
-        type: integer
-      inspections:
-        items:
-          $ref: '#/definitions/home.GetInspectionRes'
-        type: array
-      perPage:
-        type: integer
-      total:
-        type: integer
-      totalPages:
-        type: integer
     type: object
   home.PlaceDetailsResDto:
     properties:
@@ -444,14 +435,14 @@ paths:
     post:
       consumes:
       - application/json
-      description: Add Incident
+      description: Add or update default values for a user
       parameters:
       - description: Authentication header
         in: header
         name: Authorization
         required: true
         type: string
-      - description: add default value
+      - description: Add or update default values
         in: body
         name: user
         required: true
@@ -464,7 +455,7 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/home.AddDefaultValueResDto'
-      summary: Add default value
+      summary: Add or update default values
       tags:
       - home
   /user/home/add-inspection:
@@ -656,14 +647,6 @@ paths:
         name: Authorization
         required: true
         type: string
-      - description: Page no. to fetch the products for 1
-        in: query
-        name: page
-        type: integer
-      - description: Limit of products to fetch is 15
-        in: query
-        name: perPage
-        type: integer
       produces:
       - application/json
       responses:
@@ -721,6 +704,27 @@ paths:
           schema:
             $ref: '#/definitions/userAuth.SignupResponseDto'
       summary: Change user Password
+      tags:
+      - user
+  /user/profile/delete-account:
+    delete:
+      consumes:
+      - multipart/form-data
+      description: DeleteAccount
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userAuth.UserPasswordResDto'
+      summary: DeleteAccount
       tags:
       - user
   /user/profile/get-user-data:
