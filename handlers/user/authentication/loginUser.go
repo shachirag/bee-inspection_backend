@@ -53,7 +53,7 @@ func LoginUser(c *fiber.Ctx) error {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(400).JSON(users.LoginUserResDto{
 				Status:  false,
-				Message: "Invalid credentials",
+				Message: "User not found",
 			})
 		}
 
