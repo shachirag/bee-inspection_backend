@@ -19,6 +19,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)
 	app.Get("/get-postalCode", homeHandlers.GetLocationByLatLng)
+	app.Get("/export", homeHandlers.ExportinspectionsByUser)
 
 	revenueCat := app.Group("/revenueCat")
 	revenueCat.Post("/webhook", revenueCatHandlers.RevenueCatWebhookHandler)
