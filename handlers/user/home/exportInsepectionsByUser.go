@@ -158,7 +158,7 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 		"Hive beetle trap changed", "Drone Uncapping", "Brood Frame Check",
 		"Additional Feeding Pollen", "Additional Feeding Sugar Water",
 		"Frames Harvested",
-		"Additional",
+		"Comments",
 	)
 
 	mainHeaders := []struct {
@@ -171,7 +171,7 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 		{"Disease Assessment", len(diseaseHeaders)},
 		{"Hive Maintenance", 5},
 		{"Harvest", 1},
-		{"Comments", 1},
+		{"Additional", 1},
 	}
 
 	colIndex := 1
