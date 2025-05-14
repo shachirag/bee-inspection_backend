@@ -116,53 +116,52 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 	sheetName := "Inspections"
 	f.SetSheetName("Sheet1", sheetName)
 
-	titleStyle, _ := f.NewStyle(&excelize.Style{
-		Font: &excelize.Font{Bold: true, Size: 14},
-	})
 	headerStyle, _ := f.NewStyle(&excelize.Style{
 		Font: &excelize.Font{Bold: true, Size: 12},
 	})
 
-	row := 1
+	// Headers
+	headers := []string{
+		"User Name", "Email",
+		"Beekeeper Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code", "Date Time", "Weather", "Temperature",
+		"Queen Location", "No. of Supers", "Population", "Temperament", "Brood Amount", "Brood Pattern", "Food Store Honey", "Food Store Pollen",
+		"Beetle Trap Changed", "Drone Uncapping", "Brood Frame Check",
+		"Additional Feeding Pollen", "Additional Feeding Sugar Water",
+		"Frame Harvested",
+		"Comment",
+	}
+
+	// Add disease headers
+	diseaseHeaders := []string{
+		"Varroa Mite Detection Test Conducted (Color)", "Varroa Mite Detection Test Conducted (Value)",
+		"Varroa Mite Detected (Color)", "Varroa Mite Detected (Value)",
+		"American Foul Brood (Color)", "American Foul Brood (Value)",
+		"European Foul Brood (Color)", "European Foul Brood (Value)",
+		"Chalk Brood (Color)", "Chalk Brood (Value)",
+		"Sac Brood (Color)", "Sac Brood (Value)",
+		"Small Hive Beetle Larvae (Color)", "Small Hive Beetle Larvae (Value)",
+		"Small Hive Beetle Adult More Than Ten (Color)", "Small Hive Beetle Adult More Than Ten (Value)",
+		"Wax Moth (Color)", "Wax Moth (Value)",
+		"Swarm Cells (Color)", "Swarm Cells (Value)",
+		"Ants (Color)", "Ants (Value)",
+		"Unusual Smell (Color)", "Unusual Smell (Value)",
+		"Mould (Color)", "Mould (Value)",
+	}
+	headers = append(headers, diseaseHeaders...)
+
+	// Set header values and styles
+	for colIndex, header := range headers {
+		colName, _ := excelize.ColumnNumberToName(colIndex + 1)
+		f.SetColWidth(sheetName, colName, colName, 20)
+		cell, _ := excelize.CoordinatesToCellName(colIndex+1, 1)
+		f.SetCellValue(sheetName, cell, header)
+		f.SetCellStyle(sheetName, cell, cell, headerStyle)
+	}
+
+	row := 2
 	for _, user := range users {
-		// Write user details
-		f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "User Details")
-		f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
-		row++
-
-		userHeaders := []string{"User Name", "Email"}
-		for colIndex := range userHeaders {
-			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
-			f.SetColWidth(sheetName, colName, colName, 20)
-		}
-
-		userData := []any{
-			user.UserName,
-			user.Email,
-		}
-
-		for colIndex, header := range userHeaders {
-			cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
-			f.SetCellValue(sheetName, cell, header)
-			f.SetCellStyle(sheetName, cell, cell, headerStyle)
-		}
-		row++
-
-		for colIndex, value := range userData {
-			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
-			cell := fmt.Sprintf("%s%d", colName, row)
-			f.SetCellValue(sheetName, cell, value)
-		}
-
-		row += 2 
-
-		filter := bson.M{
-			"isDeleted": false,
-			"userId":    user.Id,
-		}
-
+		filter := bson.M{"isDeleted": false, "userId": user.Id}
 		findOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
-
 		cursor, err := database.GetCollection("inspection").Find(ctx, filter, findOptions)
 		if err != nil {
 			if err == mongo.ErrNoDocuments {
@@ -181,66 +180,77 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 			inspections = append(inspections, inspection)
 		}
 
-		// Write inspections for this user
-		f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), "Inspections")
-		f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), titleStyle)
-		row++
-
-		inspectionHeaders := []string{"Beekeeper Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code", "Date Time", "Weather", "Temperature", "Photo"}
-		for colIndex := range inspectionHeaders {
-			colName, _ := excelize.ColumnNumberToName(colIndex + 1)
-			f.SetColWidth(sheetName, colName, colName, 20)
-		}
-
-		for colIndex, header := range inspectionHeaders {
-			cell, _ := excelize.CoordinatesToCellName(colIndex+1, row)
-			f.SetCellValue(sheetName, cell, header)
-			f.SetCellStyle(sheetName, cell, cell, headerStyle)
-		}
-		row++
-
 		for _, inspection := range inspections {
-			hiveDetails := inspection.HiveKeeperDetails
-			data := []any{
-				hiveDetails.BeekeeperInspector,
-				hiveDetails.RegistrationNumber,
-				hiveDetails.ApiaryName,
-				hiveDetails.HiveIdentifier,
-				hiveDetails.ApiaryPostalCode,
-				hiveDetails.DateTime.Format("2006-01-02 15:04:05"),
-				hiveDetails.Weather,
-				hiveDetails.Temperature,
+			hive := inspection.HiveKeeperDetails
+			ghh := inspection.GeneralHiveHealth
+			hiveMaintenance := inspection.HiveMaintenance
+			harvest := inspection.Harvest
+
+			// Base inspection data
+			rowData := []any{
+				user.UserName,
+				user.Email,
+				hive.BeekeeperInspector,
+				hive.RegistrationNumber,
+				hive.ApiaryName,
+				hive.HiveIdentifier,
+				hive.ApiaryPostalCode,
+				hive.DateTime.Format("2006-01-02 15:04:05"),
+				hive.Weather,
+				hive.Temperature,
+				ghh.QueenLocation,
+				ghh.NoOfSupers,
+				ghh.Population,
+				ghh.Temperament,
+				ghh.BroodAmount,
+				ghh.BroodPattern,
+				ghh.FoodStoreHoney,
+				ghh.FoodStorePollen,
+				hiveMaintenance.BeetleTrapChanged,
+				hiveMaintenance.DroneUncapping,
+				hiveMaintenance.BroodFrameCheck,
+				hiveMaintenance.AdditionalFeedingPollen,
+				hiveMaintenance.AdditionalFeedingSugarWater,
+				harvest.FrameHarvested,
+				inspection.Additional.Comment,
 			}
 
-			for colIndex, value := range data {
+			// Disease info
+			diseaseTypes := []struct {
+				Field func(entity.DiseaseAssessment) entity.DiseaseInfo
+			}{
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.VarroaMiteDetectionTestConducted }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return safeDereference(d.VarroaMiteDetected) }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.AmericanFoulBrood }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.EuropeanFoulBrood }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.ChalkBrood }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SacBrood }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SmallHiveBeetleLarvae }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SmallHiveBeetleAdultMoreThanTen }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.WaxMoth }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.SwarmCells }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.Ants }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.UnusualSmell }},
+				{func(d entity.DiseaseAssessment) entity.DiseaseInfo { return d.Mould }},
+			}
+
+			for _, disease := range diseaseTypes {
+				info := disease.Field(inspection.DiseaseAssessment)
+				rowData = append(rowData, info.Color, info.Value)
+			}
+
+			// Write complete row
+			for colIndex, value := range rowData {
 				colName, _ := excelize.ColumnNumberToName(colIndex + 1)
 				cell := fmt.Sprintf("%s%d", colName, row)
 				f.SetCellValue(sheetName, cell, value)
 			}
 
-			if len(hiveDetails.Photos) > 0 {
-				photoColName, _ := excelize.ColumnNumberToName(len(data) + 1)
-				photoCell := fmt.Sprintf("%s%d", photoColName, row)
-
-				f.SetCellHyperLink(sheetName, photoCell, hiveDetails.Photos[0], "External")
-				f.SetCellValue(sheetName, photoCell, "View Image")
-			}
-
-			row++
-
-			row = writeGeneralHiveHealthDetails(f, sheetName, inspection, row, titleStyle, headerStyle)
-			row++
-			row = writeDiseaseAssessmentDetails(f, sheetName, inspection, row, titleStyle, headerStyle)
-			row++
-			row = writeHiveMaintenanceDetails(f, sheetName, inspection, row, titleStyle, headerStyle)
-			row++
-			row = writeHarvestDetails(f, sheetName, inspection, row, titleStyle, headerStyle)
-			row++
-			writeAdditionalDetails(f, sheetName, inspection, row, titleStyle, headerStyle)
 			row++
 		}
-
-		row += 2
+		// if len(inspections) > 0 {
+		// 	row++
+		// }
 	}
 
 	buf := new(bytes.Buffer)
