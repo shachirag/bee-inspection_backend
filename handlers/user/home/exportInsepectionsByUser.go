@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -150,6 +151,7 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 
 	headers := []string{
 		"User Name", "Email",
+		"Premium Subscription", "Report Rank",
 		"Beekeeper/Inspector", "Registration Number", "Apiary Name", "Hive Identifier", "Apiary Postal Code (GPS COORDINATES)", "Date Time", "Weather", "Temperature", // HiveKeeper Details
 		"Queen Location", "No. of Supers", "Population", "Temperament", "Brood Amount", "Brood Pattern", "Food Store Honey", "Food Store Pollen", // General Hive Health
 	}
@@ -251,9 +253,20 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 				diseaseValues = append(diseaseValues, info.Color, info.Value)
 			}
 
+			subscriptionValue := ""
+			if user.Subscription.IsSubscribed {
+				subscriptionValue = "Yes"
+			} else {
+				subscriptionValue = "No"
+			}
+
+			severityColor := determineSeverityColor(inspection)
+
 			rowData := []any{
 				user.UserName,
 				user.Email,
+				subscriptionValue,
+				severityColor,
 				hive.BeekeeperInspector,
 				hive.RegistrationNumber,
 				hive.ApiaryName,
@@ -311,8 +324,22 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 }
 
 func safeDereference(d *entity.DiseaseInfo) entity.DiseaseInfo {
-	if d != nil {
-		return *d
+	if d == nil {
+		return entity.DiseaseInfo{
+			Color: "N/A",
+			Value: "N/A",
+		}
 	}
-	return entity.DiseaseInfo{}
+
+	// Create a copy and sanitize fields
+	info := *d
+
+	if strings.TrimSpace(info.Color) == "" {
+		info.Color = "N/A"
+	}
+	if strings.TrimSpace(info.Value) == "" {
+		info.Value = "N/A"
+	}
+
+	return info
 }
