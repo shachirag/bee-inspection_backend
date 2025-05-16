@@ -274,7 +274,7 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 				hive.ApiaryPostalCode,
 				hive.DateTime.Format("2006-01-02 15:04:05"),
 				hive.Weather,
-				hive.Temperature,
+				hive.Temperature + "%C",
 				ghh.QueenLocation,
 				ghh.NoOfSupers,
 				ghh.Population,
