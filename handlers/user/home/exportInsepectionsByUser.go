@@ -168,6 +168,8 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 		Span  int
 	}{
 		{"", 2},
+		{"", 1},
+		{"", 1},
 		{"Hive + Keeper Details", 8},
 		{"General Hive Health", 8},
 		{"Disease Assessment", len(diseaseHeaders)},
@@ -272,7 +274,7 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 				hive.ApiaryName,
 				hive.HiveIdentifier,
 				hive.ApiaryPostalCode,
-				hive.DateTime.Format("2006-01-02 15:04:05"),
+				hive.DateTime.Format("02/01/2006 03:04PM"),
 				hive.Weather,
 				hive.Temperature + "°C",
 				ghh.QueenLocation,
@@ -286,6 +288,14 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 			}
 
 			rowData = append(rowData, diseaseValues...)
+
+			additionalCommentValue := ""
+			if inspection.Additional.Comment == "" {
+				additionalCommentValue = "N/A"
+			} else {
+				additionalCommentValue = inspection.Additional.Comment
+			}
+
 			rowData = append(rowData,
 				hiveMaintenance.BeetleTrapChanged,
 				hiveMaintenance.DroneUncapping,
@@ -293,7 +303,7 @@ func createExcelFile(users []entity.UserEntity) (*bytes.Buffer, error) {
 				hiveMaintenance.AdditionalFeedingPollen,
 				hiveMaintenance.AdditionalFeedingSugarWater,
 				harvest.FrameHarvested,
-				inspection.Additional.Comment,
+				additionalCommentValue,
 			)
 
 			for colIndex, value := range rowData {
