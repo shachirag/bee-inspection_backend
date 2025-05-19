@@ -60,6 +60,20 @@ func AddInspection(c *fiber.Ctx) error {
 		})
 	}
 
+	if data.HiveKeeperDetails.Latitude == 0 {
+		return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
+			Status:  false,
+			Message: "latitude is mandatory",
+		})
+	}
+
+	if data.HiveKeeperDetails.Longitude == 0 {
+		return c.Status(fiber.StatusInternalServerError).JSON(home.AddInspectionResDto{
+			Status:  false,
+			Message: "longitude is mandatory",
+		})
+	}
+
 	var userData entity.UserEntity
 	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
 	if err != nil {
